@@ -11,6 +11,7 @@ mod feedback;
 mod forms;
 pub mod icons;
 mod layout;
+mod media;
 mod nav;
 mod overlay;
 mod ui;
@@ -41,6 +42,7 @@ pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
     TabsVariant, TextAlign,
 };
+pub use media::{CompareOpts, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, Texture};
 pub use nav::{NavOpts, TreeOpts};
 pub use overlay::{
     AlertOpts, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side, SpotlightOpts,

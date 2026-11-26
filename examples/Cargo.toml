@@ -44,3 +44,7 @@ path = "src/chrome.rs"
 [[bin]]
 name = "viz"
 path = "src/viz.rs"
+
+[[bin]]
+name = "media"
+path = "src/media.rs"

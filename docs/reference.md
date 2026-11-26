@@ -963,6 +963,140 @@ pub fn table<F: FnOnce(&mut Table)>( &mut self, id: &str, columns: &[Column], op
 ```
 A table with sortable-looking headers; rows and cells are built in the closure.
 
+## `rui::media`
+
+### `ImageOpts::radius`
+```rust
+pub fn radius(mut self, radius: f32) -> Self
+```
+Corner radius in points.
+
+### `ImageOpts::tint`
+```rust
+pub fn tint(mut self, tint: Color) -> Self
+```
+The image is multiplied by this color; unset draws it as it is.
+
+### `ImageViewerOpts::height`
+```rust
+pub fn height(mut self, height: Size) -> Self
+```
+`Size::Fit`, the default, is 360.
+
+### `ImageViewerOpts::max_zoom`
+```rust
+pub fn max_zoom(mut self, max_zoom: f32) -> Self
+```
+`0.0` is 16 (1600%).
+
+### `ImageViewerOpts::no_toolbar`
+```rust
+pub fn no_toolbar(mut self, no_toolbar: bool) -> Self
+```
+Hide the zoom buttons and the percentage in the corner.
+
+### `ImageViewerOpts::checkerboard`
+```rust
+pub fn checkerboard(mut self, checkerboard: bool) -> Self
+```
+A grid behind transparent images.
+
+### `CropperOpts::height`
+```rust
+pub fn height(mut self, height: Size) -> Self
+```
+`Size::Fit`, the default, is 360.
+
+### `CropperOpts::aspect`
+```rust
+pub fn aspect(mut self, aspect: f32) -> Self
+```
+Width / height to keep; `0.0` is free.
+
+### `CropperOpts::round`
+```rust
+pub fn round(mut self, round: bool) -> Self
+```
+A round mask, for avatars; keeps a 1:1 aspect.
+
+### `CropperOpts::min_size`
+```rust
+pub fn min_size(mut self, min_size: f32) -> Self
+```
+Smallest side in image pixels; `0.0` is 16.
+
+### `CompareOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+`0.0` is the default height.
+
+### `CompareOpts::before_label`
+```rust
+pub fn before_label(mut self, label: impl Into<String>) -> Self
+```
+Caption in the top left corner; `"Before"` by default.
+
+### `CompareOpts::after_label`
+```rust
+pub fn after_label(mut self, label: impl Into<String>) -> Self
+```
+Caption in the top right corner; `"After"` by default.
+
+### `CompareOpts::aspect`
+```rust
+pub fn aspect(mut self, aspect: f32) -> Self
+```
+The images' width / height; they are cropped to fill, never stretched.
+
+### `Ui::image_create`
+```rust
+pub fn image_create(&mut self, width: i32, height: i32, rgba: &[u8]) -> Texture
+```
+An RGBA8 texture from tightly packed pixels; `rgba` must hold `width * height * 4` bytes.
+
+### `Ui::image_load`
+```rust
+pub fn image_load(&mut self, path: &str) -> Option<(Texture, i32, i32)>
+```
+A PNG or JPEG from disk; `None` when it could not be read.
+
+### `Ui::image_update`
+```rust
+pub fn image_update( &mut self, texture: Texture, x: i32, y: i32, width: i32, height: i32, rgba: &[u8], )
+```
+Replaces a rectangle of an RGBA8 texture; `rgba` must hold `width * height * 4` bytes.
+
+### `Ui::image_destroy`
+```rust
+pub fn image_destroy(&mut self, texture: Texture)
+```
+Frees a texture now instead of when the context dies.
+
+### `Ui::image`
+```rust
+pub fn image(&mut self, texture: Texture, opts: ImageOpts)
+```
+Draws a texture at a size and corner radius.
+
+### `Ui::image_viewer`
+```rust
+pub fn image_viewer( &mut self, id: &str, texture: Texture, image_width: i32, image_height: i32, view: &mut ImageView, opts: ImageViewerOpts, ) -> bool
+```
+Zoom and pan a picture; returns true when the view changed.
+
+### `Ui::cropper`
+```rust
+pub fn cropper( &mut self, id: &str, texture: Texture, image_width: i32, image_height: i32, crop: &mut Rect, opts: CropperOpts, ) -> bool
+```
+A crop rectangle over a picture, in image pixels; returns true when it changed. A zeroed `crop` starts as the largest centered rectangle.
+
+### `Ui::image_compare`
+```rust
+pub fn image_compare( &mut self, id: &str, before: Texture, after: Texture, position: &mut f32, opts: CompareOpts, ) -> bool
+```
+Two pictures with a draggable divider; `position` is `0..1`. Returns true when it moved.
+
 ## `rui::nav`
 
 ### `NavOpts::badge`

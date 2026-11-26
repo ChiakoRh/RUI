@@ -153,13 +153,17 @@ Every image below is written by the example beside it, from the repository root.
 <sub><b>viz</b>: heatmap, calendar, bar list, rings, treemap, funnel, scatter, radar,
 pattern meter, loaders, spotlight, reorder.</sub>
 
+<img src="assets/screenshots/rui-media.png" width="820" alt="An image with rounded corners, a zoomable viewer, a cropper and a before and after comparison">
+
+<sub><b>media</b>: an image, a zoomable viewer, a cropper, a before/after compare.</sub>
+
 ```sh
 cargo run -p rui-examples --bin hello     # a real window
 cargo run -p rui-examples --bin chrome    # the image at the top of this page
 cargo run -p rui-examples --bin viz       # the image above
 ```
 
-The rest: `snapshot`, `layout`, `canvas`, `more`, `charts`, `content`.
+The rest: `snapshot`, `layout`, `canvas`, `more`, `charts`, `content`, `media`.
 
 ## Building and testing
 
