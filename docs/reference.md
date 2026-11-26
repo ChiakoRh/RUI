@@ -1494,3 +1494,39 @@ A bar of patterned parts, each with its own density.
 pub fn sizes(mut self, sizes: &'a [f32]) -> Self
 ```
 One size per point; turns the chart into a bubble chart.
+
+### `SankeyLink::new`
+```rust
+pub fn new(from: i32, to: i32, value: f32) -> Self
+```
+A flow from node `from` to node `to`; `value` sets its thickness.
+
+### `SankeyOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+`0.0` is 300.
+
+### `SankeyOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+Value format for the labels; `"%.0f"` by default.
+
+### `SankeyOpts::node_width`
+```rust
+pub fn node_width(mut self, node_width: f32) -> Self
+```
+Width of the node bars in points; `0.0` is 6.
+
+### `SankeyOpts::node_colors`
+```rust
+pub fn node_colors(mut self, colors: &[Color]) -> Self
+```
+One color per node, in node order; the rest fall back to the palette.
+
+### `Ui::sankey`
+```rust
+pub fn sankey( &mut self, id: &str, nodes: &[&str], links: &[SankeyLink], opts: SankeyOpts, ) -> i32
+```
+Flows between nodes; columns follow the links from the sources. Returns the clicked node index, `node_count` plus the clicked input link index, or `-1`.

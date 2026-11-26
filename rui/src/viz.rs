@@ -775,3 +775,118 @@ impl<'a> ScatterSeries<'a> {
         self
     }
 }
+
+/// One flow of a `sankey` chart.
+#[derive(Clone, Copy, Debug)]
+pub struct SankeyLink {
+    pub from: i32,
+    pub to: i32,
+    pub value: f32,
+}
+
+impl SankeyLink {
+    /// A flow from node `from` to node `to`; `value` sets its thickness.
+    pub fn new(from: i32, to: i32, value: f32) -> Self {
+        Self { from, to, value }
+    }
+}
+
+/// Options for `sankey`. Mirrors `cui_sankey_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct SankeyOpts {
+    width: Size,
+    height: f32,
+    format: Option<String>,
+    node_width: f32,
+    node_colors: Vec<Color>,
+}
+
+impl SankeyOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// `0.0` is 300.
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height;
+        self
+    }
+
+    /// Value format for the labels; `"%.0f"` by default.
+    pub fn format(mut self, format: impl Into<String>) -> Self {
+        self.format = Some(format.into());
+        self
+    }
+
+    /// Width of the node bars in points; `0.0` is 6.
+    pub fn node_width(mut self, node_width: f32) -> Self {
+        self.node_width = node_width;
+        self
+    }
+
+    /// One color per node, in node order; the rest fall back to the palette.
+    pub fn node_colors(mut self, colors: &[Color]) -> Self {
+        self.node_colors = colors.to_vec();
+        self
+    }
+}
+
+impl<'a> Ui<'a> {
+    /// Flows between nodes; columns follow the links from the sources. Returns
+    /// the clicked node index, `node_count` plus the clicked input link index,
+    /// or `-1`.
+    pub fn sankey(
+        &mut self,
+        id: &str,
+        nodes: &[&str],
+        links: &[SankeyLink],
+        opts: SankeyOpts,
+    ) -> i32 {
+        let node_ptrs = self.cstr_array(nodes);
+        let raw_links: Vec<sys::cui_sankey_link> = links
+            .iter()
+            .map(|link| sys::cui_sankey_link {
+                from: link.from,
+                to: link.to,
+                value: link.value,
+            })
+            .collect();
+        let mut raw: sys::cui_sankey_opts = unsafe { mem::zeroed() };
+        raw.width = opts.width.raw();
+        raw.height = opts.height;
+        raw.format = self.opt_str(opts.format.as_deref());
+        raw.node_width = opts.node_width;
+        let mut colors = vec![
+            sys::cui_color {
+                r: 0,
+                g: 0,
+                b: 0,
+                a: 0,
+            };
+            nodes.len()
+        ];
+        for (slot, color) in colors.iter_mut().zip(&opts.node_colors) {
+            *slot = color.0;
+        }
+        if !opts.node_colors.is_empty() {
+            raw.node_colors = colors.as_ptr();
+        }
+        let id = self.arena.cstr(id);
+        unsafe {
+            sys::cui_sankey_ex(
+                self.raw,
+                id,
+                node_ptrs.as_ptr(),
+                node_ptrs.len() as i32,
+                raw_links.as_ptr(),
+                raw_links.len() as i32,
+                &raw,
+            )
+        }
+    }
+}

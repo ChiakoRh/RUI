@@ -1,7 +1,8 @@
 use rui::{
     BoxOpts, CalendarHeatmapOpts, Context, Date, FunnelOpts, HeatmapOpts, Id, LoaderOpts,
-    LoaderStyle, MeterPart, PatternMeterOpts, Placement, RadarOpts, RingsOpts, ScatterOpts,
-    ScatterSeries, Series, SpotlightOpts, TourAction, TourOpts, TourStep, TreemapOpts, VizItem,
+    LoaderStyle, MeterPart, PatternMeterOpts, Placement, RadarOpts, RingsOpts, SankeyLink,
+    SankeyOpts, ScatterOpts, ScatterSeries, Series, SpotlightOpts, TourAction, TourOpts, TourStep,
+    TreemapOpts, VizItem,
 };
 
 const HEAT: [f32; 12] = [1.0, 2.0, 3.0, 4.0, 2.0, 1.0, 3.0, 4.0, 2.0, 1.0, 0.0, 3.0];
@@ -96,6 +97,18 @@ fn viz_widgets_render() {
                     ],
                     FunnelOpts::new().height(180.0),
                 );
+
+                let clicked = ui.sankey(
+                    "sankey",
+                    &["Search", "Direct", "Signup", "Paid"],
+                    &[
+                        SankeyLink::new(0, 2, 620.0),
+                        SankeyLink::new(1, 2, 280.0),
+                        SankeyLink::new(2, 3, 310.0),
+                    ],
+                    SankeyOpts::new().height(200.0),
+                );
+                assert_eq!(clicked, -1, "a sankey click without input");
 
                 ui.pattern_meter(
                     "pattern",

@@ -127,7 +127,7 @@ assets/             the RUI mark and the screenshots on this page
 | **Chrome** | `menu_bar`, `toolbar`, `status_bar`, `dock`, `doc_tabs`, `tab_bar`, `progress_ring`, `meter` |
 | **Display** | `avatar`, `metric`, `timeline_item`, `empty_state` |
 | **Charts** | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `gauge` |
-| **Visualization** | `heatmap`, `calendar_heatmap`, `bar_list`, `treemap`, `activity_rings`, `scatter_chart`, `radar_chart`, `funnel`, `pattern_meter` |
+| **Visualization** | `heatmap`, `calendar_heatmap`, `bar_list`, `treemap`, `activity_rings`, `scatter_chart`, `radar_chart`, `funnel`, `sankey`, `pattern_meter` |
 | **Content** | `markdown`, `code_block`, `code_editor`, `diff_view`, `json_view` |
 | **Drawing** | `canvas` with rect, line, circle, text and icon primitives; `Color` with theme tokens; all 168 CUI icons in `rui::icons` |
 
@@ -150,8 +150,8 @@ Every image below is written by the example beside it, from the repository root.
 
 <img src="assets/screenshots/rui-viz.png" width="900" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
 
-<sub><b>viz</b>: heatmap, calendar, bar list, rings, treemap, funnel, scatter, radar,
-pattern meter, loaders, spotlight, reorder.</sub>
+<sub><b>viz</b>: heatmap, calendar, bar list, rings, treemap, funnel, sankey, scatter,
+radar, pattern meter, loaders, spotlight, reorder.</sub>
 
 <img src="assets/screenshots/rui-media.png" width="820" alt="An image with rounded corners, a zoomable viewer, a cropper and a before and after comparison">
 
@@ -194,9 +194,10 @@ cargo test --workspace
 ## Limitations
 
 - **The API is 0.1 and will change.** Names follow CUI's, but nothing is frozen.
-- **Media widgets are not wrapped.** `image`, `video` and `audio` need a texture
-  lifetime that the frame arena does not solve; they are the next design problem.
-- **Some widgets are still missing:** sankey charts.
+- **Media is image only.** CUI has no video or audio widget; `Texture`, `image`,
+  `image_viewer`, `cropper` and `image_compare` are wrapped.
+- **Not every C function is wrapped.** The `cui_viz_*` state helpers and some
+  low-level pieces are still C only; `tools/coverage.py` tracks the count.
 - **No accessibility tree.** CUI draws its own components, and neither CUI nor RUI
   exposes one to a screen reader. This rules RUI out for apps that must be
   accessible to blind users.

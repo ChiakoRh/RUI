@@ -51,7 +51,7 @@ pub use overlay::{
 pub use ui::{BoxOpts, ButtonOpts, ButtonVariant, ControlSize, Id, Rect, Size, Ui};
 pub use viz::{
     BarListOpts, CalendarHeatmapOpts, FunnelOpts, HeatmapOpts, MeterPart, PatternMeterOpts,
-    RadarOpts, RingsOpts, ScatterOpts, ScatterSeries, TreemapOpts, VizItem,
+    RadarOpts, RingsOpts, SankeyLink, SankeyOpts, ScatterOpts, ScatterSeries, TreemapOpts, VizItem,
 };
 
 pub use rui_sys as sys;

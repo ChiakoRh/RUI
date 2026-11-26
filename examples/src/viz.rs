@@ -1,7 +1,7 @@
 use rui::{
     BoxOpts, CalendarHeatmapOpts, Context, Date, FunnelOpts, HeatmapOpts, LoaderOpts, LoaderStyle,
-    MeterPart, PatternMeterOpts, RadarOpts, RingsOpts, ScatterOpts, ScatterSeries, Series, Size,
-    SpotlightOpts, TreemapOpts, VizItem,
+    MeterPart, PatternMeterOpts, RadarOpts, RingsOpts, SankeyLink, SankeyOpts, ScatterOpts,
+    ScatterSeries, Series, Size, SpotlightOpts, TreemapOpts, VizItem,
 };
 
 const HEAT: [f32; 12] = [1.0, 2.0, 3.0, 4.0, 2.0, 1.0, 3.0, 4.0, 2.0, 1.0, 0.0, 3.0];
@@ -10,7 +10,7 @@ const POINTS: [(f32, f32); 4] = [(1.0, 2.0), (2.0, 3.5), (3.0, 2.8), (4.0, 4.1)]
 const SIZES: [f32; 4] = [4.0, 9.0, 6.0, 12.0];
 
 fn main() {
-    let mut ctx = Context::headless(980, 1460);
+    let mut ctx = Context::headless(980, 1700);
     ctx.set_reduced_motion(true);
 
     let days: Vec<f32> = (0..140).map(|i| ((i * 7) % 5) as f32).collect();
@@ -99,6 +99,20 @@ fn main() {
                         );
                     });
                 });
+
+                ui.secondary("Sankey");
+                ui.sankey(
+                    "sankey",
+                    &["Search", "Direct", "Email", "Signup", "Paid", "Churn"],
+                    &[
+                        SankeyLink::new(0, 3, 620.0),
+                        SankeyLink::new(1, 3, 280.0),
+                        SankeyLink::new(2, 3, 140.0),
+                        SankeyLink::new(3, 4, 310.0),
+                        SankeyLink::new(3, 5, 730.0),
+                    ],
+                    SankeyOpts::new().width(Size::Fill).height(230.0),
+                );
 
                 ui.row(BoxOpts::new().gap(24.0), |ui| {
                     ui.column(BoxOpts::new().gap(8.0).width(Size::Fill), |ui| {
