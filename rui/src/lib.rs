@@ -14,6 +14,7 @@ mod layout;
 mod nav;
 mod overlay;
 mod ui;
+mod viz;
 
 pub use app::{App, AppDesc, Context, MouseButton};
 pub use canvas::{Canvas, CanvasOpts, CanvasResult, Color, Token};
@@ -24,7 +25,10 @@ pub use chrome::{
     ToolbarOpts, ToolbarStyle,
 };
 pub use content::{CodeOpts, JsonOpts, MarkdownOpts, MarkdownResult};
-pub use data::{AvatarOpts, EmptyOpts, MetricOpts, SpinnerOpts, SpinnerStyle, TimelineOpts};
+pub use data::{
+    AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SpinnerOpts, SpinnerStyle,
+    TimelineOpts,
+};
 pub use feedback::{BadgeOpts, DialogOpts, ProgressOpts, ToastOpts, Tone};
 pub use forms::{
     CheckOpts, Date, DateOpts, InputOpts, InputResult, NumberOpts, SelectOpts, SliderOpts,
@@ -35,7 +39,14 @@ pub use layout::{
     TabsVariant, TextAlign,
 };
 pub use nav::{NavOpts, TreeOpts};
-pub use overlay::{AlertOpts, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side};
-pub use ui::{BoxOpts, ButtonOpts, ButtonVariant, ControlSize, Rect, Size, Ui};
+pub use overlay::{
+    AlertOpts, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side, SpotlightOpts,
+    TourAction, TourOpts, TourStep,
+};
+pub use ui::{BoxOpts, ButtonOpts, ButtonVariant, ControlSize, Id, Rect, Size, Ui};
+pub use viz::{
+    BarListOpts, CalendarHeatmapOpts, FunnelOpts, HeatmapOpts, MeterPart, PatternMeterOpts,
+    RadarOpts, RingsOpts, ScatterOpts, ScatterSeries, TreemapOpts, VizItem,
+};
 
 pub use rui_sys as sys;

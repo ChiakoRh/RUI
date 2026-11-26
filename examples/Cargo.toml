@@ -40,3 +40,7 @@ path = "src/content.rs"
 [[bin]]
 name = "chrome"
 path = "src/chrome.rs"
+
+[[bin]]
+name = "viz"
+path = "src/viz.rs"

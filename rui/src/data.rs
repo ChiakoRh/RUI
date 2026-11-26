@@ -320,4 +320,68 @@ impl<'a> Ui<'a> {
     pub fn skeleton(&mut self, width: Size, height: f32) {
         unsafe { sys::cui_skeleton(self.raw, width.raw(), height) };
     }
+
+    /// One of five small animated loaders.
+    pub fn loader(&mut self, opts: LoaderOpts) {
+        let mut raw: sys::cui_loader_opts = unsafe { mem::zeroed() };
+        raw.style = opts.style.raw();
+        raw.size = opts.size;
+        if let Some(color) = opts.color {
+            raw.color = color.0;
+        }
+        unsafe { sys::cui_loader_ex(self.raw, &raw) };
+    }
+}
+
+/// The loader animation. Mirrors `cui_loader_style`.
+#[derive(Clone, Copy, Debug, Default)]
+pub enum LoaderStyle {
+    #[default]
+    Dots,
+    Bars,
+    Pulse,
+    Orbit,
+    Grid,
+}
+
+impl LoaderStyle {
+    fn raw(self) -> sys::cui_loader_style {
+        match self {
+            LoaderStyle::Dots => sys::cui_loader_style_CUI_LOADER_DOTS,
+            LoaderStyle::Bars => sys::cui_loader_style_CUI_LOADER_BARS,
+            LoaderStyle::Pulse => sys::cui_loader_style_CUI_LOADER_PULSE,
+            LoaderStyle::Orbit => sys::cui_loader_style_CUI_LOADER_ORBIT,
+            LoaderStyle::Grid => sys::cui_loader_style_CUI_LOADER_GRID,
+        }
+    }
+}
+
+/// Options for `loader`. Mirrors `cui_loader_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LoaderOpts {
+    style: LoaderStyle,
+    size: f32,
+    color: Option<Color>,
+}
+
+impl LoaderOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn style(mut self, style: LoaderStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// `0.0` uses the theme size.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
 }

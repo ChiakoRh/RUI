@@ -143,6 +143,38 @@ impl<'a> Ui<'a> {
     pub fn tree_clicked(&self) -> bool {
         unsafe { sys::cui_tree_clicked(self.raw) }
     }
+
+    /// A list the pointer can drag into a new order. Draw `order[position]` inside;
+    /// returns true on the frame the order changes.
+    pub fn reorder<F: FnMut(&mut Ui, i32)>(
+        &mut self,
+        id: &str,
+        order: &mut [i32],
+        mut f: F,
+    ) -> bool {
+        let id = self.arena.cstr(id);
+        let count = order.len() as i32;
+        unsafe { sys::cui_reorder_begin(self.raw, id, order.as_mut_ptr(), count) };
+        let mut outer = OpenGuard(self.raw, true);
+        for position in 0..count {
+            unsafe { sys::cui_reorder_item_begin(self.raw, position) };
+            let _item = EndGuard(sys::cui_reorder_item_end, self.raw);
+            f(self, position);
+        }
+        outer.1 = false;
+        unsafe { sys::cui_reorder_end(self.raw) }
+    }
+}
+
+/// Ends a `begin`/`end` pair that returns a value, unless the flag is cleared first.
+struct OpenGuard(*mut sys::cui_ctx, bool);
+
+impl Drop for OpenGuard {
+    fn drop(&mut self) {
+        if self.1 {
+            unsafe { sys::cui_reorder_end(self.0) };
+        }
+    }
 }
 
 /// Ends a container on drop, so a panic cannot leave CUI unbalanced.

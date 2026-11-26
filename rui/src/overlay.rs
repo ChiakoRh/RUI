@@ -2,9 +2,10 @@ use std::mem;
 
 use rui_sys as sys;
 
+use crate::canvas::Color;
 use crate::feedback::Tone;
 use crate::nav::EndGuard;
-use crate::ui::{ButtonVariant, Ui};
+use crate::ui::{ButtonVariant, Id, Size, Ui};
 
 /// Where a popup opens relative to its anchor. Mirrors `cui_placement`.
 #[derive(Clone, Copy, Debug, Default)]
@@ -245,6 +246,164 @@ impl AlertOpts {
     }
 }
 
+/// One step of a `tour`.
+#[derive(Clone, Copy, Debug)]
+pub struct TourStep<'a> {
+    target: Id,
+    title: Option<&'a str>,
+    body: Option<&'a str>,
+    placement: Placement,
+}
+
+impl<'a> TourStep<'a> {
+    /// Points at a control; `Id::NONE` centers the card instead.
+    pub fn new(target: Id) -> Self {
+        Self {
+            target,
+            title: None,
+            body: None,
+            placement: Placement::Bottom,
+        }
+    }
+
+    /// A card in the middle of the window.
+    pub fn centered() -> Self {
+        Self::new(Id::NONE)
+    }
+
+    pub fn title(mut self, title: &'a str) -> Self {
+        self.title = Some(title);
+        self
+    }
+
+    pub fn body(mut self, body: &'a str) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    /// The card's side of the target; `Bottom` by default.
+    pub fn placement(mut self, placement: Placement) -> Self {
+        self.placement = placement;
+        self
+    }
+}
+
+/// What a `tour` did this frame. Mirrors the `CUI_TOUR_*` values.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TourAction {
+    #[default]
+    None,
+    Next,
+    Back,
+    Done,
+    Skipped,
+}
+
+/// Options for `tour`. Mirrors `cui_tour_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct TourOpts {
+    width: f32,
+    padding: f32,
+    block_target: bool,
+    next_label: Option<String>,
+    back_label: Option<String>,
+    done_label: Option<String>,
+    count_format: Option<String>,
+}
+
+impl TourOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The card's width; `0.0` is 300.
+    pub fn width(mut self, width: f32) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Room around the target inside the spotlight; `0.0` is 6.
+    pub fn padding(mut self, padding: f32) -> Self {
+        self.padding = padding;
+        self
+    }
+
+    /// The spotlighted control ignores the pointer too.
+    pub fn block_target(mut self, block_target: bool) -> Self {
+        self.block_target = block_target;
+        self
+    }
+
+    pub fn next_label(mut self, label: impl Into<String>) -> Self {
+        self.next_label = Some(label.into());
+        self
+    }
+
+    pub fn back_label(mut self, label: impl Into<String>) -> Self {
+        self.back_label = Some(label.into());
+        self
+    }
+
+    pub fn done_label(mut self, label: impl Into<String>) -> Self {
+        self.done_label = Some(label.into());
+        self
+    }
+
+    /// The step count; `"%d of %d"` (step, then total) by default.
+    pub fn count_format(mut self, format: impl Into<String>) -> Self {
+        self.count_format = Some(format.into());
+        self
+    }
+}
+
+/// Options for `spotlight`. Mirrors `cui_spotlight_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct SpotlightOpts {
+    width: Size,
+    height: Size,
+    pad: f32,
+    gap: f32,
+    color: Option<Color>,
+    beam: bool,
+}
+
+impl SpotlightOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    pub fn height(mut self, height: Size) -> Self {
+        self.height = height;
+        self
+    }
+
+    pub fn pad(mut self, pad: f32) -> Self {
+        self.pad = pad;
+        self
+    }
+
+    pub fn gap(mut self, gap: f32) -> Self {
+        self.gap = gap;
+        self
+    }
+
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    /// A light travels around the card's edge all the time.
+    pub fn beam(mut self, beam: bool) -> Self {
+        self.beam = beam;
+        self
+    }
+}
+
 impl<'a> Ui<'a> {
     /// A popover anchored to the previous widget; the closure builds it while open.
     pub fn popover<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: PopoverOpts, f: F) -> bool {
@@ -335,6 +494,68 @@ impl<'a> Ui<'a> {
     pub fn tooltip(&mut self, text: &str) {
         let text = self.arena.cstr(text);
         unsafe { sys::cui_tooltip(self.raw, text) };
+    }
+
+    /// A guided tour that spotlights one control per step.
+    pub fn tour(
+        &mut self,
+        id: &str,
+        steps: &[TourStep<'_>],
+        step: &mut i32,
+        opts: TourOpts,
+    ) -> TourAction {
+        let mut raw_steps = Vec::with_capacity(steps.len());
+        for item in steps {
+            let mut entry: sys::cui_tour_step = unsafe { mem::zeroed() };
+            entry.target = item.target.0;
+            entry.title = self.opt_str(item.title);
+            entry.body = self.opt_str(item.body);
+            entry.placement = item.placement.raw();
+            raw_steps.push(entry);
+        }
+        let mut raw: sys::cui_tour_opts = unsafe { mem::zeroed() };
+        raw.width = opts.width;
+        raw.padding = opts.padding;
+        raw.block_target = opts.block_target;
+        raw.next_label = self.opt_str(opts.next_label.as_deref());
+        raw.back_label = self.opt_str(opts.back_label.as_deref());
+        raw.done_label = self.opt_str(opts.done_label.as_deref());
+        raw.count_format = self.opt_str(opts.count_format.as_deref());
+        let id = self.arena.cstr(id);
+        let action = unsafe {
+            sys::cui_tour_ex(
+                self.raw,
+                id,
+                raw_steps.as_ptr(),
+                raw_steps.len() as i32,
+                step,
+                &raw,
+            )
+        };
+        match action {
+            sys::CUI_TOUR_NEXT => TourAction::Next,
+            sys::CUI_TOUR_BACK => TourAction::Back,
+            sys::CUI_TOUR_DONE => TourAction::Done,
+            sys::CUI_TOUR_SKIPPED => TourAction::Skipped,
+            _ => TourAction::None,
+        }
+    }
+
+    /// A raised card with a light travelling around its edge.
+    pub fn spotlight<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: SpotlightOpts, f: F) {
+        let mut raw: sys::cui_spotlight_opts = unsafe { mem::zeroed() };
+        raw.width = opts.width.raw();
+        raw.height = opts.height.raw();
+        raw.pad = opts.pad;
+        raw.gap = opts.gap;
+        if let Some(color) = opts.color {
+            raw.color = color.0;
+        }
+        raw.beam = opts.beam;
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_spotlight_begin(self.raw, id, &raw) };
+        let _guard = EndGuard(sys::cui_spotlight_end, self.raw);
+        f(self);
     }
 
     /// A panel sliding in from an edge, shown while `open` is true.

@@ -1,4 +1,3 @@
-use std::ffi::c_char;
 use std::mem;
 
 use rui_sys as sys;
@@ -9,9 +8,9 @@ use crate::ui::{Size, Ui};
 /// One data series of a line or bar chart.
 #[derive(Clone, Copy, Debug)]
 pub struct Series<'a> {
-    name: Option<&'a str>,
-    values: &'a [f32],
-    color: Option<Color>,
+    pub(crate) name: Option<&'a str>,
+    pub(crate) values: &'a [f32],
+    pub(crate) color: Option<Color>,
 }
 
 impl<'a> Series<'a> {
@@ -199,7 +198,7 @@ impl<'a> Ui<'a> {
         &mut self,
         raw: &mut sys::cui_chart_opts,
         opts: ChartOpts,
-    ) -> Option<Vec<*const c_char>> {
+    ) -> Option<crate::arena::CStrArray> {
         raw.width = opts.width.raw();
         raw.height = opts.height;
         let labels: Vec<&str> = opts.labels.iter().map(String::as_str).collect();

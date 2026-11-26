@@ -193,6 +193,14 @@ impl From<sys::cui_rect> for Rect {
     }
 }
 
+/// A widget id, from `Ui::last_id`. `Id::NONE` is no widget.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Id(pub u32);
+
+impl Id {
+    pub const NONE: Id = Id(0);
+}
+
 impl From<Rect> for sys::cui_rect {
     fn from(rect: Rect) -> Self {
         Self {
@@ -312,6 +320,11 @@ impl<'a> Ui<'a> {
         }
     }
 
+    /// Id of the last widget, for `tour` targets and `scroll_to`.
+    pub fn last_id(&self) -> Id {
+        Id(unsafe { sys::cui_last_id(self.raw) })
+    }
+
     pub(crate) fn opt_str(&mut self, text: Option<&str>) -> *const c_char {
         match text {
             Some(text) => self.arena.cstr(text),
@@ -319,12 +332,9 @@ impl<'a> Ui<'a> {
         }
     }
 
-    pub(crate) fn cstr_array(&mut self, items: &[&str]) -> Vec<*const c_char> {
-        let mut pointers = Vec::with_capacity(items.len());
-        for item in items {
-            pointers.push(self.arena.cstr(item));
-        }
-        pointers
+    pub(crate) fn cstr_array(&mut self, items: &[&str]) -> crate::arena::CStrArray {
+        let pointers = items.iter().map(|item| self.arena.cstr(item)).collect();
+        self.arena.array(pointers)
     }
 }
 
