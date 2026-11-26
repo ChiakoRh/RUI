@@ -25,5 +25,6 @@ changed PNG:
 | `rui-charts.png` | `cargo run -p rui-examples --bin charts` |
 | `rui-content.png` | `cargo run -p rui-examples --bin content` |
 | `rui-chrome.png` | `cargo run -p rui-examples --bin chrome` |
+| `rui-viz.png` | `cargo run -p rui-examples --bin viz` |
 
 Run them from the repository root: the paths are relative to it.

@@ -1,9 +1,46 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/rui-mark-dark.svg">
+  <img src="assets/rui-mark-light.svg" width="64" height="64" alt="">
+</picture>
+
 # RUI
 
-A safe, idiomatic Rust API over [CUI](https://github.com/yappologistic/CUI), a
-single-header C99 immediate-mode UI library. RUI keeps the C engine untouched and
-adds a Rust layer: typed option builders, container closures that cannot be left
+**A safe Rust API for CUI, an immediate-mode UI library written in C.**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-57606a.svg?style=flat-square&labelColor=24292f&color=57606a)](LICENSE)
+
+[Examples](#examples) ·
+[What is wrapped](#what-is-wrapped) ·
+[Building](#building-and-testing) ·
+[Limitations](#limitations)
+
+<br>
+
+<img src="assets/screenshots/rui-chrome.png" width="900" alt="A RUI window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
+
+<sub>Drawn by RUI in a headless context: no window, no screenshot tool, no image editor.</sub>
+
+<br><br>
+
+</div>
+
+RUI wraps [CUI](https://github.com/yappologistic/CUI) 1.5.0, a UI library in C99
+that draws every component itself. The C engine is vendored and untouched; RUI
+adds the Rust side: typed option builders, container closures that cannot be left
 unbalanced, and an API that is safe by default.
+
+- **Safe by default.** `unsafe` lives in `rui-sys` and at the FFI edge of `rui`.
+  The public API has none, and no panic crosses the boundary.
+- **The engine stays CUI's.** Same components, themes, renderers and platform
+  backends. A bug is fixed upstream, then the vendored copy moves forward.
+- **Options are builders.** Every `*_opts` struct in CUI has a Rust mirror with
+  `Default`, so you name only what you change.
+- **Headless by design.** A `Context` draws to memory, so tests and documentation
+  images are real frames, not mockups.
+
+## A small program
 
 ```rust
 use rui::{App, AppDesc, BoxOpts, ButtonOpts, ButtonVariant};
@@ -15,6 +52,7 @@ fn main() {
     while app.frame(|ui| {
         ui.column(BoxOpts::new().pad(24.0).gap(12.0), |ui| {
             ui.heading("Hello, RUI", 1);
+            ui.secondary("A native window, a few components and one dependency.");
             ui.text(&format!("Clicked {clicks} times"));
             if ui.button("Click me", ButtonOpts::new().variant(ButtonVariant::Primary)) {
                 clicks += 1;
@@ -24,74 +62,156 @@ fn main() {
 }
 ```
 
-Headless rendering works the same way, with no window:
+<table>
+<tr>
+<td width="45%" valign="middle"><img src="assets/screenshots/rui-snapshot.png" alt="The form widgets: checkboxes, radio buttons, switches, sliders, text fields, a select, badges, progress bars and a dialog"></td>
+<td valign="middle">
+
+**A component is a method call.** It draws itself, handles input and returns what
+happened: `ui.button` returns `true` on the frame it is clicked.
+
+**Your variables are the state.** The screen is described again every frame, so
+there are no widgets to create, keep or update.
+
+**Containers are closures.** A `Drop` guard ends the container, so a `return` or
+a panic cannot leave CUI unbalanced.
+
+</td>
+</tr>
+</table>
+
+The same widgets render without a window:
 
 ```rust
 use rui::{BoxOpts, Context};
 
 let mut ctx = Context::headless(640, 480);
 ctx.frame(1.0 / 60.0, |ui| {
-    ui.column(BoxOpts::new().pad(20.0), |ui| ui.text("Rendered without a window"));
+    ui.column(BoxOpts::new().pad(20.0), |ui| ui.text("Rendered to memory"));
 });
-ctx.write_png("shot.png");
+assert!(ctx.write_png("shot.png"));
 ```
+
+## What it is, and what it is not
+
+RUI is a wrapper, not a new toolkit. It does not reimplement layout, text or
+painting, and it adds no second renderer. Everything CUI can do is one layer away,
+and everything RUI exposes is the same component with a Rust signature.
+
+It is not a stable API yet: the version is `0.1`, and option structs follow CUI's
+own `*_opts` structs, so they move when the vendored version moves. It is not on
+crates.io; depend on the repository for now. And it is not a replacement for a
+retained-mode toolkit such as GTK or Qt: CUI has no accessibility tree, and RUI
+does not add one.
 
 ## Layout
 
 ```
-rui-sys/            raw FFI, native build (cc), bindgen
+rui-sys/            raw FFI, the native build (cc), bindgen at build time
   upstream/cui/     vendored CUI 1.5.0, never edited
-rui/                safe API
-examples/           runnable demos, most write a PNG
+rui/                the safe API: App, Context, Ui, option types, widgets
+examples/           runnable demos; all but `hello` write a PNG
+assets/             the RUI mark and the screenshots on this page
 ```
 
 ## What is wrapped
 
-| Area | Widgets |
-| --- | --- |
-| Core | `column`, `row`, `boxed`, `text`, `secondary`, `heading`, `button`, `icon`, `separator` |
-| Forms | `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `number`, `input`, `textarea`, `select`, `date_picker`, `calendar`, `color_picker` |
-| Feedback | `badge`, `progress`, `toast`, `dialog`, `alert`, `spinner`, `skeleton` |
-| Layout | `card`, `scroll`, `split`, `tabs`, `list_item`, `virtual_list`, `table`, `accordion`, `tree_node`, `nav_item`, `breadcrumb`, `pagination`, `stepper` |
-| Overlays | `popover`, `menu`, `context_menu`, `tooltip`, `sheet` |
-| Chrome | `menu_bar`, `toolbar`, `status_bar`, `dock`, `doc_tabs`, `tab_bar`, `progress_ring`, `meter` |
-| Data | `avatar`, `metric`, `timeline_item`, `empty_state` |
-| Charts | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `gauge` |
-| Content | `markdown`, `code_block`, `json_view` |
-| Drawing | `canvas` with rect, line, circle, text and icon primitives; `Color` with theme tokens; all 168 icons in `rui::icons` |
+| Group | Widgets |
+|---|---|
+| **Core** | `column`, `row`, `boxed`, `text`, `secondary`, `heading`, `button`, `icon`, `separator` |
+| **Forms** | `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `number`, `input`, `textarea`, `select`, `date_picker`, `calendar`, `color_picker` |
+| **Feedback** | `badge`, `progress`, `toast`, `dialog`, `alert`, `spinner`, `skeleton`, `loader` |
+| **Layout and data** | `card`, `scroll`, `split`, `tabs`, `list_item`, `virtual_list`, `table`, `accordion`, `tree_node`, `nav_item`, `breadcrumb`, `pagination`, `stepper`, `reorder` |
+| **Overlays** | `popover`, `menu`, `context_menu`, `tooltip`, `sheet`, `spotlight`, `tour` |
+| **Chrome** | `menu_bar`, `toolbar`, `status_bar`, `dock`, `doc_tabs`, `tab_bar`, `progress_ring`, `meter` |
+| **Display** | `avatar`, `metric`, `timeline_item`, `empty_state` |
+| **Charts** | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `gauge` |
+| **Visualization** | `heatmap`, `calendar_heatmap`, `bar_list`, `treemap`, `activity_rings`, `scatter_chart`, `radar_chart`, `funnel`, `pattern_meter` |
+| **Content** | `markdown`, `code_block`, `json_view` |
+| **Drawing** | `canvas` with rect, line, circle, text and icon primitives; `Color` with theme tokens; all 168 CUI icons in `rui::icons` |
 
-## Running the examples
+Interaction is reported by return values, not callbacks: a chart returns the index
+under the pointer or `-1`, a tour returns a `TourAction`, a reorder returns whether
+the order changed. Nothing in the public API hands a Rust closure to C.
+
+## Examples
+
+Every image below is written by the example beside it, from the repository root.
+
+| | |
+|---|---|
+| <img src="assets/screenshots/rui-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table"> | <img src="assets/screenshots/rui-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge"> |
+| <sub><b>layout</b>: tabs, metric cards, a scrollable activity list, a table</sub> | <sub><b>charts</b>: line, bar, donut, sparkline, gauge</sub> |
+| <img src="assets/screenshots/rui-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers"> | <img src="assets/screenshots/rui-more.png" alt="A settings page: navigation, accordions, trees, avatars, a timeline and an empty state"> |
+| <sub><b>content</b>: markdown, code, JSON, date and color pickers</sub> | <sub><b>more</b>: navigation, accordions, trees, avatars, a timeline</sub> |
+| <img src="assets/screenshots/rui-canvas.png" alt="A line chart painted by hand on a canvas"> | <img src="assets/screenshots/rui-snapshot.png" alt="The form widgets on one page"> |
+| <sub><b>canvas</b>: a chart painted with the canvas primitives</sub> | <sub><b>snapshot</b>: the form widgets</sub> |
+
+<img src="assets/screenshots/rui-viz.png" width="900" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
+
+<sub><b>viz</b>: heatmap, calendar, bar list, rings, treemap, funnel, scatter, radar,
+pattern meter, loaders, spotlight, reorder.</sub>
 
 ```sh
 cargo run -p rui-examples --bin hello     # a real window
-cargo run -p rui-examples --bin snapshot  # PNG of the form widgets
-cargo run -p rui-examples --bin layout    # PNG of a dashboard
-cargo run -p rui-examples --bin canvas    # PNG of a canvas chart
-cargo run -p rui-examples --bin more      # PNG of a settings page
-cargo run -p rui-examples --bin charts    # PNG of the chart widgets
-cargo run -p rui-examples --bin content   # PNG of markdown, code and pickers
-cargo run -p rui-examples --bin chrome    # PNG of a full app window chrome
+cargo run -p rui-examples --bin chrome    # the image at the top of this page
+cargo run -p rui-examples --bin viz       # the image above
 ```
 
-## Requirements
+The rest: `snapshot`, `layout`, `canvas`, `more`, `charts`, `content`.
 
-- Rust 1.75 or newer.
-- `bindgen` needs LLVM/libclang at build time. On Windows, set `LIBCLANG_PATH`
-  to the LLVM `bin` directory if it is not found automatically.
-- Windows: supported and tested (MSVC). Linux (X11) and macOS (Cocoa) build
-  paths are present but untested here.
-
-## Tests
+## Building and testing
 
 ```sh
+git clone https://github.com/ChiakoRh/RUI.git
+cd RUI
 cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p rui-examples --bin hello
 ```
 
-The tests build real frames in a headless context and check pixels, draw data and
-widget state; no window is opened.
+- Rust 1.75 or newer.
+- `bindgen` runs during the build and needs LLVM/libclang. On Windows, set
+  `LIBCLANG_PATH` to the LLVM `bin` directory if it is not found.
+- Windows (MSVC) is tested. Linux (X11) and macOS (Cocoa) build paths are present
+  but untested here.
+- The first build compiles CUI and takes about 45 seconds; later builds are
+  incremental.
+
+The tests build real frames in a headless context and check draw data, pixels and
+widget state. They never open a window.
+
+```sh
+cargo fmt --all
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+## Limitations
+
+- **The API is 0.1 and will change.** Names follow CUI's, but nothing is frozen.
+- **Media widgets are not wrapped.** `image`, `video` and `audio` need a texture
+  lifetime that the frame arena does not solve; they are the next design problem.
+- **Some widgets are still missing:** `code_editor`, `diff_view`,
+  `histogram_slider`, sankey charts and chart annotations.
+- **No accessibility tree.** CUI draws its own components, and neither CUI nor RUI
+  exposes one to a screen reader. This rules RUI out for apps that must be
+  accessible to blind users.
+- **Windows first.** Linux and macOS have build paths in `build.rs` and CUI
+  supports both, but no one has run RUI there yet.
+- **CUI is pinned.** `rui-sys/upstream/cui` is CUI 1.5.0. Updating it means
+  replacing that copy deliberately and regenerating the bindings.
+- **One thread.** `App`, `Context` and `Ui` are `!Send` and `!Sync`, because CUI
+  is not thread-safe.
+
+## Credits
+
+CUI is MIT, by [yappologistic](https://github.com/yappologistic). Fonts are
+[Inter](https://rsms.me/inter/) and [Geist](https://vercel.com/font) (SIL Open Font
+License), icons are [Lucide](https://lucide.dev) (ISC), and font rasterization,
+image decoding and PNG output come from [stb](https://github.com/nothings/stb)
+(public domain). The full notices ship with the vendored copy in
+`rui-sys/upstream/cui/THIRD_PARTY.md`.
 
 ## License
 
-MIT. CUI is MIT as well; its license and third-party notices are vendored in
-`rui-sys/upstream/cui`.
+MIT. See [LICENSE](LICENSE).
