@@ -20,7 +20,7 @@ pub enum Tone {
 }
 
 impl Tone {
-    fn raw(self) -> sys::cui_tone {
+    pub(crate) fn raw(self) -> sys::cui_tone {
         match self {
             Tone::Neutral => sys::cui_tone_CUI_TONE_NEUTRAL,
             Tone::Info => sys::cui_tone_CUI_TONE_INFO,

@@ -127,13 +127,9 @@ impl Default for ButtonOpts {
     }
 }
 
-impl ButtonOpts {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn variant(mut self, variant: ButtonVariant) -> Self {
-        self.raw.variant = match variant {
+impl ButtonVariant {
+    pub(crate) fn raw(self) -> sys::cui_button_variant {
+        match self {
             ButtonVariant::Default => sys::cui_button_variant_CUI_BUTTON_DEFAULT,
             ButtonVariant::Secondary => sys::cui_button_variant_CUI_BUTTON_SECONDARY,
             ButtonVariant::Primary => sys::cui_button_variant_CUI_BUTTON_PRIMARY,
@@ -141,7 +137,17 @@ impl ButtonOpts {
             ButtonVariant::Ghost => sys::cui_button_variant_CUI_BUTTON_GHOST,
             ButtonVariant::Danger => sys::cui_button_variant_CUI_BUTTON_DANGER,
             ButtonVariant::Link => sys::cui_button_variant_CUI_BUTTON_LINK,
-        };
+        }
+    }
+}
+
+impl ButtonOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.raw.variant = variant.raw();
         self
     }
 

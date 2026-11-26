@@ -24,3 +24,7 @@ path = "src/layout.rs"
 [[bin]]
 name = "canvas"
 path = "src/canvas.rs"
+
+[[bin]]
+name = "more"
+path = "src/more.rs"
