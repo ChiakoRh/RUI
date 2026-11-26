@@ -72,7 +72,7 @@ fn main() {
         });
     });
 
-    let path = "rui-layout.png";
+    let path = "assets/screenshots/rui-layout.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

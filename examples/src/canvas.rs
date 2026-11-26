@@ -61,7 +61,7 @@ fn main() {
         });
     }
 
-    let path = "rui-canvas.png";
+    let path = "assets/screenshots/rui-canvas.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

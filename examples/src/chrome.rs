@@ -164,7 +164,7 @@ fn main() {
         });
     }
 
-    let path = "rui-chrome.png";
+    let path = "assets/screenshots/rui-chrome.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }
