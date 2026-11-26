@@ -31,8 +31,8 @@ pub use data::{
 };
 pub use feedback::{BadgeOpts, DialogOpts, ProgressOpts, ToastOpts, Tone};
 pub use forms::{
-    CheckOpts, Date, DateOpts, InputOpts, InputResult, NumberOpts, SelectOpts, SliderOpts,
-    TextBuffer,
+    CheckOpts, Date, DateOpts, HistogramOpts, InputOpts, InputResult, NumberOpts, SelectOpts,
+    SliderOpts, TextBuffer,
 };
 pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,

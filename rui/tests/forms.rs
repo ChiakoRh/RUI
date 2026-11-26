@@ -1,6 +1,6 @@
 use rui::{
-    BadgeOpts, BoxOpts, ButtonOpts, CheckOpts, Context, DialogOpts, InputOpts, MouseButton,
-    ProgressOpts, Rect, SelectOpts, SliderOpts, TextBuffer, ToastOpts, Tone, Ui,
+    BadgeOpts, BoxOpts, ButtonOpts, CheckOpts, Context, DialogOpts, HistogramOpts, InputOpts,
+    MouseButton, ProgressOpts, Rect, SelectOpts, SliderOpts, TextBuffer, ToastOpts, Tone, Ui,
 };
 
 #[derive(Default)]
@@ -8,6 +8,8 @@ struct Form {
     checked: bool,
     choice: i32,
     volume: f32,
+    low: f32,
+    high: f32,
     name: TextBuffer,
     notes: TextBuffer,
     item: i32,
@@ -32,6 +34,16 @@ fn build(ui: &mut Ui, form: &mut Form) {
             0.0,
             100.0,
             SliderOpts::new().show_value(true),
+        );
+        let bins: [f32; 12] = [1.0, 3.0, 6.0, 9.0, 7.0, 4.0, 2.0, 5.0, 8.0, 6.0, 3.0, 1.0];
+        ui.histogram_slider(
+            "Range",
+            &bins,
+            &mut form.low,
+            &mut form.high,
+            0.0,
+            120.0,
+            HistogramOpts::new().height(48.0),
         );
 
         ui.input(

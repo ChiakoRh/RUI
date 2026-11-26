@@ -619,6 +619,18 @@ pub fn format(mut self, format: impl Into<String>) -> Self
 ```
 printf format for the value, e.g. `"%.1f"`.
 
+### `HistogramOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height of the bars in points; `0.0` uses 56.
+
+### `HistogramOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+printf format for the range readout, e.g. `"%.0f"`.
+
 ### `InputOpts::height`
 ```rust
 pub fn height(mut self, height: f32) -> Self
@@ -630,6 +642,12 @@ Textarea height in points; negative fills the space.
 pub fn with_capacity(text: &str, cap: usize) -> Self
 ```
 `cap` is the whole buffer, including the terminating NUL.
+
+### `Ui::histogram_slider`
+```rust
+pub fn histogram_slider( &mut self, label: &str, bins: &[f32], lo: &mut f32, hi: &mut f32, min: f32, max: f32, opts: HistogramOpts, ) -> bool
+```
+A range slider over a histogram of the values it filters; returns true on the frame the range changes.
 
 ### `Ui::number`
 ```rust

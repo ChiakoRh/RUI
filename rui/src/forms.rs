@@ -78,6 +78,31 @@ impl SliderOpts {
     }
 }
 
+/// Options for `histogram_slider`. Mirrors `cui_histogram_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct HistogramOpts {
+    height: f32,
+    format: Option<String>,
+}
+
+impl HistogramOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Height of the bars in points; `0.0` uses 56.
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height;
+        self
+    }
+
+    /// printf format for the range readout, e.g. `"%.0f"`.
+    pub fn format(mut self, format: impl Into<String>) -> Self {
+        self.format = Some(format.into());
+        self
+    }
+}
+
 /// Options for `input` and `textarea`. Mirrors `cui_input_opts`.
 #[derive(Clone, Debug, Default)]
 pub struct InputOpts {
@@ -316,6 +341,38 @@ impl<'a> Ui<'a> {
         raw.width = opts.width.raw();
         let label = self.arena.cstr(label);
         unsafe { sys::cui_slider_ex(self.raw, label, value, min, max, &raw) }
+    }
+
+    /// A range slider over a histogram of the values it filters; returns true on
+    /// the frame the range changes.
+    #[allow(clippy::too_many_arguments)] // mirrors the C signature: label, bins, lo, hi, min, max, opts
+    pub fn histogram_slider(
+        &mut self,
+        label: &str,
+        bins: &[f32],
+        lo: &mut f32,
+        hi: &mut f32,
+        min: f32,
+        max: f32,
+        opts: HistogramOpts,
+    ) -> bool {
+        let mut raw: sys::cui_histogram_opts = unsafe { mem::zeroed() };
+        raw.height = opts.height;
+        raw.format = self.opt_str(opts.format.as_deref());
+        let label = self.arena.cstr(label);
+        unsafe {
+            sys::cui_histogram_slider_ex(
+                self.raw,
+                label,
+                bins.as_ptr(),
+                bins.len() as i32,
+                lo,
+                hi,
+                min,
+                max,
+                &raw,
+            )
+        }
     }
 
     pub fn input(&mut self, id: &str, buffer: &mut TextBuffer, opts: InputOpts) -> InputResult {

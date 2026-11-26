@@ -1,6 +1,6 @@
 use rui::{
-    BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, CheckOpts, Context, InputOpts, ProgressOpts,
-    SelectOpts, SliderOpts, TextBuffer, Tone,
+    BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, CheckOpts, Context, HistogramOpts, InputOpts,
+    ProgressOpts, SelectOpts, SliderOpts, TextBuffer, Tone,
 };
 
 fn main() {
@@ -11,6 +11,11 @@ fn main() {
     let mut notes = TextBuffer::new("");
     let mut item = 0;
     let mut volume = 60.0f32;
+    let mut low = 20.0f32;
+    let mut high = 80.0f32;
+    let bins: [f32; 16] = [
+        1.0, 2.0, 4.0, 7.0, 9.0, 8.0, 5.0, 3.0, 4.0, 6.0, 8.0, 6.0, 3.0, 2.0, 1.0, 1.0,
+    ];
     let mut checked = true;
     let mut enabled = true;
 
@@ -40,6 +45,15 @@ fn main() {
                 0.0,
                 100.0,
                 SliderOpts::new().show_value(true),
+            );
+            ui.histogram_slider(
+                "Range",
+                &bins,
+                &mut low,
+                &mut high,
+                0.0,
+                120.0,
+                HistogramOpts::new(),
             );
             ui.checkbox("Subscribe", &mut checked, CheckOpts::new());
             ui.switch("Enabled", &mut enabled);

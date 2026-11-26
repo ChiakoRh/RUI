@@ -120,7 +120,7 @@ assets/             the RUI mark and the screenshots on this page
 | Group | Widgets |
 |---|---|
 | **Core** | `column`, `row`, `boxed`, `text`, `secondary`, `heading`, `button`, `icon`, `separator` |
-| **Forms** | `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `number`, `input`, `textarea`, `select`, `date_picker`, `calendar`, `color_picker` |
+| **Forms** | `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `histogram_slider`, `number`, `input`, `textarea`, `select`, `date_picker`, `calendar`, `color_picker` |
 | **Feedback** | `badge`, `progress`, `toast`, `dialog`, `alert`, `spinner`, `skeleton`, `loader` |
 | **Layout and data** | `card`, `scroll`, `split`, `tabs`, `list_item`, `virtual_list`, `table`, `accordion`, `tree_node`, `nav_item`, `breadcrumb`, `pagination`, `stepper`, `reorder` |
 | **Overlays** | `popover`, `menu`, `context_menu`, `tooltip`, `sheet`, `spotlight`, `tour` |
@@ -192,8 +192,8 @@ cargo test --workspace
 - **The API is 0.1 and will change.** Names follow CUI's, but nothing is frozen.
 - **Media widgets are not wrapped.** `image`, `video` and `audio` need a texture
   lifetime that the frame arena does not solve; they are the next design problem.
-- **Some widgets are still missing:** `code_editor`, `diff_view`,
-  `histogram_slider`, sankey charts and chart annotations.
+- **Some widgets are still missing:** `code_editor`, `diff_view`, sankey
+  charts and chart annotations.
 - **No accessibility tree.** CUI draws its own components, and neither CUI nor RUI
   exposes one to a screen reader. This rules RUI out for apps that must be
   accessible to blind users.

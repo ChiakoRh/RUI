@@ -47,6 +47,8 @@ def parse(path: Path) -> list[tuple[str, str, str, str]]:
             if doc:
                 items.append((owner, name, signature, " ".join(doc).strip()))
             doc = []
+        elif line.strip().startswith("#["):
+            pass  # an attribute does not end the doc comment
         elif line.strip() and not line.strip().startswith("//"):
             doc = []
         i += 1
