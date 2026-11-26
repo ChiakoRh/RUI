@@ -128,7 +128,7 @@ assets/             the RUI mark and the screenshots on this page
 | **Display** | `avatar`, `metric`, `timeline_item`, `empty_state` |
 | **Charts** | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `gauge` |
 | **Visualization** | `heatmap`, `calendar_heatmap`, `bar_list`, `treemap`, `activity_rings`, `scatter_chart`, `radar_chart`, `funnel`, `pattern_meter` |
-| **Content** | `markdown`, `code_block`, `diff_view`, `json_view` |
+| **Content** | `markdown`, `code_block`, `code_editor`, `diff_view`, `json_view` |
 | **Drawing** | `canvas` with rect, line, circle, text and icon primitives; `Color` with theme tokens; all 168 CUI icons in `rui::icons` |
 
 Interaction is reported by return values, not callbacks: a chart returns the index
@@ -192,7 +192,7 @@ cargo test --workspace
 - **The API is 0.1 and will change.** Names follow CUI's, but nothing is frozen.
 - **Media widgets are not wrapped.** `image`, `video` and `audio` need a texture
   lifetime that the frame arena does not solve; they are the next design problem.
-- **Some widgets are still missing:** `code_editor` and sankey charts.
+- **Some widgets are still missing:** sankey charts.
 - **No accessibility tree.** CUI draws its own components, and neither CUI nor RUI
   exposes one to a screen reader. This rules RUI out for apps that must be
   accessible to blind users.

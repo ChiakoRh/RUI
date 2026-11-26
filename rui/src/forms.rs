@@ -286,6 +286,11 @@ impl TextBuffer {
     pub fn clear(&mut self) {
         self.bytes.fill(0);
     }
+
+    /// The buffer for CUI to edit in place: NUL-terminated bytes and their capacity.
+    pub(crate) fn raw(&mut self) -> (*mut std::ffi::c_char, usize) {
+        (self.bytes.as_mut_ptr().cast(), self.bytes.len())
+    }
 }
 
 impl Default for TextBuffer {

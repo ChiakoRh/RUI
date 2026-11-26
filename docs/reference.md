@@ -517,6 +517,54 @@ pub fn size(mut self, size: f32) -> Self
 ```
 Font size in points; `0.0` is 12.
 
+### `CodeEditorOpts::lang`
+```rust
+pub fn lang(mut self, lang: impl Into<String>) -> Self
+```
+`"rust"`, `"c"`, `"js"`, `"json"`, `"shell"`, `"sql"`; `"text"` for none.
+
+### `CodeEditorOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+`0.0` is 320; a negative value fills the space.
+
+### `CodeEditorOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Font size in points; `0.0` is 13.
+
+### `CodeEditorOpts::tab_size`
+```rust
+pub fn tab_size(mut self, tab_size: i32) -> Self
+```
+Columns per indentation level; `0` is the default 4.
+
+### `CodeEditorOpts::use_tabs`
+```rust
+pub fn use_tabs(mut self, use_tabs: bool) -> Self
+```
+Indent with tab characters instead of spaces.
+
+### `CodeEditorOpts::read_only`
+```rust
+pub fn read_only(mut self, read_only: bool) -> Self
+```
+Selection, copy and find stay; edits are refused.
+
+### `CodeEditorOpts::placeholder`
+```rust
+pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self
+```
+Shown while the text is empty.
+
+### `CodeEditorOpts::marks`
+```rust
+pub fn marks(mut self, marks: &[TextMark]) -> Self
+```
+Byte ranges to highlight, sorted by `start`.
+
 ### `JsonOpts::expand_depth`
 ```rust
 pub fn expand_depth(mut self, expand_depth: i32) -> Self
@@ -546,6 +594,30 @@ Renders markdown as native content.
 pub fn json_view(&mut self, id: &str, json: &str, opts: JsonOpts) -> bool
 ```
 A collapsible JSON tree; returns false when the text is not valid JSON.
+
+### `Ui::code_editor`
+```rust
+pub fn code_editor( &mut self, id: &str, buffer: &mut crate::forms::TextBuffer, opts: CodeEditorOpts, ) -> CodeEditorResult
+```
+Editable, syntax-highlighted code. The buffer is edited in place; check `changed` before acting on it.
+
+### `Ui::code_editor_goto`
+```rust
+pub fn code_editor_goto(&mut self, id: &str, line: i32, column: i32)
+```
+On the editor's next frame: put the caret at a 1-based line and column, focus it and scroll there.
+
+### `Ui::code_editor_select`
+```rust
+pub fn code_editor_select(&mut self, id: &str, anchor: i32, cursor: i32)
+```
+On the next frame: select bytes `anchor..cursor`, focus and scroll there.
+
+### `Ui::code_editor_find`
+```rust
+pub fn code_editor_find(&mut self, id: &str, query: Option<&str>)
+```
+Opens the editor's find bar with `query`, or closes it with `None`.
 
 ### `Ui::diff_view`
 ```rust

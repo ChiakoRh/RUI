@@ -1,6 +1,6 @@
 use rui::{
-    BoxOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts, MarkdownOpts,
-    NumberOpts, Size, Token,
+    BoxOpts, CodeEditorOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts,
+    MarkdownOpts, NumberOpts, Size, TextBuffer, Token,
 };
 
 const MARKDOWN: &str = "\
@@ -32,6 +32,7 @@ fn content_widgets_render() {
     let mut color = Color::token(Token::Accent);
     let mut count = 3.0;
     let mut change = -1;
+    let mut source = TextBuffer::with_capacity("fn main() {\n    \n}\n", 4096);
 
     for _ in 0..2 {
         ctx.frame(1.0 / 60.0, |ui| {
@@ -64,6 +65,21 @@ fn content_widgets_render() {
                 assert!(diff.changes > 0, "the diff found no change");
                 assert!(diff.added > 0 && diff.removed > 0, "no line counts");
 
+                let editor = ui.code_editor(
+                    "editor",
+                    &mut source,
+                    CodeEditorOpts::new()
+                        .lang("rust")
+                        .height(160.0)
+                        .marks(&[rui::TextMark {
+                            start: 12,
+                            end: 16,
+                            color: 0,
+                        }]),
+                );
+                assert!(!editor.changed, "the editor changed without input");
+                assert_eq!(editor.line_count, 4, "wrong line count");
+
                 ui.row(BoxOpts::new().gap(12.0), |ui| {
                     ui.date_picker("date", &mut date, DateOpts::new().label("Start"));
                     ui.number(
@@ -89,4 +105,9 @@ fn content_widgets_render() {
         "the date changed without input"
     );
     assert_eq!(count, 3.0, "the number changed without input");
+    assert_eq!(
+        source.as_str(),
+        "fn main() {\n    \n}\n",
+        "the editor text changed without input"
+    );
 }

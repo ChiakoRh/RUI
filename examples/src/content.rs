@@ -1,6 +1,6 @@
 use rui::{
-    BoxOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts, MarkdownOpts,
-    NumberOpts, Token,
+    BoxOpts, CodeEditorOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts,
+    MarkdownOpts, NumberOpts, TextBuffer, Token,
 };
 
 const README: &str = "\
@@ -40,13 +40,17 @@ fn radius(px: f32, scale: f32) -> f32 {
 const JSON: &str = r#"{"name": "rui", "version": "0.1.0", "tags": ["cui", "gui"], "done": false}"#;
 
 fn main() {
-    let mut ctx = Context::headless(820, 780);
+    let mut ctx = Context::headless(820, 960);
     ctx.set_reduced_motion(true);
 
     let mut date = Date::new(2026, 11, 26);
     let mut color = Color::token(Token::Accent);
     let mut count = 4.0;
     let mut change = -1;
+    let mut source = TextBuffer::with_capacity(
+        "fn radius(px: f32) -> f32 {\n    let base = 6.0;\n    base + px * 0.5\n}\n",
+        4096,
+    );
 
     for _ in 0..2 {
         ctx.frame(1.0 / 60.0, |ui| {
@@ -88,6 +92,15 @@ fn main() {
                         .language("rust")
                         .old_title("radius.rs (before)")
                         .new_title("radius.rs"),
+                );
+
+                ui.code_editor(
+                    "editor",
+                    &mut source,
+                    CodeEditorOpts::new()
+                        .lang("rust")
+                        .height(170.0)
+                        .placeholder("Type some Rust"),
                 );
             });
         });

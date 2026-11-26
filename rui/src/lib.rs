@@ -25,7 +25,8 @@ pub use chrome::{
     ToolbarOpts, ToolbarStyle,
 };
 pub use content::{
-    CodeOpts, DiffMode, DiffOpts, DiffResult, JsonOpts, MarkdownOpts, MarkdownResult,
+    CodeEditorOpts, CodeEditorResult, CodeOpts, DiffMode, DiffOpts, DiffResult, JsonOpts,
+    MarkdownOpts, MarkdownResult, TextMark,
 };
 pub use data::{
     AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SpinnerOpts, SpinnerStyle,

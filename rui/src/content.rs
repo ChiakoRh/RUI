@@ -280,6 +280,131 @@ pub struct DiffResult {
     pub approximate: bool,
 }
 
+/// A byte range highlighted in a `code_editor`, sorted by `start`. Mirrors
+/// `cui_text_mark`; color `0` is the accent, `1` to `6` the series colors.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct TextMark {
+    pub start: i32,
+    pub end: i32,
+    pub color: i32,
+}
+
+/// Options for `code_editor`. Mirrors `cui_code_editor_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct CodeEditorOpts {
+    lang: Option<String>,
+    width: Size,
+    height: f32,
+    size: f32,
+    tab_size: i32,
+    use_tabs: bool,
+    read_only: bool,
+    no_line_numbers: bool,
+    autofocus: bool,
+    placeholder: Option<String>,
+    marks: Vec<TextMark>,
+}
+
+impl CodeEditorOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// `"rust"`, `"c"`, `"js"`, `"json"`, `"shell"`, `"sql"`; `"text"` for none.
+    pub fn lang(mut self, lang: impl Into<String>) -> Self {
+        self.lang = Some(lang.into());
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// `0.0` is 320; a negative value fills the space.
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height;
+        self
+    }
+
+    /// Font size in points; `0.0` is 13.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Columns per indentation level; `0` is the default 4.
+    pub fn tab_size(mut self, tab_size: i32) -> Self {
+        self.tab_size = tab_size;
+        self
+    }
+
+    /// Indent with tab characters instead of spaces.
+    pub fn use_tabs(mut self, use_tabs: bool) -> Self {
+        self.use_tabs = use_tabs;
+        self
+    }
+
+    /// Selection, copy and find stay; edits are refused.
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
+
+    pub fn no_line_numbers(mut self, no_line_numbers: bool) -> Self {
+        self.no_line_numbers = no_line_numbers;
+        self
+    }
+
+    pub fn autofocus(mut self, autofocus: bool) -> Self {
+        self.autofocus = autofocus;
+        self
+    }
+
+    /// Shown while the text is empty.
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = Some(placeholder.into());
+        self
+    }
+
+    /// Byte ranges to highlight, sorted by `start`.
+    pub fn marks(mut self, marks: &[TextMark]) -> Self {
+        self.marks = marks.to_vec();
+        self
+    }
+}
+
+/// What `code_editor` reports about the last frame. Mirrors
+/// `cui_code_editor_result`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CodeEditorResult {
+    /// The text changed this frame.
+    pub changed: bool,
+    /// An edit did not fit in the capacity and was dropped whole.
+    pub refused: bool,
+    /// The editor or its find bar has the keyboard.
+    pub focused: bool,
+    /// Caret byte offset.
+    pub cursor: i32,
+    /// The other end of the selection, byte offset.
+    pub anchor: i32,
+    /// The caret's line, 1 based.
+    pub line: i32,
+    /// The caret's column, 1 based.
+    pub column: i32,
+    pub line_count: i32,
+    /// Bytes of text.
+    pub length: i32,
+    /// The bracket beside the caret, byte offset, or `-1`.
+    pub bracket: i32,
+    /// Its partner, byte offset, or `-1`.
+    pub bracket_match: i32,
+    /// With the find bar open: matches.
+    pub find_matches: i32,
+    /// Which match is selected, 1 based, `0` for none.
+    pub find_index: i32,
+}
+
 /// Options for `json_view`. Mirrors `cui_json_opts`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JsonOpts {
@@ -355,6 +480,78 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
         let json = self.arena.cstr(json);
         unsafe { sys::cui_json_view_ex(self.raw, id, json, &raw) }
+    }
+
+    /// Editable, syntax-highlighted code. The buffer is edited in place; check
+    /// `changed` before acting on it.
+    pub fn code_editor(
+        &mut self,
+        id: &str,
+        buffer: &mut crate::forms::TextBuffer,
+        opts: CodeEditorOpts,
+    ) -> CodeEditorResult {
+        let mut raw: sys::cui_code_editor_opts = unsafe { mem::zeroed() };
+        raw.lang = self.opt_str(opts.lang.as_deref());
+        raw.width = opts.width.raw();
+        raw.height = opts.height;
+        raw.size = opts.size;
+        raw.tab_size = opts.tab_size;
+        raw.use_tabs = opts.use_tabs;
+        raw.read_only = opts.read_only;
+        raw.no_line_numbers = opts.no_line_numbers;
+        raw.autofocus = opts.autofocus;
+        raw.placeholder = self.opt_str(opts.placeholder.as_deref());
+        let marks: Vec<sys::cui_text_mark> = opts
+            .marks
+            .iter()
+            .map(|mark| sys::cui_text_mark {
+                start: mark.start,
+                end: mark.end,
+                color: mark.color,
+            })
+            .collect();
+        if !marks.is_empty() {
+            raw.marks = marks.as_ptr();
+            raw.mark_count = marks.len() as i32;
+        }
+        let id = self.arena.cstr(id);
+        let (buf, cap) = buffer.raw();
+        let result = unsafe { sys::cui_code_editor_ex(self.raw, id, buf, cap, &raw) };
+        CodeEditorResult {
+            changed: result.changed,
+            refused: result.refused,
+            focused: result.focused,
+            cursor: result.cursor,
+            anchor: result.anchor,
+            line: result.line,
+            column: result.column,
+            line_count: result.line_count,
+            length: result.length,
+            bracket: result.bracket,
+            bracket_match: result.bracket_match,
+            find_matches: result.find_matches,
+            find_index: result.find_index,
+        }
+    }
+
+    /// On the editor's next frame: put the caret at a 1-based line and column,
+    /// focus it and scroll there.
+    pub fn code_editor_goto(&mut self, id: &str, line: i32, column: i32) {
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_code_editor_goto(self.raw, id, line, column) };
+    }
+
+    /// On the next frame: select bytes `anchor..cursor`, focus and scroll there.
+    pub fn code_editor_select(&mut self, id: &str, anchor: i32, cursor: i32) {
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_code_editor_select(self.raw, id, anchor, cursor) };
+    }
+
+    /// Opens the editor's find bar with `query`, or closes it with `None`.
+    pub fn code_editor_find(&mut self, id: &str, query: Option<&str>) {
+        let id = self.arena.cstr(id);
+        let query = self.opt_str(query);
+        unsafe { sys::cui_code_editor_find(self.raw, id, query) };
     }
 
     /// A before/after diff with folding and change navigation. `current` is the
