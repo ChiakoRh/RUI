@@ -4,6 +4,7 @@ mod app;
 mod arena;
 mod canvas;
 mod charts;
+mod content;
 mod data;
 mod feedback;
 mod forms;
@@ -16,9 +17,13 @@ mod ui;
 pub use app::{App, AppDesc, Context, MouseButton};
 pub use canvas::{Canvas, CanvasOpts, CanvasResult, Color, Token};
 pub use charts::{ChartOpts, Series};
+pub use content::{CodeOpts, JsonOpts, MarkdownOpts, MarkdownResult};
 pub use data::{AvatarOpts, EmptyOpts, MetricOpts, SpinnerOpts, SpinnerStyle, TimelineOpts};
 pub use feedback::{BadgeOpts, DialogOpts, ProgressOpts, ToastOpts, Tone};
-pub use forms::{CheckOpts, InputOpts, InputResult, SelectOpts, SliderOpts, TextBuffer};
+pub use forms::{
+    CheckOpts, Date, DateOpts, InputOpts, InputResult, NumberOpts, SelectOpts, SliderOpts,
+    TextBuffer,
+};
 pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
     TabsVariant, TextAlign,

@@ -3,6 +3,7 @@ use std::mem;
 
 use rui_sys as sys;
 
+use crate::canvas::Color;
 use crate::ui::{ControlSize, Size, Ui};
 
 /// Options for `checkbox`. Mirrors `cui_check_opts`.
@@ -382,5 +383,173 @@ impl<'a> Ui<'a> {
         raw.width = opts.width.raw();
         raw.height = opts.height;
         raw
+    }
+
+    /// A bounded number field; returns true when the value changed.
+    pub fn number(
+        &mut self,
+        id: &str,
+        value: &mut f64,
+        min: f64,
+        max: f64,
+        opts: NumberOpts,
+    ) -> bool {
+        let mut raw: sys::cui_number_opts = unsafe { mem::zeroed() };
+        raw.label = self.opt_str(opts.label.as_deref());
+        raw.step = opts.step;
+        raw.decimals = opts.decimals;
+        raw.disabled = opts.disabled;
+        raw.width = opts.width.raw();
+        raw.suffix = self.opt_str(opts.suffix.as_deref());
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_number_ex(self.raw, id, value, min, max, &raw) }
+    }
+
+    /// A date picker; returns true when the date changed.
+    pub fn date_picker(&mut self, id: &str, value: &mut Date, opts: DateOpts) -> bool {
+        let mut raw: sys::cui_date_opts = unsafe { mem::zeroed() };
+        raw.label = self.opt_str(opts.label.as_deref());
+        raw.placeholder = self.opt_str(opts.placeholder.as_deref());
+        raw.width = opts.width.raw();
+        let mut date: sys::cui_date = (*value).into();
+        let id = self.arena.cstr(id);
+        let changed = unsafe { sys::cui_date_picker_ex(self.raw, id, &mut date, &raw) };
+        *value = date.into();
+        changed
+    }
+
+    /// A month calendar; returns true when the selected day changed.
+    pub fn calendar(&mut self, id: &str, value: &mut Date) -> bool {
+        let mut date: sys::cui_date = (*value).into();
+        let id = self.arena.cstr(id);
+        let changed = unsafe { sys::cui_calendar(self.raw, id, &mut date) };
+        *value = date.into();
+        changed
+    }
+
+    /// A color swatch picker; returns true when the color changed.
+    pub fn color_picker(&mut self, id: &str, value: &mut Color) -> bool {
+        let mut raw = value.0;
+        let id = self.arena.cstr(id);
+        let changed = unsafe { sys::cui_color_picker(self.raw, id, &mut raw) };
+        *value = Color(raw);
+        changed
+    }
+}
+
+/// Options for `number`. Mirrors `cui_number_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct NumberOpts {
+    label: Option<String>,
+    step: f64,
+    decimals: i32,
+    disabled: bool,
+    width: Size,
+    suffix: Option<String>,
+}
+
+impl NumberOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// `0.0` is the default step.
+    pub fn step(mut self, step: f64) -> Self {
+        self.step = step;
+        self
+    }
+
+    /// Decimals shown for the accepted value; `0` is the default.
+    pub fn decimals(mut self, decimals: i32) -> Self {
+        self.decimals = decimals;
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Muted text after the value, such as "kg".
+    pub fn suffix(mut self, suffix: impl Into<String>) -> Self {
+        self.suffix = Some(suffix.into());
+        self
+    }
+}
+
+/// Options for `date_picker`. Mirrors `cui_date_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct DateOpts {
+    label: Option<String>,
+    placeholder: Option<String>,
+    width: Size,
+}
+
+impl DateOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = Some(placeholder.into());
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+}
+
+/// A calendar date; month is 1 to 12.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Date {
+    pub year: i32,
+    pub month: i32,
+    pub day: i32,
+}
+
+impl Date {
+    pub fn new(year: i32, month: i32, day: i32) -> Self {
+        Self { year, month, day }
+    }
+
+    pub fn today() -> Self {
+        unsafe { sys::cui_date_today() }.into()
+    }
+}
+
+impl From<sys::cui_date> for Date {
+    fn from(raw: sys::cui_date) -> Self {
+        Self {
+            year: raw.year,
+            month: raw.month,
+            day: raw.day,
+        }
+    }
+}
+
+impl From<Date> for sys::cui_date {
+    fn from(date: Date) -> Self {
+        Self {
+            year: date.year,
+            month: date.month,
+            day: date.day,
+        }
     }
 }
