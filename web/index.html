@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>RUI - a safe Rust API for CUI</title>
+<meta name="description" content="RUI is a safe, idiomatic Rust API over CUI, an immediate-mode UI library written in C99.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cui/tokens.css">
+<link rel="stylesheet" href="cui/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="../assets/rui-mark-dark.svg" width="22" height="22" alt="">
+      <span>RUI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#wrapped">Components</a>
+      <a href="#examples">Examples</a>
+      <a href="../docs/getting-started.md">Docs</a>
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero wrap">
+  <span class="badge"><span class="dot"></span> v0.1 <span class="sep">&middot;</span> MIT <span class="sep">&middot;</span> Rust 1.75+</span>
+
+  <h1 class="display">
+    <span class="word" style="--i:0">A</span>
+    <span class="word" style="--i:1">safe</span>
+    <span class="word" style="--i:2">Rust</span>
+    <span class="word" style="--i:3">API</span>
+    <span class="word" style="--i:4">for</span>
+    <span class="word" style="--i:5">a</span>
+    <span class="word" style="--i:6">C</span>
+    <span class="word" style="--i:7">UI</span>
+    <span class="word" style="--i:8">engine.</span>
+  </h1>
+
+  <p class="lead text-2">
+    RUI wraps <a href="https://github.com/yappologistic/CUI">CUI</a>, an
+    immediate-mode UI library in C99 that draws every component itself. The C
+    engine is vendored and untouched; Rust gets typed option builders, container
+    closures and an API with no <code>unsafe</code> in it.
+  </p>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="https://github.com/ChiakoRh/RUI">Get started</a>
+    <a class="btn btn-secondary" href="../docs/getting-started.md">Read the guide</a>
+  </div>
+
+  <figure class="shot card fadein">
+    <img src="../assets/screenshots/rui-chrome.png" width="900" height="720"
+         alt="A RUI window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
+    <figcaption>Drawn by RUI in a headless context: no window, no screenshot tool.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap section" id="wrapped">
+  <p class="kicker">Why it exists</p>
+  <div class="features">
+    <article class="card card-muted">
+      <h2>Safe by default</h2>
+      <p class="text-2"><code>unsafe</code> lives in <code>rui-sys</code> and at the
+      FFI edge. The public API has none, and no panic crosses the boundary.</p>
+    </article>
+    <article class="card card-muted">
+      <h2>The engine stays CUI's</h2>
+      <p class="text-2">Same components, themes, renderers and platform backends.
+      A bug is fixed upstream, then the vendored copy moves forward.</p>
+    </article>
+    <article class="card card-muted">
+      <h2>Headless by design</h2>
+      <p class="text-2">A <code>Context</code> draws to memory, so tests and the
+      images here are real frames, not mockups.</p>
+    </article>
+  </div>
+
+  <div class="split">
+    <div>
+      <h2>About 200 components</h2>
+      <p class="text-2">From text fields and tables to charts, a heatmap, a
+      treemap, docking chrome and a guided tour. Interaction comes back as a
+      return value, never as a Rust closure handed to C.</p>
+      <ul class="ticks text-2">
+        <li>Forms, pickers, validation and dialogs</li>
+        <li>Tables, virtual lists, trees, split panes</li>
+        <li>Charts, heatmaps, rings, radar, funnel</li>
+        <li>Menu bar, toolbar, dock, status bar, doc tabs</li>
+        <li>Markdown, code blocks, JSON views</li>
+        <li>Canvas primitives and all 168 Lucide icons</li>
+      </ul>
+    </div>
+    <div class="card card-sunk install">
+      <p class="kicker">Install</p>
+      <pre class="code"><code>[dependencies]
+rui = { git = "https://github.com/ChiakoRh/RUI" }</code></pre>
+      <p class="text-3 small">Not on crates.io yet. The build needs
+      LLVM/libclang for <code>bindgen</code>, and the first compile takes about
+      45 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="examples">
+  <p class="kicker">Examples</p>
+  <h2>One binary per family</h2>
+  <p class="text-2 narrow">Every image below is written by the example beside it.
+  The example binaries are the documentation: run one, read the frame, change it.</p>
+
+  <div class="gallery">
+    <figure class="card">
+      <img src="../assets/screenshots/rui-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table">
+      <figcaption><b>layout</b> tabs, metric cards, a table</figcaption>
+    </figure>
+    <figure class="card">
+      <img src="../assets/screenshots/rui-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge">
+      <figcaption><b>charts</b> line, bar, donut, sparkline, gauge</figcaption>
+    </figure>
+    <figure class="card">
+      <img src="../assets/screenshots/rui-viz.png" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
+      <figcaption><b>viz</b> heatmap, rings, treemap, radar, funnel</figcaption>
+    </figure>
+    <figure class="card">
+      <img src="../assets/screenshots/rui-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers">
+      <figcaption><b>content</b> markdown, code, JSON, pickers</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="card callout">
+    <div>
+      <h2>The same screen, without a window</h2>
+      <p class="text-2">Tests build real frames and check pixels and draw data.
+      Nothing opens, nothing sleeps.</p>
+    </div>
+    <pre class="code"><code>let mut ctx = Context::headless(640, 480);
+ctx.frame(1.0 / 60.0, |ui| {
+    ui.text("Rendered to memory");
+});
+assert!(ctx.write_png("shot.png"));</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
+    by yappologistic, pinned at 1.5.0.</p>
+    <p class="text-3 small">
+      <a href="../README.md">README</a> &middot;
+      <a href="../docs/reference.md">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

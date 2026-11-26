@@ -13,6 +13,7 @@
 
 [Examples](#examples) ·
 [What is wrapped](#what-is-wrapped) ·
+[Getting started](docs/getting-started.md) ·
 [Building](#building-and-testing) ·
 [Limitations](#limitations)
 
