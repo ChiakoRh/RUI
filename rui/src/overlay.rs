@@ -320,6 +320,17 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_menu_label(self.raw, text) };
     }
 
+    /// A context menu over the previous widget, opened by right click.
+    pub fn context_menu<F: FnOnce(&mut Ui)>(&mut self, id: &str, f: F) -> bool {
+        let id = self.arena.cstr(id);
+        if !unsafe { sys::cui_context_menu_begin(self.raw, id) } {
+            return false;
+        }
+        let _guard = EndGuard(sys::cui_context_menu_end, self.raw);
+        f(self);
+        true
+    }
+
     /// A tooltip for the previous widget.
     pub fn tooltip(&mut self, text: &str) {
         let text = self.arena.cstr(text);

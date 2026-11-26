@@ -36,3 +36,7 @@ path = "src/charts.rs"
 [[bin]]
 name = "content"
 path = "src/content.rs"
+
+[[bin]]
+name = "chrome"
+path = "src/chrome.rs"

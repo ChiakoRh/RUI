@@ -53,7 +53,8 @@ examples/           runnable demos, most write a PNG
 | Forms | `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `number`, `input`, `textarea`, `select`, `date_picker`, `calendar`, `color_picker` |
 | Feedback | `badge`, `progress`, `toast`, `dialog`, `alert`, `spinner`, `skeleton` |
 | Layout | `card`, `scroll`, `split`, `tabs`, `list_item`, `virtual_list`, `table`, `accordion`, `tree_node`, `nav_item`, `breadcrumb`, `pagination`, `stepper` |
-| Overlays | `popover`, `menu`, `tooltip`, `sheet` |
+| Overlays | `popover`, `menu`, `context_menu`, `tooltip`, `sheet` |
+| Chrome | `menu_bar`, `toolbar`, `status_bar`, `dock`, `doc_tabs`, `tab_bar`, `progress_ring`, `meter` |
 | Data | `avatar`, `metric`, `timeline_item`, `empty_state` |
 | Charts | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `gauge` |
 | Content | `markdown`, `code_block`, `json_view` |
@@ -69,6 +70,7 @@ cargo run -p rui-examples --bin canvas    # PNG of a canvas chart
 cargo run -p rui-examples --bin more      # PNG of a settings page
 cargo run -p rui-examples --bin charts    # PNG of the chart widgets
 cargo run -p rui-examples --bin content   # PNG of markdown, code and pickers
+cargo run -p rui-examples --bin chrome    # PNG of a full app window chrome
 ```
 
 ## Requirements
