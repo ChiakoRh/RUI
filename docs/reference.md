@@ -463,6 +463,60 @@ pub fn compact(mut self, compact: bool) -> Self
 ```
 Smaller headings and tighter spacing, for chat bubbles.
 
+### `DiffOpts::language`
+```rust
+pub fn language(mut self, language: impl Into<String>) -> Self
+```
+Syntax colors, as `code_block`: `"c"`, `"js"`, `"python"`, and so on.
+
+### `DiffOpts::old_title`
+```rust
+pub fn old_title(mut self, title: impl Into<String>) -> Self
+```
+A header above the old side, such as a file name.
+
+### `DiffOpts::new_title`
+```rust
+pub fn new_title(mut self, title: impl Into<String>) -> Self
+```
+A header above the new side.
+
+### `DiffOpts::context`
+```rust
+pub fn context(mut self, context: i32) -> Self
+```
+Unchanged lines kept beside each change; `0` is the default 3.
+
+### `DiffOpts::no_fold`
+```rust
+pub fn no_fold(mut self, no_fold: bool) -> Self
+```
+Show every unchanged line instead of folding them.
+
+### `DiffOpts::ignore_eol`
+```rust
+pub fn ignore_eol(mut self, ignore_eol: bool) -> Self
+```
+`"\r\n"` equals `"\n"`, and a missing final newline does not count.
+
+### `DiffOpts::split_min_width`
+```rust
+pub fn split_min_width(mut self, split_min_width: f32) -> Self
+```
+Below this width a split diff shows inline; `0.0` is 560.
+
+### `DiffOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+`0.0` fits the rows up to 420; a negative value fills the space.
+
+### `DiffOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Font size in points; `0.0` is 12.
+
 ### `JsonOpts::expand_depth`
 ```rust
 pub fn expand_depth(mut self, expand_depth: i32) -> Self
@@ -492,6 +546,12 @@ Renders markdown as native content.
 pub fn json_view(&mut self, id: &str, json: &str, opts: JsonOpts) -> bool
 ```
 A collapsible JSON tree; returns false when the text is not valid JSON.
+
+### `Ui::diff_view`
+```rust
+pub fn diff_view( &mut self, id: &str, old_text: &str, new_text: &str, current: &mut i32, opts: DiffOpts, ) -> DiffResult
+```
+A before/after diff with folding and change navigation. `current` is the selected change, `-1` for none; set it to scroll to a change.
 
 ## `rui::data`
 

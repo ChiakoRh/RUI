@@ -142,6 +142,144 @@ pub struct MarkdownResult {
     pub height: f32,
 }
 
+/// How a diff lays out its two sides. Mirrors `cui_diff_mode`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DiffMode {
+    /// Old and new side by side; falls back to inline when narrow.
+    #[default]
+    Split,
+    /// One column with `-` and `+` rows.
+    Inline,
+}
+
+impl DiffMode {
+    fn raw(self) -> sys::cui_diff_mode {
+        match self {
+            DiffMode::Split => sys::cui_diff_mode_CUI_DIFF_SPLIT,
+            DiffMode::Inline => sys::cui_diff_mode_CUI_DIFF_INLINE,
+        }
+    }
+
+    fn from_raw(raw: sys::cui_diff_mode) -> Self {
+        if raw == sys::cui_diff_mode_CUI_DIFF_INLINE {
+            DiffMode::Inline
+        } else {
+            DiffMode::Split
+        }
+    }
+}
+
+/// Options for `diff_view`. Mirrors `cui_diff_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct DiffOpts {
+    mode: DiffMode,
+    language: Option<String>,
+    old_title: Option<String>,
+    new_title: Option<String>,
+    context: i32,
+    no_fold: bool,
+    ignore_eol: bool,
+    split_min_width: f32,
+    width: Size,
+    height: f32,
+    size: f32,
+}
+
+impl DiffOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn mode(mut self, mode: DiffMode) -> Self {
+        self.mode = mode;
+        self
+    }
+
+    /// Syntax colors, as `code_block`: `"c"`, `"js"`, `"python"`, and so on.
+    pub fn language(mut self, language: impl Into<String>) -> Self {
+        self.language = Some(language.into());
+        self
+    }
+
+    /// A header above the old side, such as a file name.
+    pub fn old_title(mut self, title: impl Into<String>) -> Self {
+        self.old_title = Some(title.into());
+        self
+    }
+
+    /// A header above the new side.
+    pub fn new_title(mut self, title: impl Into<String>) -> Self {
+        self.new_title = Some(title.into());
+        self
+    }
+
+    /// Unchanged lines kept beside each change; `0` is the default 3.
+    pub fn context(mut self, context: i32) -> Self {
+        self.context = context;
+        self
+    }
+
+    /// Show every unchanged line instead of folding them.
+    pub fn no_fold(mut self, no_fold: bool) -> Self {
+        self.no_fold = no_fold;
+        self
+    }
+
+    /// `"\r\n"` equals `"\n"`, and a missing final newline does not count.
+    pub fn ignore_eol(mut self, ignore_eol: bool) -> Self {
+        self.ignore_eol = ignore_eol;
+        self
+    }
+
+    /// Below this width a split diff shows inline; `0.0` is 560.
+    pub fn split_min_width(mut self, split_min_width: f32) -> Self {
+        self.split_min_width = split_min_width;
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// `0.0` fits the rows up to 420; a negative value fills the space.
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height;
+        self
+    }
+
+    /// Font size in points; `0.0` is 12.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+}
+
+/// What `diff_view` reports about the last frame. Mirrors `cui_diff_result`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct DiffResult {
+    /// Added lines.
+    pub added: i32,
+    /// Removed lines.
+    pub removed: i32,
+    /// Change blocks, not counting context.
+    pub changes: i32,
+    /// The selected change, or `-1`.
+    pub current: i32,
+    /// The selection changed this frame, by keys, a click or `current`.
+    pub current_changed: bool,
+    /// What is shown; inline when split did not fit.
+    pub mode: DiffMode,
+    /// Folded rows shown.
+    pub folds: i32,
+    /// Unchanged lines those folds hide.
+    pub hidden: i32,
+    /// A text changed and was diffed this frame.
+    pub recomputed: bool,
+    /// The search hit its limit: correct, maybe not the shortest.
+    pub approximate: bool,
+}
+
 /// Options for `json_view`. Mirrors `cui_json_opts`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JsonOpts {
@@ -217,6 +355,47 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
         let json = self.arena.cstr(json);
         unsafe { sys::cui_json_view_ex(self.raw, id, json, &raw) }
+    }
+
+    /// A before/after diff with folding and change navigation. `current` is the
+    /// selected change, `-1` for none; set it to scroll to a change.
+    pub fn diff_view(
+        &mut self,
+        id: &str,
+        old_text: &str,
+        new_text: &str,
+        current: &mut i32,
+        opts: DiffOpts,
+    ) -> DiffResult {
+        let mut raw: sys::cui_diff_opts = unsafe { mem::zeroed() };
+        raw.mode = opts.mode.raw();
+        raw.language = self.opt_str(opts.language.as_deref());
+        raw.old_title = self.opt_str(opts.old_title.as_deref());
+        raw.new_title = self.opt_str(opts.new_title.as_deref());
+        raw.current = current;
+        raw.context = opts.context;
+        raw.no_fold = opts.no_fold;
+        raw.ignore_eol = opts.ignore_eol;
+        raw.split_min_width = opts.split_min_width;
+        raw.width = opts.width.raw();
+        raw.height = opts.height;
+        raw.size = opts.size;
+        let id = self.arena.cstr(id);
+        let old_text = self.arena.cstr(old_text);
+        let new_text = self.arena.cstr(new_text);
+        let result = unsafe { sys::cui_diff_view_ex(self.raw, id, old_text, new_text, &raw) };
+        DiffResult {
+            added: result.added,
+            removed: result.removed,
+            changes: result.changes,
+            current: result.current,
+            current_changed: result.current_changed,
+            mode: DiffMode::from_raw(result.mode),
+            folds: result.folds,
+            hidden: result.hidden,
+            recomputed: result.recomputed,
+            approximate: result.approximate,
+        }
     }
 }
 

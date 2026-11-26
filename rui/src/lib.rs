@@ -24,7 +24,9 @@ pub use chrome::{
     StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem, TabBarOpts, ToolOpts,
     ToolbarOpts, ToolbarStyle,
 };
-pub use content::{CodeOpts, JsonOpts, MarkdownOpts, MarkdownResult};
+pub use content::{
+    CodeOpts, DiffMode, DiffOpts, DiffResult, JsonOpts, MarkdownOpts, MarkdownResult,
+};
 pub use data::{
     AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SpinnerOpts, SpinnerStyle,
     TimelineOpts,

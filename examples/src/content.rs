@@ -1,5 +1,6 @@
 use rui::{
-    BoxOpts, CodeOpts, Color, Context, Date, DateOpts, JsonOpts, MarkdownOpts, NumberOpts, Token,
+    BoxOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts, MarkdownOpts,
+    NumberOpts, Token,
 };
 
 const README: &str = "\
@@ -10,7 +11,7 @@ code and data without leaving the immediate-mode frame.
 
 - [x] markdown with tables and task lists
 - [x] syntax-highlighted code
-- [ ] a diff view
+- [x] a diff view
 ";
 
 const CODE: &str = "\
@@ -22,15 +23,30 @@ fn main() {
 }
 ";
 
+const BEFORE: &str = "\
+fn radius(px: f32) -> f32 {
+    let base = 6.0;
+    base + px * 0.5
+}
+";
+
+const AFTER: &str = "\
+fn radius(px: f32, scale: f32) -> f32 {
+    let base = 6.0 * scale;
+    base + px * 0.5 * scale
+}
+";
+
 const JSON: &str = r#"{"name": "rui", "version": "0.1.0", "tags": ["cui", "gui"], "done": false}"#;
 
 fn main() {
-    let mut ctx = Context::headless(820, 760);
+    let mut ctx = Context::headless(820, 780);
     ctx.set_reduced_motion(true);
 
     let mut date = Date::new(2026, 11, 26);
     let mut color = Color::token(Token::Accent);
     let mut count = 4.0;
+    let mut change = -1;
 
     for _ in 0..2 {
         ctx.frame(1.0 / 60.0, |ui| {
@@ -62,6 +78,17 @@ fn main() {
                         ui.color_picker("color", &mut color);
                     });
                 });
+
+                ui.diff_view(
+                    "diff",
+                    BEFORE,
+                    AFTER,
+                    &mut change,
+                    DiffOpts::new()
+                        .language("rust")
+                        .old_title("radius.rs (before)")
+                        .new_title("radius.rs"),
+                );
             });
         });
     }

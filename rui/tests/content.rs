@@ -1,6 +1,6 @@
 use rui::{
-    BoxOpts, CodeOpts, Color, Context, Date, DateOpts, JsonOpts, MarkdownOpts, NumberOpts, Size,
-    Token,
+    BoxOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts, MarkdownOpts,
+    NumberOpts, Size, Token,
 };
 
 const MARKDOWN: &str = "\
@@ -9,7 +9,7 @@ const MARKDOWN: &str = "\
 The **1.5.0** release adds `canvas` drawing and a *markdown* view.
 
 - [x] charts
-- [ ] diff view
+- [x] diff view
 
 | Widget | Status |
 | --- | --- |
@@ -19,6 +19,10 @@ The **1.5.0** release adds `canvas` drawing and a *markdown* view.
 
 const CODE: &str = "fn main() {\n    println!(\"hello\");\n}\n";
 
+const BEFORE: &str = "fn main() {\n    let x = 1;\n    println!(\"{}\", x);\n}\n";
+const AFTER: &str =
+    "fn main() {\n    let x = 2;\n    let y = x + 1;\n    println!(\"{}\", y);\n}\n";
+
 #[test]
 fn content_widgets_render() {
     let mut ctx = Context::headless(760, 900);
@@ -27,6 +31,7 @@ fn content_widgets_render() {
     let mut date = Date::new(2026, 11, 26);
     let mut color = Color::token(Token::Accent);
     let mut count = 3.0;
+    let mut change = -1;
 
     for _ in 0..2 {
         ctx.frame(1.0 / 60.0, |ui| {
@@ -45,6 +50,19 @@ fn content_widgets_render() {
 
                 assert!(ui.json_view("json", r#"{"a": 1, "b": [true, null]}"#, JsonOpts::new()));
                 assert!(!ui.json_view("bad", "{oops", JsonOpts::new()));
+
+                let diff = ui.diff_view(
+                    "diff",
+                    BEFORE,
+                    AFTER,
+                    &mut change,
+                    DiffOpts::new()
+                        .language("rust")
+                        .old_title("before.rs")
+                        .new_title("after.rs"),
+                );
+                assert!(diff.changes > 0, "the diff found no change");
+                assert!(diff.added > 0 && diff.removed > 0, "no line counts");
 
                 ui.row(BoxOpts::new().gap(12.0), |ui| {
                     ui.date_picker("date", &mut date, DateOpts::new().label("Start"));
