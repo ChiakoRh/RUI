@@ -154,6 +154,12 @@ impl Context {
         unsafe { sys::cui_input_mouse_button(self.raw, button, down) };
     }
 
+    /// Types into the focused text field.
+    pub fn type_text(&mut self, text: &str) {
+        let text = CString::new(text.replace('\0', "")).unwrap_or_default();
+        unsafe { sys::cui_input_text(self.raw, text.as_ptr()) };
+    }
+
     /// `(vertex_count, command_count)` of the last finished frame.
     pub fn draw_counts(&self) -> (i32, i32) {
         let data = unsafe { sys::cui_get_draw_data(self.raw) };

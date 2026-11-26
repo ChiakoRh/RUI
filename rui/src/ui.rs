@@ -1,3 +1,4 @@
+use std::ffi::c_char;
 use std::marker::PhantomData;
 use std::mem;
 
@@ -17,7 +18,7 @@ pub enum Size {
 }
 
 impl Size {
-    fn raw(self) -> sys::cui_size {
+    pub(crate) fn raw(self) -> sys::cui_size {
         let (kind, value) = match self {
             Size::Fit => (sys::cui_size_kind_CUI_SIZE_FIT, 0.0),
             Size::Fill => (sys::cui_size_kind_CUI_SIZE_GROW, 1.0),
@@ -102,6 +103,16 @@ pub enum ControlSize {
     Lg,
 }
 
+impl ControlSize {
+    pub(crate) fn raw(self) -> sys::cui_control_size {
+        match self {
+            ControlSize::Md => sys::cui_control_size_CUI_SIZE_MD,
+            ControlSize::Sm => sys::cui_control_size_CUI_SIZE_SM,
+            ControlSize::Lg => sys::cui_control_size_CUI_SIZE_LG,
+        }
+    }
+}
+
 /// Options for `button`. Mirrors `cui_button_opts`.
 pub struct ButtonOpts {
     pub(crate) raw: sys::cui_button_opts,
@@ -134,11 +145,7 @@ impl ButtonOpts {
     }
 
     pub fn size(mut self, size: ControlSize) -> Self {
-        self.raw.size = match size {
-            ControlSize::Md => sys::cui_control_size_CUI_SIZE_MD,
-            ControlSize::Sm => sys::cui_control_size_CUI_SIZE_SM,
-            ControlSize::Lg => sys::cui_control_size_CUI_SIZE_LG,
-        };
+        self.raw.size = size.raw();
         self
     }
 
@@ -268,6 +275,21 @@ impl<'a> Ui<'a> {
             w: r.w,
             h: r.h,
         }
+    }
+
+    pub(crate) fn opt_str(&mut self, text: Option<&str>) -> *const c_char {
+        match text {
+            Some(text) => self.arena.cstr(text),
+            None => std::ptr::null(),
+        }
+    }
+
+    pub(crate) fn cstr_array(&mut self, items: &[&str]) -> Vec<*const c_char> {
+        let mut pointers = Vec::with_capacity(items.len());
+        for item in items {
+            pointers.push(self.arena.cstr(item));
+        }
+        pointers
     }
 }
 
