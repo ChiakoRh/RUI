@@ -1,4 +1,4 @@
-use rui::{BoxOpts, ChartOpts, Color, Context, Series, Size, Token};
+use rui::{BoxOpts, ChartAnnotation, ChartOpts, Color, Context, Series, Size, Token};
 
 #[test]
 fn charts_render() {
@@ -21,7 +21,12 @@ fn charts_render() {
                         .height(180.0)
                         .area(true)
                         .smooth(true)
-                        .labels(&["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]),
+                        .labels(&["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+                        .annotations(&[
+                            ChartAnnotation::x(3.0).label("LAUNCH").detail("Wed"),
+                            ChartAnnotation::y(20.0).label("TARGET"),
+                            ChartAnnotation::point(5.0, 26.0).label("PEAK").accent(true),
+                        ]),
                 );
 
                 ui.bar_chart(

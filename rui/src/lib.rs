@@ -18,7 +18,7 @@ mod viz;
 
 pub use app::{App, AppDesc, Context, MouseButton};
 pub use canvas::{Canvas, CanvasOpts, CanvasResult, Color, Token};
-pub use charts::{ChartOpts, Series};
+pub use charts::{AnnotationKind, ChartAnnotation, ChartOpts, Series};
 pub use chrome::{
     DocTab, DocTabsOpts, DocTabsResult, DockItemOpts, DockOpts, MenuBarMenuOpts, MenuBarOpts,
     StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem, TabBarOpts, ToolOpts,

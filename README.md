@@ -192,8 +192,8 @@ cargo test --workspace
 - **The API is 0.1 and will change.** Names follow CUI's, but nothing is frozen.
 - **Media widgets are not wrapped.** `image`, `video` and `audio` need a texture
   lifetime that the frame arena does not solve; they are the next design problem.
-- **Some widgets are still missing:** `code_editor`, `diff_view`, sankey
-  charts and chart annotations.
+- **Some widgets are still missing:** `code_editor`, `diff_view` and sankey
+  charts.
 - **No accessibility tree.** CUI draws its own components, and neither CUI nor RUI
   exposes one to a screen reader. This rules RUI out for apps that must be
   accessible to blind users.

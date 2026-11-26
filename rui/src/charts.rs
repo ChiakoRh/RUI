@@ -35,6 +35,94 @@ impl<'a> Series<'a> {
     }
 }
 
+/// What a chart annotation draws. Mirrors `cui_annotation_kind`.
+#[derive(Clone, Copy, Debug, Default)]
+pub enum AnnotationKind {
+    /// A vertical line at `x`, labelled at its top.
+    #[default]
+    X,
+    /// A dashed horizontal line at `y`, labelled at its end.
+    Y,
+    /// A dot at `x`, `y`, labelled beside it.
+    Point,
+}
+
+impl AnnotationKind {
+    fn raw(self) -> sys::cui_annotation_kind {
+        match self {
+            AnnotationKind::X => sys::cui_annotation_kind_CUI_ANNOTATION_X,
+            AnnotationKind::Y => sys::cui_annotation_kind_CUI_ANNOTATION_Y,
+            AnnotationKind::Point => sys::cui_annotation_kind_CUI_ANNOTATION_POINT,
+        }
+    }
+}
+
+/// A line or point drawn over a line or bar chart. Mirrors
+/// `cui_chart_annotation`.
+#[derive(Clone, Debug)]
+pub struct ChartAnnotation {
+    kind: AnnotationKind,
+    x: f64,
+    y: f64,
+    label: Option<String>,
+    detail: Option<String>,
+    accent: bool,
+    color: Option<Color>,
+}
+
+impl ChartAnnotation {
+    /// A vertical line at `x` in the chart's x units.
+    pub fn x(x: f64) -> Self {
+        Self::new(AnnotationKind::X, x, 0.0)
+    }
+
+    /// A dashed horizontal line at the value `y`.
+    pub fn y(y: f64) -> Self {
+        Self::new(AnnotationKind::Y, 0.0, y)
+    }
+
+    /// A dot at `x`, `y`.
+    pub fn point(x: f64, y: f64) -> Self {
+        Self::new(AnnotationKind::Point, x, y)
+    }
+
+    fn new(kind: AnnotationKind, x: f64, y: f64) -> Self {
+        Self {
+            kind,
+            x,
+            y,
+            label: None,
+            detail: None,
+            accent: false,
+            color: None,
+        }
+    }
+
+    /// The first line, such as `"PEAK 203 MG"`.
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// A second, muted line under the label.
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
+    }
+
+    /// Draw the line, dot and label in the accent color.
+    pub fn accent(mut self, accent: bool) -> Self {
+        self.accent = accent;
+        self
+    }
+
+    /// An explicit color; the accent decides when this is unset.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+}
+
 /// Options for the chart widgets. Mirrors `cui_chart_opts`.
 #[derive(Clone, Debug, Default)]
 pub struct ChartOpts {
@@ -50,6 +138,7 @@ pub struct ChartOpts {
     min: f32,
     max: f32,
     dither: bool,
+    annotations: Vec<ChartAnnotation>,
 }
 
 impl ChartOpts {
@@ -117,6 +206,12 @@ impl ChartOpts {
     /// Fill each series with dots that thin out from its line.
     pub fn dither(mut self, dither: bool) -> Self {
         self.dither = dither;
+        self
+    }
+
+    /// Lines and dots drawn over the plot.
+    pub fn annotations(mut self, annotations: &[ChartAnnotation]) -> Self {
+        self.annotations = annotations.to_vec();
         self
     }
 }
@@ -198,7 +293,10 @@ impl<'a> Ui<'a> {
         &mut self,
         raw: &mut sys::cui_chart_opts,
         opts: ChartOpts,
-    ) -> Option<crate::arena::CStrArray> {
+    ) -> (
+        Option<crate::arena::CStrArray>,
+        Vec<sys::cui_chart_annotation>,
+    ) {
         raw.width = opts.width.raw();
         raw.height = opts.height;
         let labels: Vec<&str> = opts.labels.iter().map(String::as_str).collect();
@@ -220,6 +318,31 @@ impl<'a> Ui<'a> {
         raw.min = opts.min;
         raw.max = opts.max;
         raw.dither = opts.dither;
-        pointers
+        let annotations: Vec<sys::cui_chart_annotation> = opts
+            .annotations
+            .iter()
+            .map(|annotation| sys::cui_chart_annotation {
+                kind: annotation.kind.raw(),
+                x: annotation.x,
+                y: annotation.y,
+                label: self.opt_str(annotation.label.as_deref()),
+                detail: self.opt_str(annotation.detail.as_deref()),
+                accent: annotation.accent,
+                color: annotation.color.map_or(
+                    sys::cui_color {
+                        r: 0,
+                        g: 0,
+                        b: 0,
+                        a: 0,
+                    },
+                    |color| color.0,
+                ),
+            })
+            .collect();
+        if !annotations.is_empty() {
+            raw.annotations = annotations.as_ptr();
+            raw.annotation_count = annotations.len() as i32;
+        }
+        (pointers, annotations)
     }
 }

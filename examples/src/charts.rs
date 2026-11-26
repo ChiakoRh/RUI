@@ -1,4 +1,6 @@
-use rui::{icons, BoxOpts, ChartOpts, Color, Context, MetricOpts, Series, Size, Token};
+use rui::{
+    icons, BoxOpts, ChartAnnotation, ChartOpts, Color, Context, MetricOpts, Series, Size, Token,
+};
 
 fn main() {
     let mut ctx = Context::headless(820, 700);
@@ -45,7 +47,14 @@ fn main() {
                         .height(200.0)
                         .area(true)
                         .smooth(true)
-                        .labels(&days),
+                        .labels(&days)
+                        .annotations(&[
+                            ChartAnnotation::x(4.0).label("RELEASE").detail("Fri"),
+                            ChartAnnotation::y(20.0).label("SLO"),
+                            ChartAnnotation::point(5.0, 26.0)
+                                .label("PEAK 26K")
+                                .accent(true),
+                        ]),
                 );
 
                 ui.row(BoxOpts::new().gap(16.0), |ui| {

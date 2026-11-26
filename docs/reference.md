@@ -87,6 +87,48 @@ pub fn color(mut self, color: Color) -> Self
 ```
 `None` uses the series palette.
 
+### `ChartAnnotation::x`
+```rust
+pub fn x(x: f64) -> Self
+```
+A vertical line at `x` in the chart's x units.
+
+### `ChartAnnotation::y`
+```rust
+pub fn y(y: f64) -> Self
+```
+A dashed horizontal line at the value `y`.
+
+### `ChartAnnotation::point`
+```rust
+pub fn point(x: f64, y: f64) -> Self
+```
+A dot at `x`, `y`.
+
+### `ChartAnnotation::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+The first line, such as `"PEAK 203 MG"`.
+
+### `ChartAnnotation::detail`
+```rust
+pub fn detail(mut self, detail: impl Into<String>) -> Self
+```
+A second, muted line under the label.
+
+### `ChartAnnotation::accent`
+```rust
+pub fn accent(mut self, accent: bool) -> Self
+```
+Draw the line, dot and label in the accent color.
+
+### `ChartAnnotation::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+An explicit color; the accent decides when this is unset.
+
 ### `ChartOpts::height`
 ```rust
 pub fn height(mut self, height: f32) -> Self
@@ -128,6 +170,12 @@ A fixed value range; the default fits the data.
 pub fn dither(mut self, dither: bool) -> Self
 ```
 Fill each series with dots that thin out from its line.
+
+### `ChartOpts::annotations`
+```rust
+pub fn annotations(mut self, annotations: &[ChartAnnotation]) -> Self
+```
+Lines and dots drawn over the plot.
 
 ### `Ui::sparkline`
 ```rust
