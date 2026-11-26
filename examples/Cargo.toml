@@ -28,3 +28,7 @@ path = "src/canvas.rs"
 [[bin]]
 name = "more"
 path = "src/more.rs"
+
+[[bin]]
+name = "charts"
+path = "src/charts.rs"
