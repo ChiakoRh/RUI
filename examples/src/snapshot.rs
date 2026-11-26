@@ -23,9 +23,24 @@ fn main() {
                 ui.badge("Stable", BadgeOpts::new().tone(Tone::Success).solid(true));
             });
             ui.input("name", &mut name, InputOpts::new().label("Name"));
-            ui.textarea("notes", &mut notes, InputOpts::new().label("Notes").height(56.0));
-            ui.select("item", &["Alpha", "Beta", "Gamma"], &mut item, SelectOpts::new().label("Item"));
-            ui.slider("Volume", &mut volume, 0.0, 100.0, SliderOpts::new().show_value(true));
+            ui.textarea(
+                "notes",
+                &mut notes,
+                InputOpts::new().label("Notes").height(56.0),
+            );
+            ui.select(
+                "item",
+                &["Alpha", "Beta", "Gamma"],
+                &mut item,
+                SelectOpts::new().label("Item"),
+            );
+            ui.slider(
+                "Volume",
+                &mut volume,
+                0.0,
+                100.0,
+                SliderOpts::new().show_value(true),
+            );
             ui.checkbox("Subscribe", &mut checked, CheckOpts::new());
             ui.switch("Enabled", &mut enabled);
             ui.progress(0.35, ProgressOpts::new().label("Loading").show_value(true));

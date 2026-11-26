@@ -16,3 +16,7 @@ path = "src/hello.rs"
 [[bin]]
 name = "snapshot"
 path = "src/snapshot.rs"
+
+[[bin]]
+name = "layout"
+path = "src/layout.rs"
