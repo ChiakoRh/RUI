@@ -1,0 +1,281 @@
+use std::marker::PhantomData;
+use std::mem;
+
+use rui_sys as sys;
+
+use crate::arena::Arena;
+
+/// A logical size, as CUI's `cui_size`.
+#[derive(Clone, Copy, Debug, Default)]
+pub enum Size {
+    #[default]
+    Fit,
+    Fill,
+    Grow(f32),
+    Px(f32),
+    Pct(f32),
+}
+
+impl Size {
+    fn raw(self) -> sys::cui_size {
+        let (kind, value) = match self {
+            Size::Fit => (sys::cui_size_kind_CUI_SIZE_FIT, 0.0),
+            Size::Fill => (sys::cui_size_kind_CUI_SIZE_GROW, 1.0),
+            Size::Grow(w) => (sys::cui_size_kind_CUI_SIZE_GROW, w),
+            Size::Px(v) => (sys::cui_size_kind_CUI_SIZE_FIXED, v),
+            Size::Pct(p) => (sys::cui_size_kind_CUI_SIZE_PERCENT, p),
+        };
+        sys::cui_size { kind, value }
+    }
+}
+
+/// Options for `column`, `row` and `boxed`. Mirrors `cui_box`.
+pub struct BoxOpts {
+    pub(crate) raw: sys::cui_box,
+    id: Option<String>,
+}
+
+impl Default for BoxOpts {
+    fn default() -> Self {
+        // Zero is CUI's "every field optional" default for option structs.
+        Self {
+            raw: unsafe { mem::zeroed() },
+            id: None,
+        }
+    }
+}
+
+impl BoxOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+
+    pub fn gap(mut self, gap: f32) -> Self {
+        self.raw.gap = gap;
+        self
+    }
+
+    pub fn pad(mut self, pad: f32) -> Self {
+        self.raw.pad = pad;
+        self
+    }
+
+    pub fn pad_xy(mut self, x: f32, y: f32) -> Self {
+        self.raw.pad_x = x;
+        self.raw.pad_y = y;
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.raw.width = width.raw();
+        self
+    }
+
+    pub fn height(mut self, height: Size) -> Self {
+        self.raw.height = height.raw();
+        self
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub enum ButtonVariant {
+    #[default]
+    Default,
+    Secondary,
+    Primary,
+    Outline,
+    Ghost,
+    Danger,
+    Link,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub enum ControlSize {
+    #[default]
+    Md,
+    Sm,
+    Lg,
+}
+
+/// Options for `button`. Mirrors `cui_button_opts`.
+pub struct ButtonOpts {
+    pub(crate) raw: sys::cui_button_opts,
+}
+
+impl Default for ButtonOpts {
+    fn default() -> Self {
+        Self {
+            raw: unsafe { mem::zeroed() },
+        }
+    }
+}
+
+impl ButtonOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.raw.variant = match variant {
+            ButtonVariant::Default => sys::cui_button_variant_CUI_BUTTON_DEFAULT,
+            ButtonVariant::Secondary => sys::cui_button_variant_CUI_BUTTON_SECONDARY,
+            ButtonVariant::Primary => sys::cui_button_variant_CUI_BUTTON_PRIMARY,
+            ButtonVariant::Outline => sys::cui_button_variant_CUI_BUTTON_OUTLINE,
+            ButtonVariant::Ghost => sys::cui_button_variant_CUI_BUTTON_GHOST,
+            ButtonVariant::Danger => sys::cui_button_variant_CUI_BUTTON_DANGER,
+            ButtonVariant::Link => sys::cui_button_variant_CUI_BUTTON_LINK,
+        };
+        self
+    }
+
+    pub fn size(mut self, size: ControlSize) -> Self {
+        self.raw.size = match size {
+            ControlSize::Md => sys::cui_control_size_CUI_SIZE_MD,
+            ControlSize::Sm => sys::cui_control_size_CUI_SIZE_SM,
+            ControlSize::Lg => sys::cui_control_size_CUI_SIZE_LG,
+        };
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.raw.disabled = disabled;
+        self
+    }
+
+    pub fn full_width(mut self, full_width: bool) -> Self {
+        self.raw.full_width = full_width;
+        self
+    }
+}
+
+/// A widget rectangle in logical points.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Rect {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+impl Rect {
+    pub fn center(self) -> (f32, f32) {
+        (self.x + self.w / 2.0, self.y + self.h / 2.0)
+    }
+}
+
+/// The widgets of one frame. Borrowed from `App` or `Context`; cannot escape it.
+pub struct Ui<'a> {
+    pub(crate) raw: *mut sys::cui_ctx,
+    pub(crate) arena: &'a mut Arena,
+    _not_send: PhantomData<*mut ()>,
+}
+
+impl<'a> Ui<'a> {
+    pub(crate) fn new(raw: *mut sys::cui_ctx, arena: &'a mut Arena) -> Self {
+        Self {
+            raw,
+            arena,
+            _not_send: PhantomData,
+        }
+    }
+
+    fn container<F>(
+        &mut self,
+        mut opts: BoxOpts,
+        begin: impl FnOnce(*mut sys::cui_ctx, *const sys::cui_box),
+        f: F,
+    ) where
+        F: FnOnce(&mut Ui),
+    {
+        if let Some(id) = opts.id.as_deref() {
+            opts.raw.id = self.arena.cstr(id);
+        }
+        begin(self.raw, &opts.raw);
+        // Ends the container even if the closure panics.
+        let _guard = ContainerGuard(self.raw);
+        f(self);
+    }
+
+    pub fn column<F: FnOnce(&mut Ui)>(&mut self, opts: BoxOpts, f: F) {
+        self.container(
+            opts,
+            |ui, o| unsafe {
+                sys::cui_column_begin(ui, o);
+            },
+            f,
+        );
+    }
+
+    pub fn row<F: FnOnce(&mut Ui)>(&mut self, opts: BoxOpts, f: F) {
+        self.container(
+            opts,
+            |ui, o| unsafe {
+                sys::cui_row_begin(ui, o);
+            },
+            f,
+        );
+    }
+
+    pub fn boxed<F: FnOnce(&mut Ui)>(&mut self, opts: BoxOpts, f: F) {
+        self.container(
+            opts,
+            |ui, o| unsafe {
+                sys::cui_box_begin(ui, o);
+            },
+            f,
+        );
+    }
+
+    pub fn text(&mut self, text: &str) {
+        let ptr = self.arena.cstr(text);
+        let opts: sys::cui_text_opts = unsafe { mem::zeroed() };
+        // The text is copied by CUI, but the arena keeps it alive regardless.
+        unsafe { sys::cui_text_ex(self.raw, ptr, &opts) };
+    }
+
+    pub fn secondary(&mut self, text: &str) {
+        let ptr = self.arena.cstr(text);
+        unsafe { sys::cui_muted(self.raw, ptr) };
+    }
+
+    pub fn heading(&mut self, text: &str, level: u8) {
+        let ptr = self.arena.cstr(text);
+        unsafe { sys::cui_heading(self.raw, ptr, level.clamp(1, 4) as i32) };
+    }
+
+    pub fn button(&mut self, label: &str, opts: ButtonOpts) -> bool {
+        let ptr = self.arena.cstr(label);
+        unsafe { sys::cui_button_ex(self.raw, ptr, &opts.raw) }
+    }
+
+    pub fn switch(&mut self, label: &str, value: &mut bool) -> bool {
+        let ptr = self.arena.cstr(label);
+        let opts: sys::cui_check_opts = unsafe { mem::zeroed() };
+        unsafe { sys::cui_switch_ex(self.raw, ptr, value, &opts) }
+    }
+
+    /// Rectangle of the last widget, for hit testing and tests.
+    pub fn last_rect(&self) -> Rect {
+        let r = unsafe { sys::cui_last_rect(self.raw) };
+        Rect {
+            x: r.x,
+            y: r.y,
+            w: r.w,
+            h: r.h,
+        }
+    }
+}
+
+struct ContainerGuard(*mut sys::cui_ctx);
+
+impl Drop for ContainerGuard {
+    fn drop(&mut self) {
+        // One call ends box, row and column alike.
+        unsafe { sys::cui_box_end(self.0) };
+    }
+}

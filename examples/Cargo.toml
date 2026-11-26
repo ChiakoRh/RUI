@@ -1,0 +1,18 @@
+[package]
+name = "rui-examples"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+rui.workspace = true
+
+[[bin]]
+name = "hello"
+path = "src/hello.rs"
+
+[[bin]]
+name = "snapshot"
+path = "src/snapshot.rs"
