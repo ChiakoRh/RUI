@@ -67,6 +67,10 @@ impl App {
         if !unsafe { sys::cui_app_frame(self.raw) } {
             return false;
         }
+        // The previous frame's canvas paint closures ran inside that call.
+        if let Some(payload) = crate::canvas::take_panic() {
+            std::panic::resume_unwind(payload);
+        }
         self.arena.clear();
         let ctx = unsafe { sys::cui_app_ui(self.raw) };
         let mut ui = Ui::new(ctx, &mut self.arena);
@@ -131,10 +135,17 @@ impl Context {
     pub fn frame<F: FnOnce(&mut Ui)>(&mut self, dt: f32, f: F) {
         unsafe { sys::cui_begin_frame(self.raw, dt) };
         // Ends the frame even if the closure panics.
-        let _guard = FrameGuard(self.raw);
+        let guard = FrameGuard(self.raw);
         self.arena.clear();
-        let mut ui = Ui::new(self.raw, &mut self.arena);
-        f(&mut ui);
+        {
+            let mut ui = Ui::new(self.raw, &mut self.arena);
+            f(&mut ui);
+        }
+        drop(guard);
+        // A panic in a canvas paint closure cannot unwind through C; re-raise it here.
+        if let Some(payload) = crate::canvas::take_panic() {
+            std::panic::resume_unwind(payload);
+        }
     }
 
     pub fn set_reduced_motion(&mut self, reduced: bool) {

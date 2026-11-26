@@ -5,6 +5,7 @@ use std::mem;
 use rui_sys as sys;
 
 use crate::arena::Arena;
+use crate::canvas::Color;
 
 /// A logical size, as CUI's `cui_size`.
 #[derive(Clone, Copy, Debug, Default)]
@@ -175,6 +176,28 @@ impl Rect {
     }
 }
 
+impl From<sys::cui_rect> for Rect {
+    fn from(raw: sys::cui_rect) -> Self {
+        Self {
+            x: raw.x,
+            y: raw.y,
+            w: raw.w,
+            h: raw.h,
+        }
+    }
+}
+
+impl From<Rect> for sys::cui_rect {
+    fn from(rect: Rect) -> Self {
+        Self {
+            x: rect.x,
+            y: rect.y,
+            w: rect.w,
+            h: rect.h,
+        }
+    }
+}
+
 /// The widgets of one frame. Borrowed from `App` or `Context`; cannot escape it.
 pub struct Ui<'a> {
     pub(crate) raw: *mut sys::cui_ctx,
@@ -264,6 +287,12 @@ impl<'a> Ui<'a> {
         let ptr = self.arena.cstr(label);
         let opts: sys::cui_check_opts = unsafe { mem::zeroed() };
         unsafe { sys::cui_switch_ex(self.raw, ptr, value, &opts) }
+    }
+
+    /// A Lucide icon as a widget, sized by `size`.
+    pub fn icon(&mut self, name: &str, size: f32, color: Color) {
+        let ptr = self.arena.cstr(name);
+        unsafe { sys::cui_icon(self.raw, ptr, size, color.0) };
     }
 
     /// Rectangle of the last widget, for hit testing and tests.
