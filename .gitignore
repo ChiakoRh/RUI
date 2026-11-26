@@ -1,0 +1,7 @@
+/target
+**/*.png
+!docs/**/*.png
+/CUI and Nexa
+AGENTS.md
+PLAN.md
+PROGRESS.md
