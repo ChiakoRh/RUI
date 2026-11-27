@@ -282,7 +282,14 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_text_ex(self.raw, ptr, &opts) };
     }
 
+    /// Body text in the secondary color.
     pub fn secondary(&mut self, text: &str) {
+        let ptr = self.arena.cstr(text);
+        unsafe { sys::cui_secondary(self.raw, ptr) };
+    }
+
+    /// Small text in the muted color, for hints under a control.
+    pub fn muted(&mut self, text: &str) {
         let ptr = self.arena.cstr(text);
         unsafe { sys::cui_muted(self.raw, ptr) };
     }

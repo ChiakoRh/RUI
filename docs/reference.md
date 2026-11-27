@@ -23,6 +23,54 @@ pub fn type_text(&mut self, text: &str)
 ```
 Types into the focused text field.
 
+### `Context::input_key`
+```rust
+pub fn input_key(&mut self, key: Key, down: bool, mods: Mods)
+```
+Reports a physical key going down or up, with its modifiers.
+
+### `Context::input_scroll`
+```rust
+pub fn input_scroll(&mut self, dx: f32, dy: f32)
+```
+Wheel movement in lines; positive `dy` scrolls up.
+
+### `Context::input_focus`
+```rust
+pub fn input_focus(&mut self, focused: bool)
+```
+Tells CUI the window gained or lost focus.
+
+### `Context::mouse_leave`
+```rust
+pub fn mouse_leave(&mut self)
+```
+The pointer left the window.
+
+### `Context::input_touch_cancel`
+```rust
+pub fn input_touch_cancel(&mut self, finger: i32)
+```
+A system gesture took the finger.
+
+### `Context::input_file_drop`
+```rust
+pub fn input_file_drop(&mut self, paths: &[&str], x: f32, y: f32)
+```
+Files dropped on the window. The paths are copied before the call ends.
+
+### `Context::time`
+```rust
+pub fn time(&self) -> f64
+```
+Seconds since the context started.
+
+### `Context::next_wakeup`
+```rust
+pub fn next_wakeup(&self) -> f32
+```
+Seconds until the next timer wants a frame.
+
 ### `Context::draw_counts`
 ```rust
 pub fn draw_counts(&self) -> (i32, i32)
@@ -835,6 +883,30 @@ pub fn measure_text(&self, text: &str, size: f32, role: FontRole) -> TextMetrics
 ```
 Measures one line of text in `role` at `size`, in points.
 
+### `Ui::load_emoji_font_file`
+```rust
+pub fn load_emoji_font_file(&mut self, path: &str) -> bool
+```
+Loads the emoji face from a file. Returns `false` when it cannot.
+
+### `Ui::load_emoji_font_memory`
+```rust
+pub fn load_emoji_font_memory(&mut self, data: &[u8]) -> bool
+```
+Loads the emoji face from memory; CUI copies the bytes.
+
+### `Ui::load_emoji_font_system`
+```rust
+pub fn load_emoji_font_system(&mut self) -> bool
+```
+Loads the host's emoji face. Returns `false` when it finds none.
+
+### `Ui::draw_emoji`
+```rust
+pub fn draw_emoji(&mut self, emoji: &str, rect: Rect)
+```
+Draws one emoji, color or not, centered in `rect`.
+
 ## `rui::forms`
 
 ### `SliderOpts::step`
@@ -921,6 +993,32 @@ pub fn suffix(mut self, suffix: impl Into<String>) -> Self
 ```
 Muted text after the value, such as "kg".
 
+### `Date::to_days`
+```rust
+pub fn to_days(self) -> i32
+```
+Days since 1970-01-01, as `cui_date_to_days`.
+
+### `Date::from_days`
+```rust
+pub fn from_days(days: i32) -> Self
+```
+The date `days` after 1970-01-01, as `cui_date_from_days`.
+
+## `rui::input`
+
+### `Key::name`
+```rust
+pub fn name(self) -> &'static str
+```
+The name CUI prints, such as `"Enter"` or `"K"`.
+
+### `Mods::contains`
+```rust
+pub fn contains(self, other: Mods) -> bool
+```
+True when every bit in `other` is set.
+
 ## `rui::layout`
 
 ### `CardOpts::hoverable`
@@ -928,6 +1026,12 @@ Muted text after the value, such as "kg".
 pub fn hoverable(mut self, hoverable: bool) -> Self
 ```
 Lifts on hover and reports clicks from `card`.
+
+### `ScrollOpts::fade_color`
+```rust
+pub fn fade_color(mut self, color: Color) -> Self
+```
+What the edge fade blends into; defaults to the nearest opaque box.
 
 ### `SplitOpts::vertical`
 ```rust
@@ -1349,6 +1453,190 @@ pub fn alert(&mut self, title: &str, opts: AlertOpts) -> bool
 ```
 An inline alert; returns false once dismissed.
 
+## `rui::runtime`
+
+### `Ui::make_id`
+```rust
+pub fn make_id(&self, text: &str) -> Id
+```
+The id CUI derives from `text` right now.
+
+### `Ui::with_id`
+```rust
+pub fn with_id<F: FnOnce(&mut Ui)>(&mut self, text: &str, f: F)
+```
+Runs `f` with `text` pushed on the id stack.
+
+### `Ui::with_id_int`
+```rust
+pub fn with_id_int<F: FnOnce(&mut Ui)>(&mut self, value: i32, f: F)
+```
+Runs `f` with an integer pushed on the id stack, for list rows.
+
+### `Ui::rect_of`
+```rust
+pub fn rect_of(&self, id: Id) -> Rect
+```
+The rectangle a widget had in the previous frame.
+
+### `Ui::last_hovered`
+```rust
+pub fn last_hovered(&self) -> bool
+```
+True when the pointer was over the last widget drawn.
+
+### `Ui::state`
+```rust
+pub fn state<T: Copy + Default + 'static>(&mut self, id: &str) -> &mut T
+```
+Persistent per-id storage. CUI zeroes a new slot; `T::default()` is written once so a type with a non-zero default starts correct.  `T` must not contain references, and its alignment must fit a C allocation (16 bytes covers every normal type).
+
+### `Ui::animate`
+```rust
+pub fn animate(&mut self, id: &str, target: f32) -> f32
+```
+Eases toward `target` and returns the value for this frame.
+
+### `Ui::animate_spring`
+```rust
+pub fn animate_spring(&mut self, id: &str, target: f32, duration: f32, bounce: f32) -> f32
+```
+A spring toward `target`; `bounce` above 0 overshoots.
+
+### `Ui::request_focus`
+```rust
+pub fn request_focus(&mut self, id: Id)
+```
+Asks for keyboard focus on `id` next frame.
+
+### `Ui::has_input`
+```rust
+pub fn has_input(&self, id: Id) -> bool
+```
+True when `id` owns keyboard input this frame.
+
+### `Ui::focused_id`
+```rust
+pub fn focused_id(&self) -> Id
+```
+The id that owns keyboard input this frame.
+
+### `Ui::focus_visible`
+```rust
+pub fn focus_visible(&self, id: Id) -> bool
+```
+True when `id` should draw its focus ring (keyboard, not pointer).
+
+### `Ui::with_focus_scope`
+```rust
+pub fn with_focus_scope<F: FnOnce(&mut Ui)>(&mut self, id: Id, active: bool, f: F)
+```
+Runs `f` with a focus scope pushed.
+
+### `Ui::is_disabled`
+```rust
+pub fn is_disabled(&self) -> bool
+```
+True inside a disabled scope.
+
+### `Ui::disabled`
+```rust
+pub fn disabled<F: FnOnce(&mut Ui)>(&mut self, disabled: bool, f: F)
+```
+Runs `f` with every widget inside it disabled.
+
+### `Ui::draw_arc`
+```rust
+pub fn draw_arc( &mut self, center: (f32, f32), radius: f32, from_deg: f32, to_deg: f32, thickness: f32, color: Color, )
+```
+An arc from `from_deg` to `to_deg`, clockwise from three o'clock.
+
+### `Ui::draw_text`
+```rust
+pub fn draw_text( &mut self, text: &str, position: (f32, f32), size: f32, role: FontRole, color: Color, )
+```
+Draws one line at `position`, the top-left of the text box.
+
+### `Ui::clip`
+```rust
+pub fn clip<F: FnOnce(&mut Ui)>(&mut self, rect: Rect, f: F)
+```
+Clips everything `f` draws to `rect`.
+
+### `Ui::scroll_reveal`
+```rust
+pub fn scroll_reveal(&mut self, scroll_id: &str, row: Id)
+```
+Scrolls `scroll_id` the least that shows `row`.
+
+### `Ui::wheel_region`
+```rust
+pub fn wheel_region(&mut self, id: Id, rect: Rect)
+```
+Claims wheel input over `rect` for `id`.
+
+### `Ui::wheel_take`
+```rust
+pub fn wheel_take(&mut self, id: Id) -> Option<(f32, f32)>
+```
+The wheel movement aimed at `id` this frame, in lines, or `None`.
+
+### `Ui::clipboard`
+```rust
+pub fn clipboard(&self) -> String
+```
+The host clipboard, empty when the platform has none.
+
+### `Ui::time`
+```rust
+pub fn time(&self) -> f64
+```
+Seconds since the context started.
+
+### `Ui::needs_redraw`
+```rust
+pub fn needs_redraw(&self) -> bool
+```
+True when something changed since the last frame.
+
+### `Ui::next_wakeup`
+```rust
+pub fn next_wakeup(&self) -> f32
+```
+Seconds until the next timer wants a frame.
+
+### `Ui::key_action_down`
+```rust
+pub fn key_action_down(&self, key: Key) -> bool
+```
+Held state eligible for default actions.
+
+### `Ui::input_repeated`
+```rust
+pub fn input_repeated(&self) -> bool
+```
+True while a key repeats after being held.
+
+### `Ui::shortcut`
+```rust
+pub fn shortcut(&self, mods: Mods, key: Key) -> bool
+```
+True when `mods` and `key` are pressed, as `cui_shortcut`.
+
+## `rui::strings`
+
+### `Context::set_strings`
+```rust
+pub fn set_strings(&mut self, strings: Strings)
+```
+Replaces the words CUI prints. They stay alive until the next call.
+
+### `Context::strings`
+```rust
+pub fn strings(&self) -> Option<Strings>
+```
+The strings CUI is using, or `None` when the host never set any.
+
 ## `rui::theme`
 
 ### `Accent::name`
@@ -1382,6 +1670,18 @@ pub fn resolve(&self, color: Color) -> Color
 Turns a token color into its RGBA value; other colors pass through. Resolve before `Color::mix` or `Color::alpha`, which do plain RGBA math.
 
 ## `rui::ui`
+
+### `Ui::secondary`
+```rust
+pub fn secondary(&mut self, text: &str)
+```
+Body text in the secondary color.
+
+### `Ui::muted`
+```rust
+pub fn muted(&mut self, text: &str)
+```
+Small text in the muted color, for hints under a control.
 
 ### `Ui::label`
 ```rust

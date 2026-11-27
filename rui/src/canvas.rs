@@ -250,7 +250,7 @@ impl Canvas {
     }
 }
 
-fn corners(radius: f32) -> sys::cui_corners {
+pub(crate) fn corners(radius: f32) -> sys::cui_corners {
     sys::cui_corners {
         tl: radius,
         tr: radius,

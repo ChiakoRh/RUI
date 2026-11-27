@@ -11,10 +11,13 @@ mod feedback;
 mod font;
 mod forms;
 pub mod icons;
+mod input;
 mod layout;
 mod media;
 mod nav;
 mod overlay;
+mod runtime;
+mod strings;
 mod theme;
 mod ui;
 mod viz;
@@ -41,6 +44,7 @@ pub use forms::{
     CheckOpts, Date, DateOpts, HistogramOpts, InputOpts, InputResult, NumberOpts, SelectOpts,
     SliderOpts, TextBuffer,
 };
+pub use input::{Key, Mods};
 pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
     TabsVariant, TextAlign,
@@ -51,6 +55,8 @@ pub use overlay::{
     AlertOpts, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side, SpotlightOpts,
     TourAction, TourOpts, TourStep,
 };
+pub use runtime::Cursor;
+pub use strings::Strings;
 pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use ui::{BoxOpts, ButtonOpts, ButtonVariant, ControlSize, Id, Rect, Size, Ui};
 pub use viz::{

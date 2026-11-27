@@ -1,8 +1,8 @@
-use std::ffi::CString;
+use std::ffi::{CStr, CString};
 
 use rui_sys as sys;
 
-use crate::ui::Ui;
+use crate::ui::{Rect, Ui};
 
 /// A font role, as CUI's `CUI_FONT_*`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -94,5 +94,36 @@ impl Ui<'_> {
             descent: raw.descent,
             line_height: raw.line_height,
         }
+    }
+
+    /// Loads the emoji face from a file. Returns `false` when it cannot.
+    pub fn load_emoji_font_file(&mut self, path: &str) -> bool {
+        let path = self.arena.cstr(path);
+        unsafe { sys::cui_emoji_font_load_file(self.raw, path) }
+    }
+
+    /// Loads the emoji face from memory; CUI copies the bytes.
+    pub fn load_emoji_font_memory(&mut self, data: &[u8]) -> bool {
+        unsafe {
+            sys::cui_emoji_font_load_memory(
+                self.raw,
+                data.as_ptr().cast(),
+                data.len(),
+                true, // copy: the slice does not outlive this call
+            )
+        }
+    }
+
+    /// Loads the host's emoji face. Returns `false` when it finds none.
+    pub fn load_emoji_font_system(&mut self) -> bool {
+        unsafe { sys::cui_emoji_font_load_system(self.raw) }
+    }
+
+    /// Draws one emoji, color or not, centered in `rect`.
+    pub fn draw_emoji(&mut self, emoji: &str, rect: Rect) {
+        let emoji = self.arena.cstr(emoji);
+        // The arena copy is NUL-free, so its length is what CUI should read.
+        let len = unsafe { CStr::from_ptr(emoji) }.to_bytes().len() as i32;
+        unsafe { sys::cui_draw_emoji(self.raw, emoji, len, rect.into()) };
     }
 }

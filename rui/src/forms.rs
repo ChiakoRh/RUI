@@ -594,15 +594,15 @@ impl Date {
     pub fn today() -> Self {
         unsafe { sys::cui_date_today() }.into()
     }
-}
 
-impl From<sys::cui_date> for Date {
-    fn from(raw: sys::cui_date) -> Self {
-        Self {
-            year: raw.year,
-            month: raw.month,
-            day: raw.day,
-        }
+    /// Days since 1970-01-01, as `cui_date_to_days`.
+    pub fn to_days(self) -> i32 {
+        unsafe { sys::cui_date_to_days(self.into()) }
+    }
+
+    /// The date `days` after 1970-01-01, as `cui_date_from_days`.
+    pub fn from_days(days: i32) -> Self {
+        unsafe { sys::cui_date_from_days(days) }.into()
     }
 }
 
@@ -612,6 +612,16 @@ impl From<Date> for sys::cui_date {
             year: date.year,
             month: date.month,
             day: date.day,
+        }
+    }
+}
+
+impl From<sys::cui_date> for Date {
+    fn from(raw: sys::cui_date) -> Self {
+        Self {
+            year: raw.year,
+            month: raw.month,
+            day: raw.day,
         }
     }
 }

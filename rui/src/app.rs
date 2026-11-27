@@ -4,6 +4,8 @@ use std::mem;
 use rui_sys as sys;
 
 use crate::arena::Arena;
+use crate::input::{Key, Mods};
+use crate::runtime::Cursor;
 use crate::theme::{Accent, ThemeMode};
 use crate::ui::Ui;
 
@@ -122,13 +124,24 @@ pub enum MouseButton {
     Middle,
 }
 
+impl MouseButton {
+    pub(crate) fn raw(self) -> sys::cui_mouse_button {
+        match self {
+            MouseButton::Left => sys::cui_mouse_button_CUI_MOUSE_LEFT,
+            MouseButton::Right => sys::cui_mouse_button_CUI_MOUSE_RIGHT,
+            MouseButton::Middle => sys::cui_mouse_button_CUI_MOUSE_MIDDLE,
+        }
+    }
+}
+
 /// A headless CUI context with the software renderer: tests and snapshots.
 pub struct Context {
-    raw: *mut sys::cui_ctx,
+    pub(crate) raw: *mut sys::cui_ctx,
     sw: *mut sys::cui_sw_renderer,
     width: i32,
     height: i32,
     arena: Arena,
+    pub(crate) strings: Option<crate::strings::StringsStore>,
 }
 
 impl Context {
@@ -149,6 +162,7 @@ impl Context {
             width,
             height,
             arena: Arena::new(),
+            strings: None,
         }
     }
 
@@ -194,18 +208,110 @@ impl Context {
     }
 
     pub fn mouse_button(&mut self, button: MouseButton, down: bool) {
-        let button = match button {
-            MouseButton::Left => sys::cui_mouse_button_CUI_MOUSE_LEFT,
-            MouseButton::Right => sys::cui_mouse_button_CUI_MOUSE_RIGHT,
-            MouseButton::Middle => sys::cui_mouse_button_CUI_MOUSE_MIDDLE,
-        };
-        unsafe { sys::cui_input_mouse_button(self.raw, button, down) };
+        unsafe { sys::cui_input_mouse_button(self.raw, button.raw(), down) };
     }
 
     /// Types into the focused text field.
     pub fn type_text(&mut self, text: &str) {
         let text = CString::new(text.replace('\0', "")).unwrap_or_default();
         unsafe { sys::cui_input_text(self.raw, text.as_ptr()) };
+    }
+
+    /// Reports a physical key going down or up, with its modifiers.
+    pub fn input_key(&mut self, key: Key, down: bool, mods: Mods) {
+        unsafe { sys::cui_input_key(self.raw, key.raw(), down, mods.bits()) };
+    }
+
+    /// Wheel movement in lines; positive `dy` scrolls up.
+    pub fn input_scroll(&mut self, dx: f32, dy: f32) {
+        unsafe { sys::cui_input_scroll(self.raw, dx, dy) };
+    }
+
+    /// Tells CUI the window gained or lost focus.
+    pub fn input_focus(&mut self, focused: bool) {
+        unsafe { sys::cui_input_focus(self.raw, focused) };
+    }
+
+    /// The pointer left the window.
+    pub fn mouse_leave(&mut self) {
+        unsafe { sys::cui_input_mouse_leave(self.raw) };
+    }
+
+    pub fn input_touch(&mut self, finger: i32, down: bool, x: f32, y: f32) {
+        unsafe { sys::cui_input_touch(self.raw, finger, down, x, y) };
+    }
+
+    pub fn input_touch_move(&mut self, finger: i32, x: f32, y: f32) {
+        unsafe { sys::cui_input_touch_move(self.raw, finger, x, y) };
+    }
+
+    /// A system gesture took the finger.
+    pub fn input_touch_cancel(&mut self, finger: i32) {
+        unsafe { sys::cui_input_touch_cancel(self.raw, finger) };
+    }
+
+    pub fn input_file_hover(&mut self, hovering: bool, x: f32, y: f32) {
+        unsafe { sys::cui_input_file_hover(self.raw, hovering, x, y) };
+    }
+
+    /// Files dropped on the window. The paths are copied before the call ends.
+    pub fn input_file_drop(&mut self, paths: &[&str], x: f32, y: f32) {
+        let owned: Vec<CString> = paths
+            .iter()
+            .map(|path| CString::new(path.replace('\0', "")).unwrap_or_default())
+            .collect();
+        let pointers: Vec<*const std::os::raw::c_char> =
+            owned.iter().map(|path| path.as_ptr()).collect();
+        unsafe {
+            sys::cui_input_file_drop(self.raw, pointers.as_ptr(), pointers.len() as i32, x, y)
+        };
+    }
+
+    /// Seconds since the context started.
+    pub fn time(&self) -> f64 {
+        unsafe { sys::cui_time(self.raw) }
+    }
+
+    pub fn delta_time(&self) -> f32 {
+        unsafe { sys::cui_delta_time(self.raw) }
+    }
+
+    pub fn frame_count(&self) -> u64 {
+        unsafe { sys::cui_frame_count(self.raw) }
+    }
+
+    pub fn needs_redraw(&self) -> bool {
+        unsafe { sys::cui_needs_redraw(self.raw) }
+    }
+
+    /// Seconds until the next timer wants a frame.
+    pub fn next_wakeup(&self) -> f32 {
+        unsafe { sys::cui_next_wakeup(self.raw) }
+    }
+
+    pub fn request_redraw(&mut self) {
+        unsafe { sys::cui_request_redraw(self.raw) };
+    }
+
+    pub fn request_wakeup(&mut self, seconds: f32) {
+        unsafe { sys::cui_request_wakeup(self.raw, seconds) };
+    }
+
+    pub fn viewport_size(&self) -> (f32, f32) {
+        let size = unsafe { sys::cui_viewport_size(self.raw) };
+        (size.x, size.y)
+    }
+
+    pub fn dpi_scale(&self) -> f32 {
+        unsafe { sys::cui_dpi_scale(self.raw) }
+    }
+
+    pub fn set_cursor(&mut self, cursor: Cursor) {
+        unsafe { sys::cui_set_cursor(self.raw, cursor.raw()) };
+    }
+
+    pub fn cursor(&self) -> Cursor {
+        Cursor::from_raw(unsafe { sys::cui_get_cursor(self.raw) })
     }
 
     /// `(vertex_count, command_count)` of the last finished frame.

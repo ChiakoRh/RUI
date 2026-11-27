@@ -2,6 +2,7 @@ use std::mem;
 
 use rui_sys as sys;
 
+use crate::canvas::Color;
 use crate::ui::{Size, Ui};
 
 /// Options for `card`. Mirrors `cui_card_opts`.
@@ -82,6 +83,7 @@ pub struct ScrollOpts {
     pad: f32,
     gap: f32,
     fade_edges: bool,
+    fade_color: Option<Color>,
 }
 
 impl ScrollOpts {
@@ -121,6 +123,12 @@ impl ScrollOpts {
 
     pub fn fade_edges(mut self, fade: bool) -> Self {
         self.fade_edges = fade;
+        self
+    }
+
+    /// What the edge fade blends into; defaults to the nearest opaque box.
+    pub fn fade_color(mut self, color: Color) -> Self {
+        self.fade_color = Some(color);
         self
     }
 }
@@ -401,6 +409,9 @@ impl<'a> Ui<'a> {
         raw.pad = opts.pad;
         raw.gap = opts.gap;
         raw.fade_edges = opts.fade_edges;
+        if let Some(color) = opts.fade_color {
+            raw.fade_color = color.0;
+        }
 
         unsafe { sys::cui_scroll_begin(self.raw, &raw) };
         let _guard = Guard::new(self.raw, sys::cui_scroll_end);
