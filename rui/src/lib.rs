@@ -14,6 +14,7 @@ mod layout;
 mod media;
 mod nav;
 mod overlay;
+mod theme;
 mod ui;
 mod viz;
 
@@ -48,6 +49,7 @@ pub use overlay::{
     AlertOpts, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side, SpotlightOpts,
     TourAction, TourOpts, TourStep,
 };
+pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use ui::{BoxOpts, ButtonOpts, ButtonVariant, ControlSize, Id, Rect, Size, Ui};
 pub use viz::{
     BarListOpts, CalendarHeatmapOpts, FunnelOpts, HeatmapOpts, MeterPart, PatternMeterOpts,

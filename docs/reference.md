@@ -37,6 +37,24 @@ Renders the last finished frame to RGBA8 pixels.
 
 ## `rui::canvas`
 
+### `Color::mix`
+```rust
+pub fn mix(self, other: Color, t: f32) -> Color
+```
+Blends toward `other` by `t` in 0..=1 in OKLab, as `cui_mix`. Both colors must be resolved RGBA, not tokens.
+
+### `Color::alpha`
+```rust
+pub fn alpha(self, multiplier: f32) -> Color
+```
+Multiplies the alpha by `multiplier`, as `cui_alpha`.
+
+### `Color::oklch`
+```rust
+pub fn oklch(l: f32, c: f32, h_degrees: f32, alpha: f32) -> Color
+```
+A color from OKLCH: lightness 0..=1, chroma, hue in degrees, alpha 0..=1.
+
 ### `CanvasOpts::focusable`
 ```rust
 pub fn focusable(mut self, focusable: bool) -> Self
@@ -1298,6 +1316,38 @@ A panel sliding in from an edge, shown while `open` is true.
 pub fn alert(&mut self, title: &str, opts: AlertOpts) -> bool
 ```
 An inline alert; returns false once dismissed.
+
+## `rui::theme`
+
+### `Accent::name`
+```rust
+pub fn name(self) -> &'static str
+```
+The name CUI shows, such as `"violet"`.
+
+### `Ui::theme_toggle`
+```rust
+pub fn theme_toggle(&mut self) -> bool
+```
+An icon button that flips between light and dark. Returns `true` on the click that changed the mode.
+
+### `Ui::theme_switcher`
+```rust
+pub fn theme_switcher(&mut self, choice: &mut ThemeChoice, with_system: bool) -> bool
+```
+A segmented control for light, dark and, with `with_system`, system. Returns `true` when the user picked another option.
+
+### `Ui::token_color`
+```rust
+pub fn token_color(&self, token: Token) -> Color
+```
+The color a token stands for right now.
+
+### `Ui::resolve`
+```rust
+pub fn resolve(&self, color: Color) -> Color
+```
+Turns a token color into its RGBA value; other colors pass through. Resolve before `Color::mix` or `Color::alpha`, which do plain RGBA math.
 
 ## `rui::ui`
 

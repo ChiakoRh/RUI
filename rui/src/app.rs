@@ -4,6 +4,7 @@ use std::mem;
 use rui_sys as sys;
 
 use crate::arena::Arena;
+use crate::theme::{Accent, ThemeMode};
 use crate::ui::Ui;
 
 /// Window settings. Mirrors `cui_app_desc`.
@@ -86,6 +87,26 @@ impl App {
         let title = CString::new(title.replace('\0', "")).unwrap_or_default();
         unsafe { sys::cui_app_set_title(self.raw, title.as_ptr()) };
     }
+
+    fn ctx(&self) -> *mut sys::cui_ctx {
+        unsafe { sys::cui_app_ui(self.raw) }
+    }
+
+    pub fn set_theme(&mut self, mode: ThemeMode) {
+        unsafe { sys::cui_set_theme(self.ctx(), mode.raw()) };
+    }
+
+    pub fn theme_mode(&self) -> ThemeMode {
+        ThemeMode::from_raw(unsafe { sys::cui_get_theme_mode(self.ctx()) })
+    }
+
+    pub fn set_accent(&mut self, accent: Accent) {
+        unsafe { sys::cui_set_accent(self.ctx(), accent.raw()) };
+    }
+
+    pub fn accent(&self) -> Accent {
+        Accent::from_raw(unsafe { sys::cui_get_accent(self.ctx()) })
+    }
 }
 
 impl Drop for App {
@@ -150,6 +171,22 @@ impl Context {
 
     pub fn set_reduced_motion(&mut self, reduced: bool) {
         unsafe { sys::cui_set_reduced_motion(self.raw, reduced) };
+    }
+
+    pub fn set_theme(&mut self, mode: ThemeMode) {
+        unsafe { sys::cui_set_theme(self.raw, mode.raw()) };
+    }
+
+    pub fn theme_mode(&self) -> ThemeMode {
+        ThemeMode::from_raw(unsafe { sys::cui_get_theme_mode(self.raw) })
+    }
+
+    pub fn set_accent(&mut self, accent: Accent) {
+        unsafe { sys::cui_set_accent(self.raw, accent.raw()) };
+    }
+
+    pub fn accent(&self) -> Accent {
+        Accent::from_raw(unsafe { sys::cui_get_accent(self.raw) })
     }
 
     pub fn mouse_move(&mut self, x: f32, y: f32) {

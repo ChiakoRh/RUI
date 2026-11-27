@@ -51,6 +51,12 @@ pub enum Token {
     Series6,
 }
 
+impl Token {
+    pub(crate) fn raw(self) -> sys::cui_token {
+        self as i32
+    }
+}
+
 /// A color: raw RGBA or a theme token.
 #[derive(Clone, Copy, Debug)]
 pub struct Color(pub(crate) sys::cui_color);
@@ -88,6 +94,41 @@ impl Color {
             b: 0x1D,
             a: 0,
         })
+    }
+
+    pub fn r(&self) -> u8 {
+        self.0.r
+    }
+
+    pub fn g(&self) -> u8 {
+        self.0.g
+    }
+
+    pub fn b(&self) -> u8 {
+        self.0.b
+    }
+
+    pub fn a(&self) -> u8 {
+        self.0.a
+    }
+
+    /// Blends toward `other` by `t` in 0..=1 in OKLab, as `cui_mix`.
+    /// Both colors must be resolved RGBA, not tokens.
+    pub fn mix(self, other: Color, t: f32) -> Color {
+        // Pure color math in CUI, no context or state.
+        Color(unsafe { sys::cui_mix(self.0, other.0, t) })
+    }
+
+    /// Multiplies the alpha by `multiplier`, as `cui_alpha`.
+    pub fn alpha(self, multiplier: f32) -> Color {
+        // Pure color math in CUI, no context or state.
+        Color(unsafe { sys::cui_alpha(self.0, multiplier) })
+    }
+
+    /// A color from OKLCH: lightness 0..=1, chroma, hue in degrees, alpha 0..=1.
+    pub fn oklch(l: f32, c: f32, h_degrees: f32, alpha: f32) -> Color {
+        // Pure color math in CUI, no context or state.
+        Color(unsafe { sys::cui_oklch(l, c, h_degrees, alpha) })
     }
 }
 
