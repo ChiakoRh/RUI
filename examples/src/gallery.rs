@@ -1,0 +1,649 @@
+//! Renders one widget from the catalog headlessly, for the site.
+//!
+//! ```text
+//! gallery --list
+//! gallery <id> <out.png> [--theme dark|light] [--accent violet] [--scale 2]
+//!         [--width 720] [--height 480] [--frames 3]
+//! ```
+
+use rui::{
+    Accent, AlertOpts, AvatarOpts, BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, ChartOpts,
+    CheckOpts, CodeOpts, Color, Context, DiffOpts, FunnelOpts, HeatmapOpts, HistogramOpts,
+    InputOpts, ListItemOpts, MarkdownOpts, MetricOpts, ProgressOpts, SelectOpts, Series, Size,
+    SliderOpts, SpinnerOpts, TabsOpts, TextBuffer, ThemeMode, Tone, TreemapOpts, Ui, VizItem,
+};
+
+/// Every demo, in catalog order. `w` is the logical width; the image is cropped
+/// to the drawn content, so the height only has to be generous.
+struct Demo {
+    id: &'static str,
+    title: &'static str,
+    group: &'static str,
+    w: i32,
+}
+
+const DEMOS: &[Demo] = &[
+    Demo {
+        id: "button",
+        title: "Button",
+        group: "Actions",
+        w: 420,
+    },
+    Demo {
+        id: "badge",
+        title: "Badge",
+        group: "Display",
+        w: 380,
+    },
+    Demo {
+        id: "alert",
+        title: "Alert",
+        group: "Feedback",
+        w: 480,
+    },
+    Demo {
+        id: "switch",
+        title: "Switch",
+        group: "Forms",
+        w: 320,
+    },
+    Demo {
+        id: "checkbox",
+        title: "Checkbox",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "radio",
+        title: "Radio",
+        group: "Forms",
+        w: 320,
+    },
+    Demo {
+        id: "slider",
+        title: "Slider",
+        group: "Forms",
+        w: 440,
+    },
+    Demo {
+        id: "input",
+        title: "Input",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "textarea",
+        title: "Textarea",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "select",
+        title: "Select",
+        group: "Forms",
+        w: 340,
+    },
+    Demo {
+        id: "histogram-slider",
+        title: "Histogram slider",
+        group: "Forms",
+        w: 480,
+    },
+    Demo {
+        id: "progress",
+        title: "Progress",
+        group: "Feedback",
+        w: 480,
+    },
+    Demo {
+        id: "spinner",
+        title: "Spinner",
+        group: "Feedback",
+        w: 300,
+    },
+    Demo {
+        id: "avatar",
+        title: "Avatar",
+        group: "Display",
+        w: 300,
+    },
+    Demo {
+        id: "tabs",
+        title: "Tabs",
+        group: "Navigation",
+        w: 440,
+    },
+    Demo {
+        id: "list",
+        title: "List",
+        group: "Data",
+        w: 400,
+    },
+    Demo {
+        id: "metric",
+        title: "Metric",
+        group: "Data",
+        w: 480,
+    },
+    Demo {
+        id: "line-chart",
+        title: "Line chart",
+        group: "Charts",
+        w: 560,
+    },
+    Demo {
+        id: "heatmap",
+        title: "Heatmap",
+        group: "Charts",
+        w: 480,
+    },
+    Demo {
+        id: "funnel",
+        title: "Funnel",
+        group: "Charts",
+        w: 460,
+    },
+    Demo {
+        id: "treemap",
+        title: "Treemap",
+        group: "Charts",
+        w: 480,
+    },
+    Demo {
+        id: "gauge",
+        title: "Gauge",
+        group: "Charts",
+        w: 320,
+    },
+    Demo {
+        id: "markdown",
+        title: "Markdown",
+        group: "Content",
+        w: 520,
+    },
+    Demo {
+        id: "code",
+        title: "Code block",
+        group: "Content",
+        w: 520,
+    },
+    Demo {
+        id: "diff",
+        title: "Diff",
+        group: "Content",
+        w: 520,
+    },
+    Demo {
+        id: "theme",
+        title: "Theme",
+        group: "Foundations",
+        w: 500,
+    },
+];
+
+struct State {
+    text: TextBuffer,
+    notes: TextBuffer,
+    flag: bool,
+    choice: i32,
+    item: i32,
+    tab: i32,
+    value: f32,
+    low: f32,
+    high: f32,
+    diff_row: i32,
+    bins: [f32; 16],
+    series: [f32; 24],
+    other: [f32; 24],
+    cells: [f32; 84],
+}
+
+impl State {
+    fn new() -> Self {
+        Self {
+            text: TextBuffer::new("RUI"),
+            notes: TextBuffer::new("Safe Rust over CUI"),
+            flag: true,
+            choice: 1,
+            item: 0,
+            tab: 0,
+            value: 62.0,
+            low: 20.0,
+            high: 80.0,
+            diff_row: 0,
+            bins: [
+                1.0, 2.0, 4.0, 7.0, 9.0, 8.0, 5.0, 3.0, 4.0, 6.0, 8.0, 6.0, 3.0, 2.0, 1.0, 1.0,
+            ],
+            series: [
+                3.0, 5.0, 4.0, 7.0, 6.0, 9.0, 8.0, 11.0, 10.0, 8.0, 12.0, 14.0, 13.0, 15.0, 12.0,
+                10.0, 11.0, 13.0, 15.0, 17.0, 16.0, 18.0, 20.0, 19.0,
+            ],
+            other: [
+                2.0, 3.0, 5.0, 4.0, 6.0, 7.0, 6.0, 8.0, 9.0, 7.0, 9.0, 11.0, 10.0, 12.0, 11.0, 9.0,
+                10.0, 11.0, 13.0, 14.0, 13.0, 15.0, 16.0, 17.0,
+            ],
+            cells: [0.0; 84],
+        }
+    }
+}
+
+fn run(id: &str, ui: &mut Ui, state: &mut State) {
+    match id {
+        "button" => {
+            ui.row(BoxOpts::new().gap(8.0), |ui| {
+                ui.button("Primary", ButtonOpts::new().variant(ButtonVariant::Primary));
+                ui.button("Outline", ButtonOpts::new().variant(ButtonVariant::Outline));
+                ui.button("Ghost", ButtonOpts::new());
+                ui.button("Disabled", ButtonOpts::new().disabled(true));
+            });
+        }
+        "badge" => {
+            ui.row(BoxOpts::new().gap(8.0), |ui| {
+                ui.badge("New", BadgeOpts::new().tone(Tone::Info).dot(true));
+                ui.badge("Stable", BadgeOpts::new().tone(Tone::Success).solid(true));
+                ui.badge("Beta", BadgeOpts::new().tone(Tone::Warning));
+                ui.badge("Failed", BadgeOpts::new().tone(Tone::Danger));
+            });
+        }
+        "alert" => {
+            ui.alert(
+                "Heads up",
+                AlertOpts::new().description("RUI wraps CUI without hiding it."),
+            );
+            ui.gap(8.0);
+            ui.alert(
+                "Saved",
+                AlertOpts::new()
+                    .tone(Tone::Success)
+                    .description("The frame rendered cleanly."),
+            );
+        }
+        "switch" => {
+            ui.switch("Enabled", &mut state.flag);
+        }
+        "checkbox" => {
+            ui.checkbox("Subscribe", &mut state.flag, CheckOpts::new());
+            ui.gap(6.0);
+            ui.checkbox(
+                "With a hint",
+                &mut state.flag,
+                CheckOpts::new().description("One line under the label"),
+            );
+        }
+        "radio" => {
+            ui.radio("Fast", &mut state.choice, 0, CheckOpts::new());
+            ui.radio("Balanced", &mut state.choice, 1, CheckOpts::new());
+            ui.radio("Thorough", &mut state.choice, 2, CheckOpts::new());
+        }
+        "slider" => {
+            ui.slider(
+                "Volume",
+                &mut state.value,
+                0.0,
+                100.0,
+                SliderOpts::new().show_value(true),
+            );
+        }
+        "input" => {
+            ui.input("name", &mut state.text, InputOpts::new().label("Name"));
+        }
+        "textarea" => {
+            ui.textarea(
+                "notes",
+                &mut state.notes,
+                InputOpts::new().label("Notes").height(72.0),
+            );
+        }
+        "select" => {
+            ui.select(
+                "item",
+                &["Alpha", "Beta", "Gamma"],
+                &mut state.item,
+                SelectOpts::new().label("Item"),
+            );
+        }
+        "histogram-slider" => {
+            ui.histogram_slider(
+                "Range",
+                &state.bins,
+                &mut state.low,
+                &mut state.high,
+                0.0,
+                120.0,
+                HistogramOpts::new(),
+            );
+        }
+        "progress" => {
+            ui.progress(0.35, ProgressOpts::new().label("Loading").show_value(true));
+            ui.gap(10.0);
+            ui.progress(0.7, ProgressOpts::new().tone(Tone::Success));
+            ui.gap(10.0);
+            ui.progress(0.0, ProgressOpts::new().indeterminate(true));
+        }
+        "spinner" => {
+            ui.row(BoxOpts::new().gap(14.0), |ui| {
+                ui.spinner(18.0, SpinnerOpts::new());
+                ui.spinner(26.0, SpinnerOpts::new());
+                ui.spinner(34.0, SpinnerOpts::new());
+            });
+        }
+        "avatar" => {
+            ui.row(BoxOpts::new().gap(10.0), |ui| {
+                ui.avatar("Rui", AvatarOpts::new().status("online"));
+                ui.avatar("Cui", AvatarOpts::new().square(true));
+            });
+        }
+        "tabs" => {
+            ui.tabs(
+                "tabs",
+                &["Overview", "API", "Examples"],
+                &mut state.tab,
+                TabsOpts::new(),
+            );
+        }
+        "list" => {
+            ui.list_item(
+                "Design tokens",
+                ListItemOpts::new().subtitle("Colors, radii and type"),
+            );
+            ui.list_item(
+                "Widgets",
+                ListItemOpts::new()
+                    .subtitle("Everything CUI draws")
+                    .selected(true),
+            );
+            ui.list_item(
+                "Charts",
+                ListItemOpts::new().subtitle("Series, heatmaps, trees"),
+            );
+        }
+        "metric" => {
+            ui.row(BoxOpts::new().gap(18.0), |ui| {
+                ui.metric(
+                    "Requests",
+                    "12,480",
+                    MetricOpts::new().delta(8.2).delta_label("vs last week"),
+                );
+                ui.metric(
+                    "Latency",
+                    "42 ms",
+                    MetricOpts::new().delta(-3.1).delta_label("vs last week"),
+                );
+            });
+        }
+        "line-chart" => {
+            ui.line_chart(
+                "chart",
+                &[
+                    Series::new(&state.series).name("This week"),
+                    Series::new(&state.other).name("Last week"),
+                ],
+                ChartOpts::new().height(180.0),
+            );
+        }
+        "heatmap" => {
+            for (index, cell) in state.cells.iter_mut().enumerate() {
+                *cell = ((index * 7) % 11) as f32 / 10.0;
+            }
+            let cells = state.cells;
+            ui.heatmap(
+                "heat",
+                &cells,
+                6,
+                14,
+                HeatmapOpts::new().width(Size::Px(320.0)),
+            );
+        }
+        "funnel" => {
+            ui.funnel(
+                "funnel",
+                &[
+                    VizItem::new("Visits", 1280.0),
+                    VizItem::new("Signups", 420.0),
+                    VizItem::new("Activated", 180.0),
+                    VizItem::new("Paid", 64.0),
+                ],
+                FunnelOpts::new(),
+            );
+        }
+        "treemap" => {
+            ui.treemap(
+                "treemap",
+                &[
+                    VizItem::new("Core", 42.0),
+                    VizItem::new("Forms", 26.0),
+                    VizItem::new("Charts", 18.0),
+                    VizItem::new("Content", 14.0),
+                ],
+                &mut state.item,
+                TreemapOpts::new().width(Size::Px(320.0)),
+            );
+        }
+        "gauge" => {
+            ui.row(BoxOpts::new().gap(12.0), |ui| {
+                ui.gauge("CPU", 0.42, 90.0);
+                ui.gauge("Memory", 0.68, 90.0);
+            });
+        }
+        "markdown" => {
+            ui.markdown(
+                "md",
+                "## Notes\n\nRUI is a **safe** wrapper over `CUI`.\n\n- no unsafe in the public API\n- one method per widget",
+                MarkdownOpts::new(),
+            );
+        }
+        "code" => {
+            ui.code_block(
+                "code",
+                "let mut ctx = Context::headless(320, 200);\nctx.frame(1.0 / 60.0, |ui| {\n    ui.button(\"Go\", ButtonOpts::new());\n});",
+                CodeOpts::new().lang("rust").line_numbers(true),
+            );
+        }
+        "diff" => {
+            ui.diff_view(
+                "diff",
+                "let value = 1;\nlet label = \"old\";\n",
+                "let value = 2;\nlet label = \"new\";\n",
+                &mut state.diff_row,
+                DiffOpts::new(),
+            );
+        }
+        "theme" => {
+            let swatches = [
+                rui::Token::Background,
+                rui::Token::SurfaceRaised,
+                rui::Token::Border,
+                rui::Token::Foreground,
+                rui::Token::Accent,
+                rui::Token::AccentStrong,
+                rui::Token::Success,
+                rui::Token::Warning,
+                rui::Token::Danger,
+                rui::Token::Info,
+            ];
+            let colors: Vec<Color> = swatches
+                .iter()
+                .map(|token| ui.token_color(*token))
+                .collect();
+            let edge = ui.token_color(rui::Token::Border);
+            ui.row(BoxOpts::new().gap(8.0), |ui| {
+                for color in colors {
+                    // The border keeps white tokens visible on a white canvas.
+                    ui.boxed(
+                        BoxOpts::new()
+                            .width(Size::Px(40.0))
+                            .height(Size::Px(40.0))
+                            .radius(8.0)
+                            .border(1.0, edge)
+                            .bg(color),
+                        |_| {},
+                    );
+                }
+            });
+        }
+        _ => {
+            ui.text("no demo for this id");
+        }
+    }
+}
+
+struct Args {
+    id: String,
+    out: String,
+    theme: ThemeMode,
+    accent: Accent,
+    scale: f32,
+    width: i32,
+    height: i32,
+    frames: u32,
+}
+
+fn parse(argv: &[String]) -> Option<Args> {
+    let mut args = Args {
+        id: String::new(),
+        out: String::new(),
+        theme: ThemeMode::Light,
+        accent: Accent::Neutral,
+        scale: 1.0,
+        // Zero means "use the demo's own size".
+        width: 0,
+        height: 0,
+        frames: 3,
+    };
+    let mut rest = Vec::new();
+    let mut index = 0;
+    while index < argv.len() {
+        match argv[index].as_str() {
+            "--theme" => {
+                index += 1;
+                args.theme = match argv.get(index).map(String::as_str) {
+                    Some("dark") => ThemeMode::Dark,
+                    _ => ThemeMode::Light,
+                };
+            }
+            "--accent" => {
+                index += 1;
+                let name = argv.get(index).map(String::as_str).unwrap_or("neutral");
+                args.accent = Accent::ALL
+                    .into_iter()
+                    .find(|accent| accent.name() == name)
+                    .unwrap_or(Accent::Neutral);
+            }
+            "--scale" => {
+                index += 1;
+                args.scale = argv.get(index).and_then(|v| v.parse().ok()).unwrap_or(1.0);
+            }
+            "--width" => {
+                index += 1;
+                args.width = argv.get(index).and_then(|v| v.parse().ok()).unwrap_or(0);
+            }
+            "--height" => {
+                index += 1;
+                args.height = argv.get(index).and_then(|v| v.parse().ok()).unwrap_or(0);
+            }
+            "--frames" => {
+                index += 1;
+                args.frames = argv.get(index).and_then(|v| v.parse().ok()).unwrap_or(3);
+            }
+            other => rest.push(other.to_string()),
+        }
+        index += 1;
+    }
+    args.id = rest.first()?.clone();
+    args.out = rest.get(1).cloned().unwrap_or_default();
+    Some(args)
+}
+
+fn main() {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    if argv.iter().any(|arg| arg == "--list") {
+        for demo in DEMOS {
+            println!("{}\t{}\t{}", demo.id, demo.title, demo.group);
+        }
+        return;
+    }
+
+    let args = parse(&argv).unwrap_or_else(|| {
+        eprintln!("usage: gallery <id> <out.png> [--theme dark] [--accent violet] [--scale 2]");
+        std::process::exit(2);
+    });
+    let demo = DEMOS
+        .iter()
+        .find(|demo| demo.id == args.id)
+        .unwrap_or_else(|| {
+            eprintln!("unknown id: {}", args.id);
+            std::process::exit(2);
+        });
+    let width = if args.width > 0 { args.width } else { demo.w };
+    // Tall enough for any demo; the crop below removes the empty part.
+    let height = if args.height > 0 { args.height } else { 320 };
+
+    let scale = args.scale.max(1.0);
+    let mut ctx = Context::headless(
+        (width as f32 * scale) as i32,
+        (height as f32 * scale) as i32,
+    );
+    ctx.set_scale(scale);
+    ctx.set_reduced_motion(true);
+    ctx.set_theme(args.theme);
+    ctx.set_accent(args.accent);
+
+    let mut state = State::new();
+    let id = args.id.clone();
+    // The first frame lays out; later frames have hover and animation state.
+    for _ in 0..args.frames.max(1) {
+        ctx.frame(1.0 / 60.0, |ui| {
+            ui.column(BoxOpts::new().pad(16.0).gap(10.0), |ui| {
+                run(&id, ui, &mut state);
+            });
+        });
+    }
+
+    if args.out.is_empty() {
+        let (vertices, commands) = ctx.draw_counts();
+        println!("{}: {vertices} vertices, {commands} commands", args.id);
+        return;
+    }
+
+    let pixel_w = (width as f32 * scale) as i32;
+    let pixel_h = (height as f32 * scale) as i32;
+    let pixels = ctx.render_rgba();
+    let (image, image_w, image_h) = crop(&pixels, pixel_w, pixel_h, (10.0 * scale) as i32);
+    if !ctx.write_png_rgba(&args.out, image_w, image_h, &image) {
+        eprintln!("could not write {}", args.out);
+        std::process::exit(1);
+    }
+    println!("wrote {} ({image_w}x{image_h})", args.out);
+}
+
+/// Trims the uniform border, keeping `margin` device pixels around the content.
+fn crop(pixels: &[u8], width: i32, height: i32, margin: i32) -> (Vec<u8>, i32, i32) {
+    let background = &pixels[..4];
+    let (mut left, mut top, mut right, mut bottom) = (width, height, -1, -1);
+    for y in 0..height {
+        for x in 0..width {
+            let i = ((y * width + x) * 4) as usize;
+            if pixels[i..i + 4] != *background {
+                left = left.min(x);
+                top = top.min(y);
+                right = right.max(x);
+                bottom = bottom.max(y);
+            }
+        }
+    }
+    if right < left {
+        // Nothing was drawn: keep the full frame.
+        return (pixels.to_vec(), width, height);
+    }
+    let left = (left - margin).max(0);
+    let top = (top - margin).max(0);
+    let right = (right + margin).min(width - 1);
+    let bottom = (bottom + margin).min(height - 1);
+    let (out_w, out_h) = (right - left + 1, bottom - top + 1);
+    let mut out = Vec::with_capacity((out_w * out_h * 4) as usize);
+    for y in top..=bottom {
+        let start = ((y * width + left) * 4) as usize;
+        out.extend_from_slice(&pixels[start..start + (out_w * 4) as usize]);
+    }
+    (out, out_w, out_h)
+}

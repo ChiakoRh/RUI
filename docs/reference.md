@@ -17,6 +17,12 @@ pub fn frame<F: FnOnce(&mut Ui)>(&mut self, dt: f32, f: F)
 ```
 Runs one complete frame. `dt` is in seconds.
 
+### `Context::set_scale`
+```rust
+pub fn set_scale(&mut self, scale: f32)
+```
+Pixel-per-point scale. With `scale` above 1 the context keeps its pixel size and lays out in `width / scale` logical points.
+
 ### `Context::type_text`
 ```rust
 pub fn type_text(&mut self, text: &str)
@@ -82,6 +88,18 @@ pub fn draw_counts(&self) -> (i32, i32)
 pub fn render_rgba(&self) -> Vec<u8>
 ```
 Renders the last finished frame to RGBA8 pixels.
+
+### `Context::write_png`
+```rust
+pub fn write_png(&self, path: &str) -> bool
+```
+Renders the last frame and writes it as a PNG.
+
+### `Context::write_png_rgba`
+```rust
+pub fn write_png_rgba(&self, path: &str, width: i32, height: i32, pixels: &[u8]) -> bool
+```
+Writes RGBA8 pixels as a PNG; `stride` is bytes per row, so a cropped buffer works. Returns `false` when the file cannot be written.
 
 ## `rui::canvas`
 
@@ -1670,6 +1688,18 @@ pub fn resolve(&self, color: Color) -> Color
 Turns a token color into its RGBA value; other colors pass through. Resolve before `Color::mix` or `Color::alpha`, which do plain RGBA math.
 
 ## `rui::ui`
+
+### `BoxOpts::bg`
+```rust
+pub fn bg(mut self, color: Color) -> Self
+```
+Paints the box; zero alpha leaves it transparent.
+
+### `BoxOpts::border`
+```rust
+pub fn border(mut self, width: f32, color: Color) -> Self
+```
+A one-pixel border in `color` when `width` is above zero.
 
 ### `Ui::secondary`
 ```rust

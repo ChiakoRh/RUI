@@ -82,6 +82,24 @@ impl BoxOpts {
         self.raw.height = height.raw();
         self
     }
+
+    /// Paints the box; zero alpha leaves it transparent.
+    pub fn bg(mut self, color: Color) -> Self {
+        self.raw.bg = color.0;
+        self
+    }
+
+    pub fn radius(mut self, radius: f32) -> Self {
+        self.raw.radius = radius;
+        self
+    }
+
+    /// A one-pixel border in `color` when `width` is above zero.
+    pub fn border(mut self, width: f32, color: Color) -> Self {
+        self.raw.border = width;
+        self.raw.border_color = color.0;
+        self
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default)]

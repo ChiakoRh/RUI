@@ -187,6 +187,16 @@ impl Context {
         unsafe { sys::cui_set_reduced_motion(self.raw, reduced) };
     }
 
+    /// Pixel-per-point scale. With `scale` above 1 the context keeps its pixel
+    /// size and lays out in `width / scale` logical points.
+    pub fn set_scale(&mut self, scale: f32) {
+        let scale = if scale > 0.0 { scale } else { 1.0 };
+        // CUI takes the logical size and the scale; the renderer works in pixels.
+        let width = self.width as f32 / scale;
+        let height = self.height as f32 / scale;
+        unsafe { sys::cui_set_viewport(self.raw, width, height, scale) };
+    }
+
     pub fn set_theme(&mut self, mode: ThemeMode) {
         unsafe { sys::cui_set_theme(self.raw, mode.raw()) };
     }
@@ -342,16 +352,26 @@ impl Context {
         pixels
     }
 
+    /// Renders the last frame and writes it as a PNG.
     pub fn write_png(&self, path: &str) -> bool {
-        let path = CString::new(path.replace('\0', "")).unwrap_or_default();
         let pixels = self.render_rgba();
+        self.write_png_rgba(path, self.width, self.height, &pixels)
+    }
+
+    /// Writes RGBA8 pixels as a PNG; `stride` is bytes per row, so a cropped
+    /// buffer works. Returns `false` when the file cannot be written.
+    pub fn write_png_rgba(&self, path: &str, width: i32, height: i32, pixels: &[u8]) -> bool {
+        if width <= 0 || height <= 0 || pixels.len() < (width * height * 4) as usize {
+            return false;
+        }
+        let path = CString::new(path.replace('\0', "")).unwrap_or_default();
         unsafe {
             sys::cui_write_png(
                 path.as_ptr(),
                 pixels.as_ptr().cast(),
-                self.width,
-                self.height,
-                self.width * 4,
+                width,
+                height,
+                width * 4,
             )
         }
     }

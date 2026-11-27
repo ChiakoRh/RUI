@@ -48,3 +48,7 @@ path = "src/viz.rs"
 [[bin]]
 name = "media"
 path = "src/media.rs"
+
+[[bin]]
+name = "gallery"
+path = "src/gallery.rs"
