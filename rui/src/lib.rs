@@ -8,6 +8,7 @@ mod chrome;
 mod content;
 mod data;
 mod feedback;
+mod font;
 mod forms;
 pub mod icons;
 mod layout;
@@ -35,6 +36,7 @@ pub use data::{
     TimelineOpts,
 };
 pub use feedback::{BadgeOpts, DialogOpts, ProgressOpts, ToastOpts, Tone};
+pub use font::{Font, FontRole, TextMetrics};
 pub use forms::{
     CheckOpts, Date, DateOpts, HistogramOpts, InputOpts, InputResult, NumberOpts, SelectOpts,
     SliderOpts, TextBuffer,

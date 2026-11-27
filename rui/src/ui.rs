@@ -287,6 +287,40 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_muted(self.raw, ptr) };
     }
 
+    /// Medium-weight text, for labels above a control.
+    pub fn label(&mut self, text: &str) {
+        let ptr = self.arena.cstr(text);
+        unsafe { sys::cui_label(self.raw, ptr) };
+    }
+
+    /// Inline code, in the mono face on a muted surface.
+    pub fn code(&mut self, text: &str) {
+        let ptr = self.arena.cstr(text);
+        unsafe { sys::cui_code(self.raw, ptr) };
+    }
+
+    /// A keycap or a chord, such as `"Ctrl K"`.
+    pub fn kbd(&mut self, keys: &str) {
+        let ptr = self.arena.cstr(keys);
+        unsafe { sys::cui_kbd(self.raw, ptr) };
+    }
+
+    /// A link. Returns `true` on the click; the host opens it.
+    pub fn link(&mut self, text: &str) -> bool {
+        let ptr = self.arena.cstr(text);
+        unsafe { sys::cui_link(self.raw, ptr) }
+    }
+
+    /// Flexible space that pushes what follows to the far edge.
+    pub fn spacer(&mut self) {
+        unsafe { sys::cui_spacer(self.raw) };
+    }
+
+    /// Fixed space between two widgets.
+    pub fn gap(&mut self, size: f32) {
+        unsafe { sys::cui_gap(self.raw, size) };
+    }
+
     pub fn heading(&mut self, text: &str, level: u8) {
         let ptr = self.arena.cstr(text);
         unsafe { sys::cui_heading(self.raw, ptr, level.clamp(1, 4) as i32) };

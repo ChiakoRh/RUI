@@ -803,6 +803,38 @@ pub fn dialog_footer<F: FnOnce(&mut Ui)>(&mut self, f: F)
 ```
 A right-aligned row for dialog actions.
 
+## `rui::font`
+
+### `Ui::load_font_file`
+```rust
+pub fn load_font_file(&mut self, path: &str) -> Font
+```
+Loads a TrueType or OpenType file and returns a handle, or `Font::NONE`.
+
+### `Ui::load_font_memory`
+```rust
+pub fn load_font_memory(&mut self, data: &[u8]) -> Font
+```
+Loads a font from memory. CUI copies the bytes, so the buffer can go.
+
+### `Ui::set_font_role`
+```rust
+pub fn set_font_role(&mut self, role: FontRole, font: Font)
+```
+Makes `font` the one a role draws with.
+
+### `Ui::add_font_fallback`
+```rust
+pub fn add_font_fallback(&mut self, font: Font, fallback: Font)
+```
+Falls back to `fallback` for glyphs `font` does not have.
+
+### `Ui::measure_text`
+```rust
+pub fn measure_text(&self, text: &str, size: f32, role: FontRole) -> TextMetrics
+```
+Measures one line of text in `role` at `size`, in points.
+
 ## `rui::forms`
 
 ### `SliderOpts::step`
@@ -1350,6 +1382,42 @@ pub fn resolve(&self, color: Color) -> Color
 Turns a token color into its RGBA value; other colors pass through. Resolve before `Color::mix` or `Color::alpha`, which do plain RGBA math.
 
 ## `rui::ui`
+
+### `Ui::label`
+```rust
+pub fn label(&mut self, text: &str)
+```
+Medium-weight text, for labels above a control.
+
+### `Ui::code`
+```rust
+pub fn code(&mut self, text: &str)
+```
+Inline code, in the mono face on a muted surface.
+
+### `Ui::kbd`
+```rust
+pub fn kbd(&mut self, keys: &str)
+```
+A keycap or a chord, such as `"Ctrl K"`.
+
+### `Ui::link`
+```rust
+pub fn link(&mut self, text: &str) -> bool
+```
+A link. Returns `true` on the click; the host opens it.
+
+### `Ui::spacer`
+```rust
+pub fn spacer(&mut self)
+```
+Flexible space that pushes what follows to the far edge.
+
+### `Ui::gap`
+```rust
+pub fn gap(&mut self, size: f32)
+```
+Fixed space between two widgets.
 
 ### `Ui::icon`
 ```rust
