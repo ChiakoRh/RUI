@@ -217,6 +217,7 @@ impl ChartOpts {
 }
 
 impl<'a> Ui<'a> {
+    /// A line chart of one or more series, identified by `id` for hover state.
     pub fn line_chart(&mut self, id: &str, series: &[Series<'_>], opts: ChartOpts) {
         let (raw_series, count) = self.series_array(series);
         let mut raw: sys::cui_chart_opts = unsafe { mem::zeroed() };

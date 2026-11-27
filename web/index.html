@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121212">
 <title>RUI - a safe Rust API for CUI</title>
 <meta name="description" content="RUI is a safe, idiomatic Rust API over CUI, an immediate-mode UI library written in C99.">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cui/tokens.css">
 <link rel="stylesheet" href="cui/components.css">
 <link rel="stylesheet" href="site.css">
@@ -16,13 +16,13 @@
 <header class="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html">
-      <img src="../assets/rui-mark-dark.svg" width="22" height="22" alt="">
+      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
       <span>RUI</span>
     </a>
     <nav class="nav-links">
-      <a href="#wrapped">Components</a>
+      <a href="components.html">Components</a>
       <a href="#examples">Examples</a>
-      <a href="../docs/getting-started.md">Docs</a>
+      <a href="guide-getting-started.html">Guide</a>
       <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
     </nav>
   </div>
@@ -54,11 +54,11 @@
 
   <div class="actions">
     <a class="btn btn-primary" href="https://github.com/ChiakoRh/RUI">Get started</a>
-    <a class="btn btn-secondary" href="../docs/getting-started.md">Read the guide</a>
+    <a class="btn btn-secondary" href="guide-getting-started.html">Read the guide</a>
   </div>
 
   <figure class="shot card fadein">
-    <img src="../assets/screenshots/rui-chrome.png" width="900" height="720"
+    <img src="images/rui-chrome.png" width="900" height="720"
          alt="A RUI window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
     <figcaption>Drawn by RUI in a headless context: no window, no screenshot tool.</figcaption>
   </figure>
@@ -98,6 +98,8 @@
         <li>Markdown, code blocks, JSON views</li>
         <li>Canvas primitives and all 168 Lucide icons</li>
       </ul>
+      <p class="text-2"><a href="components.html">Browse the components</a> to see a
+      real frame for each one.</p>
     </div>
     <div class="card card-sunk install">
       <p class="kicker">Install</p>
@@ -118,19 +120,19 @@ rui = { git = "https://github.com/ChiakoRh/RUI" }</code></pre>
 
   <div class="gallery">
     <figure class="card">
-      <img src="../assets/screenshots/rui-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table">
+      <img src="images/rui-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table">
       <figcaption><b>layout</b> tabs, metric cards, a table</figcaption>
     </figure>
     <figure class="card">
-      <img src="../assets/screenshots/rui-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge">
+      <img src="images/rui-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge">
       <figcaption><b>charts</b> line, bar, donut, sparkline, gauge</figcaption>
     </figure>
     <figure class="card">
-      <img src="../assets/screenshots/rui-viz.png" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
+      <img src="images/rui-viz.png" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
       <figcaption><b>viz</b> heatmap, rings, treemap, radar, funnel</figcaption>
     </figure>
     <figure class="card">
-      <img src="../assets/screenshots/rui-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers">
+      <img src="images/rui-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers">
       <figcaption><b>content</b> markdown, code, JSON, pickers</figcaption>
     </figure>
   </div>
@@ -158,8 +160,8 @@ assert!(ctx.write_png("shot.png"));</code></pre>
     <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
     by yappologistic, pinned at 1.5.0.</p>
     <p class="text-3 small">
-      <a href="../README.md">README</a> &middot;
-      <a href="../docs/reference.md">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="reference.html">Reference</a> &middot;
       <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
     </p>
   </div>

@@ -227,6 +227,7 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_separator(self.raw) };
     }
 
+    /// A progress bar over `0.0..=1.0`; `indeterminate` ignores the value.
     pub fn progress(&mut self, value: f32, opts: ProgressOpts) {
         let mut raw: sys::cui_progress_opts = unsafe { mem::zeroed() };
         raw.indeterminate = opts.indeterminate;
@@ -239,6 +240,7 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_progress_ex(self.raw, value, &raw) };
     }
 
+    /// A small status label with an optional dot and icon.
     pub fn badge(&mut self, text: &str, opts: BadgeOpts) {
         let mut raw: sys::cui_badge_opts = unsafe { mem::zeroed() };
         raw.tone = opts.tone.raw();

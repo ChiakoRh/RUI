@@ -261,6 +261,12 @@ pub fn annotations(mut self, annotations: &[ChartAnnotation]) -> Self
 ```
 Lines and dots drawn over the plot.
 
+### `Ui::line_chart`
+```rust
+pub fn line_chart(&mut self, id: &str, series: &[Series<'_>], opts: ChartOpts)
+```
+A line chart of one or more series, identified by `id` for hover state.
+
 ### `Ui::sparkline`
 ```rust
 pub fn sparkline(&mut self, values: &[f32], width: Size, height: f32, color: Color)
@@ -851,6 +857,18 @@ pub fn persistent(mut self, persistent: bool) -> Self
 ```
 Escape and a click outside do not close the dialog.
 
+### `Ui::progress`
+```rust
+pub fn progress(&mut self, value: f32, opts: ProgressOpts)
+```
+A progress bar over `0.0..=1.0`; `indeterminate` ignores the value.
+
+### `Ui::badge`
+```rust
+pub fn badge(&mut self, text: &str, opts: BadgeOpts)
+```
+A small status label with an optional dot and icon.
+
 ### `Ui::toast`
 ```rust
 pub fn toast(&mut self, title: &str, opts: ToastOpts) -> i32
@@ -963,11 +981,47 @@ pub fn with_capacity(text: &str, cap: usize) -> Self
 ```
 `cap` is the whole buffer, including the terminating NUL.
 
+### `Ui::checkbox`
+```rust
+pub fn checkbox(&mut self, label: &str, value: &mut bool, opts: CheckOpts) -> bool
+```
+A checkbox with an optional description; returns true when it is toggled.
+
+### `Ui::radio`
+```rust
+pub fn radio(&mut self, label: &str, value: &mut i32, option: i32, opts: CheckOpts) -> bool
+```
+One radio in a group; writes `option` into `value` and returns true when this frame selects it.
+
+### `Ui::slider`
+```rust
+pub fn slider( &mut self, label: &str, value: &mut f32, min: f32, max: f32, opts: SliderOpts, ) -> bool
+```
+A slider over `min..=max`; returns true while the value is changing.
+
 ### `Ui::histogram_slider`
 ```rust
 pub fn histogram_slider( &mut self, label: &str, bins: &[f32], lo: &mut f32, hi: &mut f32, min: f32, max: f32, opts: HistogramOpts, ) -> bool
 ```
 A range slider over a histogram of the values it filters; returns true on the frame the range changes.
+
+### `Ui::input`
+```rust
+pub fn input(&mut self, id: &str, buffer: &mut TextBuffer, opts: InputOpts) -> InputResult
+```
+A single-line text field. The caller owns the buffer; CUI edits it in place and the returned flags say what happened.
+
+### `Ui::textarea`
+```rust
+pub fn textarea(&mut self, id: &str, buffer: &mut TextBuffer, opts: InputOpts) -> InputResult
+```
+A multi-line text field with the same buffer contract as [`Ui::input`].
+
+### `Ui::select`
+```rust
+pub fn select(&mut self, id: &str, items: &[&str], index: &mut i32, opts: SelectOpts) -> bool
+```
+A dropdown over `items`; writes the chosen index into `index` and returns true when it changes.
 
 ### `Ui::number`
 ```rust
@@ -1122,6 +1176,12 @@ Two panes with a draggable divider; `ratio` is the first pane's share in 0..1.
 pub fn tabs(&mut self, id: &str, items: &[&str], index: &mut i32, opts: TabsOpts) -> bool
 ```
 Returns whether the selection changed.
+
+### `Ui::list_item`
+```rust
+pub fn list_item(&mut self, title: &str, opts: ListItemOpts) -> bool
+```
+One row of a list; returns true when it is clicked.
 
 ### `Ui::virtual_list`
 ```rust
@@ -1663,6 +1723,12 @@ pub fn name(self) -> &'static str
 ```
 The name CUI shows, such as `"violet"`.
 
+### `Ui::set_theme`
+```rust
+pub fn set_theme(&mut self, mode: ThemeMode)
+```
+Switches the running theme; the change applies from the next frame.
+
 ### `Ui::theme_toggle`
 ```rust
 pub fn theme_toggle(&mut self) -> bool
@@ -1748,6 +1814,18 @@ Flexible space that pushes what follows to the far edge.
 pub fn gap(&mut self, size: f32)
 ```
 Fixed space between two widgets.
+
+### `Ui::button`
+```rust
+pub fn button(&mut self, label: &str, opts: ButtonOpts) -> bool
+```
+A button; returns true on the frame it is clicked.
+
+### `Ui::switch`
+```rust
+pub fn switch(&mut self, label: &str, value: &mut bool) -> bool
+```
+A switch with a label; returns true when it is toggled.
 
 ### `Ui::icon`
 ```rust

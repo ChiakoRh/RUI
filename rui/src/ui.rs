@@ -351,11 +351,13 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_heading(self.raw, ptr, level.clamp(1, 4) as i32) };
     }
 
+    /// A button; returns true on the frame it is clicked.
     pub fn button(&mut self, label: &str, opts: ButtonOpts) -> bool {
         let ptr = self.arena.cstr(label);
         unsafe { sys::cui_button_ex(self.raw, ptr, &opts.raw) }
     }
 
+    /// A switch with a label; returns true when it is toggled.
     pub fn switch(&mut self, label: &str, value: &mut bool) -> bool {
         let ptr = self.arena.cstr(label);
         let opts: sys::cui_check_opts = unsafe { mem::zeroed() };

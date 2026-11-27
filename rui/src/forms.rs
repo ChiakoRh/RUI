@@ -306,6 +306,7 @@ impl std::fmt::Debug for TextBuffer {
 }
 
 impl<'a> Ui<'a> {
+    /// A checkbox with an optional description; returns true when it is toggled.
     pub fn checkbox(&mut self, label: &str, value: &mut bool, opts: CheckOpts) -> bool {
         let mut raw: sys::cui_check_opts = unsafe { mem::zeroed() };
         raw.description = self.opt_str(opts.description.as_deref());
@@ -315,6 +316,8 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_checkbox_ex(self.raw, label, value, &raw) }
     }
 
+    /// One radio in a group; writes `option` into `value` and returns true when
+    /// this frame selects it.
     pub fn radio(&mut self, label: &str, value: &mut i32, option: i32, opts: CheckOpts) -> bool {
         let mut raw: sys::cui_check_opts = unsafe { mem::zeroed() };
         raw.description = self.opt_str(opts.description.as_deref());
@@ -330,6 +333,7 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_radio_group(self.raw, id, items.as_ptr(), items.len() as i32, index) }
     }
 
+    /// A slider over `min..=max`; returns true while the value is changing.
     pub fn slider(
         &mut self,
         label: &str,
@@ -380,6 +384,8 @@ impl<'a> Ui<'a> {
         }
     }
 
+    /// A single-line text field. The caller owns the buffer; CUI edits it in
+    /// place and the returned flags say what happened.
     pub fn input(&mut self, id: &str, buffer: &mut TextBuffer, opts: InputOpts) -> InputResult {
         let raw = self.input_opts(opts);
         let id = self.arena.cstr(id);
@@ -395,6 +401,7 @@ impl<'a> Ui<'a> {
         InputResult::from_flags(flags)
     }
 
+    /// A multi-line text field with the same buffer contract as [`Ui::input`].
     pub fn textarea(&mut self, id: &str, buffer: &mut TextBuffer, opts: InputOpts) -> InputResult {
         let raw = self.input_opts(opts);
         let id = self.arena.cstr(id);
@@ -410,6 +417,8 @@ impl<'a> Ui<'a> {
         InputResult::from_flags(flags)
     }
 
+    /// A dropdown over `items`; writes the chosen index into `index` and returns
+    /// true when it changes.
     pub fn select(&mut self, id: &str, items: &[&str], index: &mut i32, opts: SelectOpts) -> bool {
         let mut raw: sys::cui_select_opts = unsafe { mem::zeroed() };
         raw.label = self.opt_str(opts.label.as_deref());

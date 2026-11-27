@@ -100,6 +100,7 @@ pub enum ThemeChoice {
 }
 
 impl Ui<'_> {
+    /// Switches the running theme; the change applies from the next frame.
     pub fn set_theme(&mut self, mode: ThemeMode) {
         unsafe { sys::cui_set_theme(self.raw, mode.raw()) };
     }

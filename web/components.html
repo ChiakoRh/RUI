@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>Components - RUI</title>
+<meta name="description" content="Every CUI widget RUI wraps, with a real rendered frame for each.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cui/tokens.css">
+<link rel="stylesheet" href="cui/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
+      <span>RUI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="components.html">Components</a>
+      <a href="guide-getting-started.html">Guide</a>
+      <a href="reference.html">Reference</a>
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap prose">
+<h1>Components</h1>
+<p class="lead">Every widget below is drawn by CUI and wrapped by RUI. Each image is a real frame from the <code>gallery</code> binary, not a mockup.</p>
+<h2>Actions</h2>
+<div class="cards">
+<a href="c-button.html"><img src="images/button.png" alt="Button" loading="lazy"><span>Button</span><small>A button; returns true on the frame it is clicked</small></a>
+</div>
+<h2>Display</h2>
+<div class="cards">
+<a href="c-badge.html"><img src="images/badge.png" alt="Badge" loading="lazy"><span>Badge</span><small>A small status label with an optional dot and icon</small></a>
+<a href="c-avatar.html"><img src="images/avatar.png" alt="Avatar" loading="lazy"><span>Avatar</span><small>A round avatar showing the name&#x27;s initials</small></a>
+</div>
+<h2>Feedback</h2>
+<div class="cards">
+<a href="c-alert.html"><img src="images/alert.png" alt="Alert" loading="lazy"><span>Alert</span><small>An inline alert; returns false once dismissed</small></a>
+<a href="c-progress.html"><img src="images/progress.png" alt="Progress" loading="lazy"><span>Progress</span><small>A progress bar over `0</small></a>
+<a href="c-spinner.html"><img src="images/spinner.png" alt="Spinner" loading="lazy"><span>Spinner</span><small>A spinner; `size` is its height in points, `0</small></a>
+</div>
+<h2>Forms</h2>
+<div class="cards">
+<a href="c-switch.html"><img src="images/switch.png" alt="Switch" loading="lazy"><span>Switch</span><small>A switch with a label; returns true when it is toggled</small></a>
+<a href="c-checkbox.html"><img src="images/checkbox.png" alt="Checkbox" loading="lazy"><span>Checkbox</span><small>A checkbox with an optional description; returns true when it is toggled</small></a>
+<a href="c-radio.html"><img src="images/radio.png" alt="Radio" loading="lazy"><span>Radio</span><small>One radio in a group; writes `option` into `value` and returns true when this frame selects it</small></a>
+<a href="c-slider.html"><img src="images/slider.png" alt="Slider" loading="lazy"><span>Slider</span><small>A slider over `min</small></a>
+<a href="c-input.html"><img src="images/input.png" alt="Input" loading="lazy"><span>Input</span><small>A single-line text field</small></a>
+<a href="c-textarea.html"><img src="images/textarea.png" alt="Textarea" loading="lazy"><span>Textarea</span><small>A multi-line text field with the same buffer contract as [`Ui::input`]</small></a>
+<a href="c-select.html"><img src="images/select.png" alt="Select" loading="lazy"><span>Select</span><small>A dropdown over `items`; writes the chosen index into `index` and returns true when it changes</small></a>
+<a href="c-histogram-slider.html"><img src="images/histogram-slider.png" alt="Histogram slider" loading="lazy"><span>Histogram slider</span><small>A range slider over a histogram of the values it filters; returns true on the frame the range changes</small></a>
+</div>
+<h2>Navigation</h2>
+<div class="cards">
+<a href="c-tabs.html"><img src="images/tabs.png" alt="Tabs" loading="lazy"><span>Tabs</span><small>Returns whether the selection changed</small></a>
+</div>
+<h2>Data</h2>
+<div class="cards">
+<a href="c-list.html"><img src="images/list.png" alt="List" loading="lazy"><span>List</span><small>One row of a list; returns true when it is clicked</small></a>
+<a href="c-metric.html"><img src="images/metric.png" alt="Metric" loading="lazy"><span>Metric</span><small>A value with a trend and an optional sparkline</small></a>
+</div>
+<h2>Charts</h2>
+<div class="cards">
+<a href="c-line-chart.html"><img src="images/line-chart.png" alt="Line chart" loading="lazy"><span>Line chart</span><small>A line chart of one or more series, identified by `id` for hover state</small></a>
+<a href="c-heatmap.html"><img src="images/heatmap.png" alt="Heatmap" loading="lazy"><span>Heatmap</span><small>A grid of colored cells; returns the hovered cell index or `-1`</small></a>
+<a href="c-funnel.html"><img src="images/funnel.png" alt="Funnel" loading="lazy"><span>Funnel</span><small>Stages narrowing by value, with the conversion between them</small></a>
+<a href="c-treemap.html"><img src="images/treemap.png" alt="Treemap" loading="lazy"><span>Treemap</span><small>Rectangles with areas proportional to their values; returns the clicked index or `-1`</small></a>
+<a href="c-gauge.html"><img src="images/gauge.png" alt="Gauge" loading="lazy"><span>Gauge</span><small>A dial with a value in the middle</small></a>
+</div>
+<h2>Content</h2>
+<div class="cards">
+<a href="c-markdown.html"><img src="images/markdown.png" alt="Markdown" loading="lazy"><span>Markdown</span><small>Renders markdown as native content</small></a>
+<a href="c-code.html"><img src="images/code.png" alt="Code block" loading="lazy"><span>Code block</span><small>Syntax-highlighted code with an optional title bar and line numbers</small></a>
+<a href="c-diff.html"><img src="images/diff.png" alt="Diff" loading="lazy"><span>Diff</span><small>A before/after diff with folding and change navigation</small></a>
+</div>
+<h2>Foundations</h2>
+<div class="cards">
+<a href="c-theme.html"><img src="images/theme.png" alt="Theme" loading="lazy"><span>Theme</span><small>Switches the running theme; the change applies from the next frame</small></a>
+</div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
+    by yappologistic, pinned at 6864776.</p>
+    <p class="text-3 small">
+      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="reference.html">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

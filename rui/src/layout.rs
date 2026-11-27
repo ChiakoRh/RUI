@@ -470,6 +470,7 @@ impl<'a> Ui<'a> {
         }
     }
 
+    /// One row of a list; returns true when it is clicked.
     pub fn list_item(&mut self, title: &str, opts: ListItemOpts) -> bool {
         let mut raw: sys::cui_list_item_opts = unsafe { mem::zeroed() };
         raw.icon = self.opt_str(opts.icon.as_deref());

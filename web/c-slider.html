@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>Slider - RUI</title>
+<meta name="description" content="A slider over `min..=max`; returns true while the value is changing.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cui/tokens.css">
+<link rel="stylesheet" href="cui/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
+      <span>RUI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="components.html">Components</a>
+      <a href="guide-getting-started.html">Guide</a>
+      <a href="reference.html">Reference</a>
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap prose">
+<p class="crumb"><a href="components.html">Components</a> / Forms</p>
+<h1>Slider</h1>
+<p>A slider over `min..=max`; returns true while the value is changing.</p>
+<p class="tags"><span class="tag">range</span><span class="tag">number</span></p>
+<figure class="shot"><img src="images/slider.png" alt="Slider rendered by RUI"><figcaption>Rendered headlessly by <code>gallery slider</code> at 2x.</figcaption></figure>
+<h2>Signature</h2>
+<pre class="code"><code>pub fn slider( &amp;mut self, label: &amp;str, value: &amp;mut f32, min: f32, max: f32, opts: SliderOpts, ) -&gt; bool</code></pre>
+<h2>Example</h2>
+<pre class="code"><code>    ui.slider(
+        &quot;Volume&quot;,
+        &amp;mut state.value,
+        0.0,
+        100.0,
+        SliderOpts::new().show_value(true),
+    );</code></pre>
+<p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
+<p><a href="reference.html#ui-slider">All methods on <code>Ui</code></a></p>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
+    by yappologistic, pinned at 6864776.</p>
+    <p class="text-3 small">
+      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="reference.html">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
