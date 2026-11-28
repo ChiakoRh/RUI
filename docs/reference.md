@@ -1895,6 +1895,180 @@ pub fn reorder<F: FnMut(&mut Ui, i32)>( &mut self, id: &str, order: &mut [i32], 
 ```
 A list the pointer can drag into a new order. Draw `order[position]` inside; returns true on the frame the order changes.
 
+### `Ui::button_group`
+```rust
+pub fn button_group<F: FnOnce(&mut Ui)>(&mut self, f: F)
+```
+Buttons drawn as one connected strip; put buttons inside.
+
+### `Ui::card_stack`
+```rust
+pub fn card_stack<F: FnOnce(&mut Ui)>( &mut self, id: &str, count: i32, opts: CardStackOpts, f: F, ) -> i32
+```
+A deck where the top card can be flicked away left or right. Build `count` cards with `card_stack_item`; card `0` is the top. Returns `-1` or `1` on the frame the top card leaves, else `0`.
+
+### `Ui::card_stack_item`
+```rust
+pub fn card_stack_item<F: FnOnce(&mut Ui)>(&mut self, depth: i32, f: F)
+```
+One card of a `card_stack`; `depth` is its place in the deck.
+
+### `Ui::carousel`
+```rust
+pub fn carousel<F: FnOnce(&mut Ui)>( &mut self, id: &str, count: i32, index: &mut i32, opts: CarouselOpts, f: F, )
+```
+Slides you swipe, drag, scroll or page through; `index` is the shown slide. Build every slide with `carousel_slide`.
+
+### `Ui::carousel_slide`
+```rust
+pub fn carousel_slide<F: FnOnce(&mut Ui)>(&mut self, f: F)
+```
+One slide of a `carousel`.
+
+### `Ui::swipe_item`
+```rust
+pub fn swipe_item<F: FnOnce(&mut Ui)>( &mut self, id: &str, left: &[SwipeAction], right: &[SwipeAction], f: F, ) -> i32
+```
+A row whose content slides sideways to reveal actions. Returns the chosen left action, `100 + i` for a right action, or `-1`.
+
+### `Ui::toc`
+```rust
+pub fn toc(&mut self, scroll_id: &str, items: &[TocItem]) -> i32
+```
+A table of contents for the scroll area `scroll_id`; returns the active index. Put `toc_anchor` at each heading inside that scroll area.
+
+### `Ui::toc_anchor`
+```rust
+pub fn toc_anchor(&mut self, anchor: &str)
+```
+Marks a heading as a `toc` destination.
+
+### `Ui::user_menu`
+```rust
+pub fn user_menu<F: FnOnce(&mut Ui)>( &mut self, name: &str, opts: UserMenuOpts, f: F, ) -> bool
+```
+An avatar, a name and a line of detail that opens a menu; put menu items inside. Returns true while the menu is open.
+
+### `Ui::dockspace`
+```rust
+pub fn dockspace<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: DockspaceOpts, f: F)
+```
+A dockspace: panels that split, tab and close. Build each panel with `dock_panel` inside.  CUI only parses a layout line that starts with `dock1 `, whatever the dockspace id is, so `DockspaceOpts::layout` and `dock_save` use that prefix.
+
+### `Ui::dock_panel`
+```rust
+pub fn dock_panel<F: FnOnce(&mut Ui)>( &mut self, title: &str, open: &mut bool, opts: DockPanelOpts, f: F, ) -> bool
+```
+One panel of a `dockspace`; the body is built only while it is open. Returns true when the body was built.
+
+### `Ui::dock_save`
+```rust
+pub fn dock_save(&mut self, id: &str) -> Option<String>
+```
+The dockspace layout as one line, or `None` when there is no layout.
+
+### `Ui::dock_load`
+```rust
+pub fn dock_load(&mut self, id: &str, text: &str) -> bool
+```
+Replaces the dockspace layout; malformed text returns false and changes nothing.
+
+### `CardStackOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+CUI defaults to fill.
+
+### `CardStackOpts::visible`
+```rust
+pub fn visible(mut self, visible: i32) -> Self
+```
+Cards of the deck that show at once; CUI defaults to 3.
+
+### `CarouselOpts::auto_advance`
+```rust
+pub fn auto_advance(mut self, auto_advance: f32) -> Self
+```
+Seconds on a slide before it moves on, paused while hovered; `0` turns it off.
+
+### `CarouselOpts::no_arrows`
+```rust
+pub fn no_arrows(mut self, no_arrows: bool) -> Self
+```
+Hides the arrows that show on hover.
+
+### `CarouselOpts::no_dots`
+```rust
+pub fn no_dots(mut self, no_dots: bool) -> Self
+```
+Hides the row of page dots.
+
+### `CarouselOpts::looping`
+```rust
+pub fn looping(mut self, looping: bool) -> Self
+```
+Past the last slide comes the first again, and back from the first the last.
+
+### `TocItem::level`
+```rust
+pub fn level(mut self, level: i32) -> Self
+```
+Indentation: `0` for a top level section, up to `4`.
+
+### `UserMenuOpts::detail`
+```rust
+pub fn detail(mut self, detail: impl Into<String>) -> Self
+```
+A second line under the name, such as an email address.
+
+### `UserMenuOpts::status`
+```rust
+pub fn status(mut self, status: impl Into<String>) -> Self
+```
+Status dot on the avatar: `"online"`, `"busy"`, `"away"` or anything else for gray.
+
+### `UserMenuOpts::avatar`
+```rust
+pub fn avatar(mut self, avatar: Texture) -> Self
+```
+A picture instead of the name's initials.
+
+### `UserMenuOpts::compact`
+```rust
+pub fn compact(mut self, compact: bool) -> Self
+```
+Only the avatar as the button; the menu then opens below it.
+
+### `DockspaceOpts::layout`
+```rust
+pub fn layout(mut self, layout: impl Into<String>) -> Self
+```
+The first run layout, in the `dock_save` format.
+
+### `DockspaceOpts::min_panel_width`
+```rust
+pub fn min_panel_width(mut self, min_panel_width: f32) -> Self
+```
+Splits stop here; CUI defaults to 120.
+
+### `DockspaceOpts::min_panel_height`
+```rust
+pub fn min_panel_height(mut self, min_panel_height: f32) -> Self
+```
+CUI defaults to 96.
+
+### `DockspaceOpts::shortcuts`
+```rust
+pub fn shortcuts(mut self, shortcuts: bool) -> Self
+```
+`Ctrl+Tab`, `Ctrl+Shift+Tab` and `Ctrl+W` act on the focused leaf.
+
+### `DockPanelOpts::dirty`
+```rust
+pub fn dirty(mut self, dirty: bool) -> Self
+```
+Unsaved changes: the tab shows a dot in place of its x.
+
 ## `rui::overlay`
 
 ### `PopoverOpts::width`

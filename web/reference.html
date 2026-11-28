@@ -978,6 +978,93 @@
 <h3 id="ui-reorder"><code>Ui::reorder</code></h3>
 <pre class="code"><code>pub fn reorder&lt;F: FnMut(&amp;mut Ui, i32)&gt;( &amp;mut self, id: &amp;str, order: &amp;mut [i32], mut f: F, ) -&gt; bool</code></pre>
 <p>A list the pointer can drag into a new order. Draw <code>order[position]</code> inside; returns true on the frame the order changes.</p>
+<h3 id="ui-button-group"><code>Ui::button_group</code></h3>
+<pre class="code"><code>pub fn button_group&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, f: F)</code></pre>
+<p>Buttons drawn as one connected strip; put buttons inside.</p>
+<h3 id="ui-card-stack"><code>Ui::card_stack</code></h3>
+<pre class="code"><code>pub fn card_stack&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, id: &amp;str, count: i32, opts: CardStackOpts, f: F, ) -&gt; i32</code></pre>
+<p>A deck where the top card can be flicked away left or right. Build <code>count</code> cards with <code>card_stack_item</code>; card <code>0</code> is the top. Returns <code>-1</code> or <code>1</code> on the frame the top card leaves, else <code>0</code>.</p>
+<h3 id="ui-card-stack-item"><code>Ui::card_stack_item</code></h3>
+<pre class="code"><code>pub fn card_stack_item&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, depth: i32, f: F)</code></pre>
+<p>One card of a <code>card_stack</code>; <code>depth</code> is its place in the deck.</p>
+<h3 id="ui-carousel"><code>Ui::carousel</code></h3>
+<pre class="code"><code>pub fn carousel&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, id: &amp;str, count: i32, index: &amp;mut i32, opts: CarouselOpts, f: F, )</code></pre>
+<p>Slides you swipe, drag, scroll or page through; <code>index</code> is the shown slide. Build every slide with <code>carousel_slide</code>.</p>
+<h3 id="ui-carousel-slide"><code>Ui::carousel_slide</code></h3>
+<pre class="code"><code>pub fn carousel_slide&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, f: F)</code></pre>
+<p>One slide of a <code>carousel</code>.</p>
+<h3 id="ui-swipe-item"><code>Ui::swipe_item</code></h3>
+<pre class="code"><code>pub fn swipe_item&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, id: &amp;str, left: &amp;[SwipeAction], right: &amp;[SwipeAction], f: F, ) -&gt; i32</code></pre>
+<p>A row whose content slides sideways to reveal actions. Returns the chosen left action, <code>100 + i</code> for a right action, or <code>-1</code>.</p>
+<h3 id="ui-toc"><code>Ui::toc</code></h3>
+<pre class="code"><code>pub fn toc(&amp;mut self, scroll_id: &amp;str, items: &amp;[TocItem]) -&gt; i32</code></pre>
+<p>A table of contents for the scroll area <code>scroll_id</code>; returns the active index. Put <code>toc_anchor</code> at each heading inside that scroll area.</p>
+<h3 id="ui-toc-anchor"><code>Ui::toc_anchor</code></h3>
+<pre class="code"><code>pub fn toc_anchor(&amp;mut self, anchor: &amp;str)</code></pre>
+<p>Marks a heading as a <code>toc</code> destination.</p>
+<h3 id="ui-user-menu"><code>Ui::user_menu</code></h3>
+<pre class="code"><code>pub fn user_menu&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, name: &amp;str, opts: UserMenuOpts, f: F, ) -&gt; bool</code></pre>
+<p>An avatar, a name and a line of detail that opens a menu; put menu items inside. Returns true while the menu is open.</p>
+<h3 id="ui-dockspace"><code>Ui::dockspace</code></h3>
+<pre class="code"><code>pub fn dockspace&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, id: &amp;str, opts: DockspaceOpts, f: F)</code></pre>
+<p>A dockspace: panels that split, tab and close. Build each panel with <code>dock_panel</code> inside.  CUI only parses a layout line that starts with <code>dock1 </code>, whatever the dockspace id is, so <code>DockspaceOpts::layout</code> and <code>dock_save</code> use that prefix.</p>
+<h3 id="ui-dock-panel"><code>Ui::dock_panel</code></h3>
+<pre class="code"><code>pub fn dock_panel&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, title: &amp;str, open: &amp;mut bool, opts: DockPanelOpts, f: F, ) -&gt; bool</code></pre>
+<p>One panel of a <code>dockspace</code>; the body is built only while it is open. Returns true when the body was built.</p>
+<h3 id="ui-dock-save"><code>Ui::dock_save</code></h3>
+<pre class="code"><code>pub fn dock_save(&amp;mut self, id: &amp;str) -&gt; Option&lt;String&gt;</code></pre>
+<p>The dockspace layout as one line, or <code>None</code> when there is no layout.</p>
+<h3 id="ui-dock-load"><code>Ui::dock_load</code></h3>
+<pre class="code"><code>pub fn dock_load(&amp;mut self, id: &amp;str, text: &amp;str) -&gt; bool</code></pre>
+<p>Replaces the dockspace layout; malformed text returns false and changes nothing.</p>
+<h3 id="cardstackopts-width"><code>CardStackOpts::width</code></h3>
+<pre class="code"><code>pub fn width(mut self, width: Size) -&gt; Self</code></pre>
+<p>CUI defaults to fill.</p>
+<h3 id="cardstackopts-visible"><code>CardStackOpts::visible</code></h3>
+<pre class="code"><code>pub fn visible(mut self, visible: i32) -&gt; Self</code></pre>
+<p>Cards of the deck that show at once; CUI defaults to 3.</p>
+<h3 id="carouselopts-auto-advance"><code>CarouselOpts::auto_advance</code></h3>
+<pre class="code"><code>pub fn auto_advance(mut self, auto_advance: f32) -&gt; Self</code></pre>
+<p>Seconds on a slide before it moves on, paused while hovered; <code>0</code> turns it off.</p>
+<h3 id="carouselopts-no-arrows"><code>CarouselOpts::no_arrows</code></h3>
+<pre class="code"><code>pub fn no_arrows(mut self, no_arrows: bool) -&gt; Self</code></pre>
+<p>Hides the arrows that show on hover.</p>
+<h3 id="carouselopts-no-dots"><code>CarouselOpts::no_dots</code></h3>
+<pre class="code"><code>pub fn no_dots(mut self, no_dots: bool) -&gt; Self</code></pre>
+<p>Hides the row of page dots.</p>
+<h3 id="carouselopts-looping"><code>CarouselOpts::looping</code></h3>
+<pre class="code"><code>pub fn looping(mut self, looping: bool) -&gt; Self</code></pre>
+<p>Past the last slide comes the first again, and back from the first the last.</p>
+<h3 id="tocitem-level"><code>TocItem::level</code></h3>
+<pre class="code"><code>pub fn level(mut self, level: i32) -&gt; Self</code></pre>
+<p>Indentation: <code>0</code> for a top level section, up to <code>4</code>.</p>
+<h3 id="usermenuopts-detail"><code>UserMenuOpts::detail</code></h3>
+<pre class="code"><code>pub fn detail(mut self, detail: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A second line under the name, such as an email address.</p>
+<h3 id="usermenuopts-status"><code>UserMenuOpts::status</code></h3>
+<pre class="code"><code>pub fn status(mut self, status: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>Status dot on the avatar: <code>&quot;online&quot;</code>, <code>&quot;busy&quot;</code>, <code>&quot;away&quot;</code> or anything else for gray.</p>
+<h3 id="usermenuopts-avatar"><code>UserMenuOpts::avatar</code></h3>
+<pre class="code"><code>pub fn avatar(mut self, avatar: Texture) -&gt; Self</code></pre>
+<p>A picture instead of the name&#x27;s initials.</p>
+<h3 id="usermenuopts-compact"><code>UserMenuOpts::compact</code></h3>
+<pre class="code"><code>pub fn compact(mut self, compact: bool) -&gt; Self</code></pre>
+<p>Only the avatar as the button; the menu then opens below it.</p>
+<h3 id="dockspaceopts-layout"><code>DockspaceOpts::layout</code></h3>
+<pre class="code"><code>pub fn layout(mut self, layout: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The first run layout, in the <code>dock_save</code> format.</p>
+<h3 id="dockspaceopts-min-panel-width"><code>DockspaceOpts::min_panel_width</code></h3>
+<pre class="code"><code>pub fn min_panel_width(mut self, min_panel_width: f32) -&gt; Self</code></pre>
+<p>Splits stop here; CUI defaults to 120.</p>
+<h3 id="dockspaceopts-min-panel-height"><code>DockspaceOpts::min_panel_height</code></h3>
+<pre class="code"><code>pub fn min_panel_height(mut self, min_panel_height: f32) -&gt; Self</code></pre>
+<p>CUI defaults to 96.</p>
+<h3 id="dockspaceopts-shortcuts"><code>DockspaceOpts::shortcuts</code></h3>
+<pre class="code"><code>pub fn shortcuts(mut self, shortcuts: bool) -&gt; Self</code></pre>
+<p><code>Ctrl+Tab</code>, <code>Ctrl+Shift+Tab</code> and <code>Ctrl+W</code> act on the focused leaf.</p>
+<h3 id="dockpanelopts-dirty"><code>DockPanelOpts::dirty</code></h3>
+<pre class="code"><code>pub fn dirty(mut self, dirty: bool) -&gt; Self</code></pre>
+<p>Unsaved changes: the tab shows a dot in place of its x.</p>
 <h2 id="rui-overlay"><code>rui::overlay</code></h2>
 <h3 id="popoveropts-width"><code>PopoverOpts::width</code></h3>
 <pre class="code"><code>pub fn width(mut self, width: f32) -&gt; Self</code></pre>

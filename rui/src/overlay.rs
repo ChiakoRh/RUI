@@ -24,7 +24,7 @@ pub enum Placement {
 }
 
 impl Placement {
-    fn raw(self) -> sys::cui_placement {
+    pub(crate) fn raw(self) -> sys::cui_placement {
         match self {
             Placement::BottomStart => sys::cui_placement_CUI_PLACE_BOTTOM_START,
             Placement::Bottom => sys::cui_placement_CUI_PLACE_BOTTOM,

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>Table of contents - RUI</title>
+<meta name="description" content="A table of contents for the scroll area `scroll_id`; returns the active index. Put `toc_anchor` at each heading inside that scroll area.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cui/tokens.css">
+<link rel="stylesheet" href="cui/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
+      <span>RUI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="components.html">Components</a>
+      <a href="guide-getting-started.html">Guide</a>
+      <a href="reference.html">Reference</a>
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap prose">
+<p class="crumb"><a href="components.html">Components</a> / Navigation</p>
+<h1>Table of contents</h1>
+<p>A table of contents for the scroll area `scroll_id`; returns the active index. Put `toc_anchor` at each heading inside that scroll area.</p>
+<p class="tags"><span class="tag">sections</span><span class="tag">rail</span></p>
+<figure class="shot"><img src="images/toc.png" alt="Table of contents rendered by RUI"><figcaption>Rendered headlessly by <code>gallery toc</code> at 2x.</figcaption></figure>
+<h2>Signature</h2>
+<pre class="code"><code>pub fn toc(&amp;mut self, scroll_id: &amp;str, items: &amp;[TocItem]) -&gt; i32</code></pre>
+<h2>Example</h2>
+<pre class="code"><code>    ui.row(BoxOpts::new().gap(20.0), |ui| {
+        ui.scroll(
+            ScrollOpts::new().id(&quot;toc-body&quot;).height(Size::Px(220.0)),
+            |ui| {
+                for (anchor, title) in [
+                    (&quot;intro&quot;, &quot;Introduction&quot;),
+                    (&quot;install&quot;, &quot;Install&quot;),
+                    (&quot;api&quot;, &quot;API&quot;),
+                    (&quot;tests&quot;, &quot;Tests&quot;),
+                ] {
+                    ui.toc_anchor(anchor);
+                    ui.heading(title, 3);
+                    ui.text(&quot;A paragraph of documentation that fills the section.&quot;);
+                }
+            },
+        );
+        ui.toc(
+            &quot;toc-body&quot;,
+            &amp;[
+                TocItem::new(&quot;Introduction&quot;, &quot;intro&quot;),
+                TocItem::new(&quot;Install&quot;, &quot;install&quot;),
+                TocItem::new(&quot;API&quot;, &quot;api&quot;).level(1),
+                TocItem::new(&quot;Tests&quot;, &quot;tests&quot;),
+            ],
+        );
+    });</code></pre>
+<p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
+<p><a href="reference.html#ui-toc">All methods on <code>Ui</code></a></p>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
+    by yappologistic, pinned at 6864776.</p>
+    <p class="text-3 small">
+      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="reference.html">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

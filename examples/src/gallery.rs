@@ -8,16 +8,17 @@
 
 use rui::{
     icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BannerOpts, BoxOpts, ButtonOpts,
-    ButtonVariant, ChartOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts,
-    Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts, Date, DateRange,
-    DateRangeOpts, DiffOpts, ExpandableCardOpts, ExpandableTextOpts, FunnelOpts, HeatmapOpts,
-    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts,
-    MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction,
-    ResultCardOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size,
-    SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts,
-    StatusSpinnerOpts, StatusTagOpts, TabsOpts, TagOpts, TagStatus, TextBuffer, Texture, ThemeMode,
-    TickerItem, TickerOpts, TimeOpts, ToggleGroupOpts, Tone, TreemapOpts, Ui, VeilOpts, VizItem,
-    WheelOpts,
+    ButtonVariant, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
+    ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
+    Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
+    ExpandableTextOpts, FunnelOpts, HeatmapOpts, HistogramOpts, HoldOpts, InlineEditOpts,
+    InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods,
+    MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts,
+    ScrollOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts,
+    SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
+    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TextBuffer, Texture, ThemeMode,
+    TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreemapOpts, Ui,
+    UserMenuOpts, VeilOpts, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -337,6 +338,48 @@ const DEMOS: &[Demo] = &[
         w: 440,
     },
     Demo {
+        id: "button-group",
+        title: "Button group",
+        group: "Navigation",
+        w: 340,
+    },
+    Demo {
+        id: "card-stack",
+        title: "Card stack",
+        group: "Navigation",
+        w: 360,
+    },
+    Demo {
+        id: "carousel",
+        title: "Carousel",
+        group: "Navigation",
+        w: 520,
+    },
+    Demo {
+        id: "swipe-item",
+        title: "Swipe item",
+        group: "Navigation",
+        w: 460,
+    },
+    Demo {
+        id: "toc",
+        title: "Table of contents",
+        group: "Navigation",
+        w: 560,
+    },
+    Demo {
+        id: "user-menu",
+        title: "User menu",
+        group: "Navigation",
+        w: 300,
+    },
+    Demo {
+        id: "dockspace",
+        title: "Dockspace",
+        group: "Navigation",
+        w: 760,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -470,6 +513,9 @@ struct State {
     steps: [CheckStep; 3],
     card_open: bool,
     revealed: bool,
+    slide: i32,
+    deck: i32,
+    panels: [bool; 3],
 }
 
 impl State {
@@ -544,6 +590,9 @@ impl State {
             ],
             card_open: true,
             revealed: false,
+            slide: 0,
+            deck: 0,
+            panels: [true, true, true],
         }
     }
 }
@@ -1027,6 +1076,130 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 &["Overview", "API", "Examples"],
                 &mut state.tab,
                 TabsOpts::new(),
+            );
+        }
+        "button-group" => {
+            ui.button_group(|ui| {
+                ui.button("Day", ButtonOpts::new().variant(ButtonVariant::Secondary));
+                ui.button("Week", ButtonOpts::new().variant(ButtonVariant::Secondary));
+                ui.button("Month", ButtonOpts::new().variant(ButtonVariant::Secondary));
+            });
+        }
+        "card-stack" => {
+            let titles = ["Ada Lovelace", "Grace Hopper", "Alan Turing"];
+            state.deck = ui.card_stack(
+                "deck",
+                3,
+                CardStackOpts::new().height(150.0).width(Size::Px(260.0)),
+                |ui| {
+                    for (depth, title) in titles.iter().enumerate() {
+                        ui.card_stack_item(depth as i32, |ui| {
+                            ui.column(BoxOpts::new().pad(16.0).gap(6.0), |ui| {
+                                ui.heading(title, 3);
+                                ui.text("Flick the top card away.");
+                            });
+                        });
+                    }
+                },
+            );
+        }
+        "carousel" => {
+            ui.carousel(
+                "tour",
+                3,
+                &mut state.slide,
+                CarouselOpts::new().height(160.0).looping(true),
+                |ui| {
+                    for (index, title) in ["Safe API", "Headless tests", "One C engine"]
+                        .iter()
+                        .enumerate()
+                    {
+                        ui.carousel_slide(|ui| {
+                            ui.column(BoxOpts::new().pad(20.0).gap(6.0), |ui| {
+                                ui.heading(title, 3);
+                                ui.text(&format!("Slide {} of 3", index + 1));
+                            });
+                        });
+                    }
+                },
+            );
+        }
+        "swipe-item" => {
+            ui.swipe_item(
+                "row",
+                &[SwipeAction::new(icons::TRASH_2, "Delete").tone(Tone::Danger)],
+                &[SwipeAction::new(icons::STAR, "Star")],
+                |ui| {
+                    ui.list_item(
+                        "Design tokens",
+                        ListItemOpts::new().subtitle("Drag the row sideways"),
+                    );
+                },
+            );
+        }
+        "toc" => {
+            ui.row(BoxOpts::new().gap(20.0), |ui| {
+                ui.scroll(
+                    ScrollOpts::new().id("toc-body").height(Size::Px(220.0)),
+                    |ui| {
+                        for (anchor, title) in [
+                            ("intro", "Introduction"),
+                            ("install", "Install"),
+                            ("api", "API"),
+                            ("tests", "Tests"),
+                        ] {
+                            ui.toc_anchor(anchor);
+                            ui.heading(title, 3);
+                            ui.text("A paragraph of documentation that fills the section.");
+                        }
+                    },
+                );
+                ui.toc(
+                    "toc-body",
+                    &[
+                        TocItem::new("Introduction", "intro"),
+                        TocItem::new("Install", "install"),
+                        TocItem::new("API", "api").level(1),
+                        TocItem::new("Tests", "tests"),
+                    ],
+                );
+            });
+        }
+        "user-menu" => {
+            ui.user_menu(
+                "Ada Lovelace",
+                UserMenuOpts::new()
+                    .detail("ada@example.com")
+                    .status("online")
+                    .width(220.0),
+                |ui| {
+                    ui.menu_item("Settings", MenuItemOpts::new().icon(icons::SETTINGS));
+                    ui.menu_separator();
+                    ui.menu_item("Sign out", MenuItemOpts::new().danger(true));
+                },
+            );
+        }
+        "dockspace" => {
+            let titles = ["Scene", "Viewport", "Log"];
+            ui.dockspace(
+                "dock1",
+                DockspaceOpts::new()
+                    .height(Size::Px(260.0))
+                    .layout("dock1 h0.3([*Scene],v0.65([*Viewport],[*Log]))"),
+                |ui| {
+                    for (index, title) in titles.iter().enumerate() {
+                        ui.dock_panel(
+                            title,
+                            &mut state.panels[index],
+                            DockPanelOpts::new().dirty(index == 2),
+                            |ui| {
+                                ui.text(&format!("{title} panel"));
+                                ui.text("Split, tab and close panels.");
+                                ui.text("Ctrl+Tab moves between leaves.");
+                            },
+                        );
+                    }
+                },
             );
         }
         "list" => {

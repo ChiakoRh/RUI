@@ -57,7 +57,10 @@ pub use layout::{
     TabsVariant, TextAlign, VeilOpts,
 };
 pub use media::{CompareOpts, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, Texture};
-pub use nav::{NavOpts, TreeOpts};
+pub use nav::{
+    CardStackOpts, CarouselOpts, DockPanelOpts, DockspaceOpts, NavOpts, SwipeAction, TocItem,
+    TreeOpts, UserMenuOpts,
+};
 pub use overlay::{
     AlertOpts, Command, ConfirmPopoverOpts, HoverCardOpts, MenuItemOpts, MenuOpts, Placement,
     PopoverOpts, SheetOpts, Side, SpotlightOpts, TourAction, TourOpts, TourStep,
