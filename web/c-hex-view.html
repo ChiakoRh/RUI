@@ -41,7 +41,9 @@
 <pre class="code"><code>    let ranges = [
         HexRange::new(0, 4).label(&quot;PNG signature&quot;),
         HexRange::new(4, 12).tone(Tone::Info).label(&quot;IHDR header&quot;),
-        HexRange::new(16, 8).tone(Tone::Danger).label(&quot;width and height&quot;),
+        HexRange::new(16, 8)
+            .tone(Tone::Danger)
+            .label(&quot;width and height&quot;),
     ];
     ui.hex_view(
         &quot;hex&quot;,

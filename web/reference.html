@@ -906,6 +906,28 @@
 <h3 id="wheelopts-join-right"><code>WheelOpts::join_right</code></h3>
 <pre class="code"><code>pub fn join_right(mut self, join_right: bool) -&gt; Self</code></pre>
 <p>Squares off the right end of the selection band, to join a wheel there.</p>
+<h2 id="rui-http"><code>rui::http</code></h2>
+<h3 id="httpmethod-name"><code>HttpMethod::name</code></h3>
+<pre class="code"><code>pub fn name(self) -&gt; &amp;&#x27;static str</code></pre>
+<p>The method as CUI spells it, e.g. <code>&quot;GET&quot;</code>.</p>
+<h3 id="httpmethod-http-reason"><code>HttpMethod::http_reason</code></h3>
+<pre class="code"><code>pub fn http_reason(status: i32) -&gt; &amp;&#x27;static str</code></pre>
+<p>The reason phrase of a status code, e.g. <code>&quot;Not Found&quot;</code>; <code>&quot;&quot;</code> when unknown.</p>
+<h3 id="requestbaropts-loading"><code>RequestBarOpts::loading</code></h3>
+<pre class="code"><code>pub fn loading(mut self, loading: bool) -&gt; Self</code></pre>
+<p>A request is in flight: the button reads Cancel and Enter does not send.</p>
+<h3 id="ui-request-bar"><code>Ui::request_bar</code></h3>
+<pre class="code"><code>pub fn request_bar( &amp;mut self, id: &amp;str, method: &amp;mut HttpMethod, url: &amp;mut TextBuffer, opts: RequestBarOpts, ) -&gt; RequestBarResult</code></pre>
+<p>A method picker, a URL field and a Send button.</p>
+<h3 id="ui-response-status"><code>Ui::response_status</code></h3>
+<pre class="code"><code>pub fn response_status(&amp;mut self, status: i32, seconds: f64, bytes: f64)</code></pre>
+<p>A response line: status, time and size, with the status tinted.</p>
+<h3 id="ui-url-params"><code>Ui::url_params</code></h3>
+<pre class="code"><code>pub fn url_params(url: &amp;str, pairs: &amp;mut [KvPair]) -&gt; usize</code></pre>
+<p>The query pairs of <code>url</code>, decoded, written into <code>pairs</code>; returns how many were written.</p>
+<h3 id="ui-url-set-params"><code>Ui::url_set_params</code></h3>
+<pre class="code"><code>pub fn url_set_params(url: &amp;mut TextBuffer, pairs: &amp;[KvPair]) -&gt; bool</code></pre>
+<p>Replace the query of <code>url</code> with the enabled pairs; false when it did not fit the buffer.</p>
 <h2 id="rui-input"><code>rui::input</code></h2>
 <h3 id="key-from-raw"><code>Key::from_raw</code></h3>
 <pre class="code"><code>pub fn from_raw(raw: i32) -&gt; Self</code></pre>

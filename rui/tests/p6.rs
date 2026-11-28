@@ -1,6 +1,7 @@
 use rui::{
-    BoxOpts, Context, HexRange, HexSelection, HexViewOpts, Log, LogLevel, LogViewOpts, Terminal,
-    TerminalOpts, Tone,
+    http_reason, url_params, url_set_params, BoxOpts, Context, HexRange, HexSelection, HexViewOpts,
+    HttpMethod, KvPair, Log, LogLevel, LogViewOpts, RequestBarOpts, Terminal, TerminalOpts,
+    TextBuffer, Tone,
 };
 
 #[test]
@@ -165,4 +166,57 @@ fn p6_terminal_output_only_has_no_prompt() {
     });
 
     assert_eq!(wrote, 0);
+}
+
+#[test]
+fn p6_request_bar_reports_no_input() {
+    let mut ctx = Context::headless(620, 160);
+    let mut method = HttpMethod::Get;
+    let mut url = TextBuffer::new("https://api.dev/items");
+    let mut sent = false;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.request_bar(
+                "bar",
+                &mut method,
+                &mut url,
+                RequestBarOpts::new().placeholder("https://"),
+            );
+            sent |= result.send || result.cancel || result.changed;
+            ui.response_status(200, 0.184, 4821.0);
+        });
+    }
+
+    assert!(!sent, "no input must not send or edit");
+    assert_eq!(method, HttpMethod::Get);
+    assert_eq!(url.as_str(), "https://api.dev/items");
+
+    let (vertices, _) = ctx.draw_counts();
+    assert!(vertices > 0);
+}
+
+#[test]
+fn p6_url_params_round_trip() {
+    let mut pairs = [KvPair::default(); 8];
+    let count = url_params("https://api.dev/items?page=2&q=rust%20ui", &mut pairs);
+    assert_eq!(count, 2);
+    assert_eq!(pairs[0].key(), "page");
+    assert_eq!(pairs[0].value(), "2");
+    assert_eq!(pairs[1].key(), "q");
+    assert_eq!(pairs[1].value(), "rust ui");
+
+    let mut url = TextBuffer::new("https://api.dev/items");
+    pairs[1].enabled = false;
+    assert!(url_set_params(&mut url, &pairs[..2]));
+    assert_eq!(url.as_str(), "https://api.dev/items?page=2");
+}
+
+#[test]
+fn p6_http_names_come_from_cui() {
+    assert_eq!(http_reason(404), "Not Found");
+    assert_eq!(http_reason(200), "OK");
+    assert_eq!(http_reason(999), "");
+    assert_eq!(HttpMethod::Delete.name(), "DELETE");
+    assert_eq!(HttpMethod::Options.name(), "OPTIONS");
 }

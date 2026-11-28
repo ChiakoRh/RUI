@@ -12,14 +12,14 @@ use rui::{
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
     Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
     ExpandableTextOpts, FilterField, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, InlineEditOpts, InputOpts,
-    InspectorOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts,
-    MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts,
-    PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts,
-    Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
-    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
-    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
-    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode,
+    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
+    InputOpts, InspectorOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
+    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
+    ProgressOpts, PropOpts, RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts,
+    SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts,
+    SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts,
+    SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer,
+    Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode,
     TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
 };
 
@@ -436,6 +436,12 @@ const DEMOS: &[Demo] = &[
         w: 620,
     },
     Demo {
+        id: "request-bar",
+        title: "Request bar",
+        group: "Dev tools",
+        w: 620,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -593,6 +599,10 @@ struct State {
     log: Log,
     hex: HexSelection,
     bytes: Vec<u8>,
+    req_method: HttpMethod,
+    req_url: TextBuffer,
+    req_status: i32,
+    req_seconds: f64,
 }
 
 impl State {
@@ -731,6 +741,10 @@ impl State {
                 bytes[..8].copy_from_slice(b"\x89PNG\r\n\x1a\n");
                 bytes
             },
+            req_method: HttpMethod::Get,
+            req_url: TextBuffer::new("https://api.dev/items"),
+            req_status: 200,
+            req_seconds: 0.184,
         }
     }
 }
@@ -1511,6 +1525,19 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 HexViewOpts::new().height(260.0).base(0x1000),
                 &ranges,
             );
+        }
+        "request-bar" => {
+            let result = ui.request_bar(
+                "bar",
+                &mut state.req_method,
+                &mut state.req_url,
+                RequestBarOpts::new().placeholder("https://api.dev/items"),
+            );
+            if result.send {
+                state.req_status = 200;
+                state.req_seconds = 0.184;
+            }
+            ui.response_status(state.req_status, state.req_seconds, 4821.0);
         }
         "list" => {
             ui.list_item(

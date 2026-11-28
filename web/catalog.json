@@ -64,6 +64,7 @@
   { "id": "terminal", "title": "Terminal", "group": "Dev tools", "fn": "terminal", "tags": ["console", "ansi"] },
   { "id": "log-view", "title": "Log view", "group": "Dev tools", "fn": "log_view", "tags": ["console", "levels"] },
   { "id": "hex-view", "title": "Hex view", "group": "Dev tools", "fn": "hex_view", "tags": ["bytes", "dump"] },
+  { "id": "request-bar", "title": "Request bar", "group": "Dev tools", "fn": "request_bar", "tags": ["http", "url"] },
   { "id": "list", "title": "List", "group": "Data", "fn": "list_item", "tags": ["rows", "selection"] },
   { "id": "metric", "title": "Metric", "group": "Data", "fn": "metric", "tags": ["number", "delta"] },
   { "id": "line-chart", "title": "Line chart", "group": "Charts", "fn": "line_chart", "tags": ["series", "time"] },

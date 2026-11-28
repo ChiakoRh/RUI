@@ -11,6 +11,7 @@ mod devtools;
 mod feedback;
 mod font;
 mod forms;
+mod http;
 pub mod icons;
 mod input;
 mod layout;
@@ -56,6 +57,9 @@ pub use forms::{
     InlineEditOpts, InputOpts, InputResult, InspectorOpts, KvEditorOpts, KvPair, MoneyOpts,
     MultiSelectOpts, NumberOpts, PropOpts, RadioCardsOpts, SegmentedOpts, SelectOpts,
     ShortcutRecorderOpts, SliderOpts, TagOpts, TextBuffer, TimeOpts, WheelOpts,
+};
+pub use http::{
+    http_reason, url_params, url_set_params, HttpMethod, RequestBarOpts, RequestBarResult,
 };
 pub use input::{Key, KeyCombo, Mods};
 pub use layout::{

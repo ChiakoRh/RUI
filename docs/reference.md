@@ -1751,6 +1751,50 @@ pub fn join_right(mut self, join_right: bool) -> Self
 ```
 Squares off the right end of the selection band, to join a wheel there.
 
+## `rui::http`
+
+### `HttpMethod::name`
+```rust
+pub fn name(self) -> &'static str
+```
+The method as CUI spells it, e.g. `"GET"`.
+
+### `HttpMethod::http_reason`
+```rust
+pub fn http_reason(status: i32) -> &'static str
+```
+The reason phrase of a status code, e.g. `"Not Found"`; `""` when unknown.
+
+### `RequestBarOpts::loading`
+```rust
+pub fn loading(mut self, loading: bool) -> Self
+```
+A request is in flight: the button reads Cancel and Enter does not send.
+
+### `Ui::request_bar`
+```rust
+pub fn request_bar( &mut self, id: &str, method: &mut HttpMethod, url: &mut TextBuffer, opts: RequestBarOpts, ) -> RequestBarResult
+```
+A method picker, a URL field and a Send button.
+
+### `Ui::response_status`
+```rust
+pub fn response_status(&mut self, status: i32, seconds: f64, bytes: f64)
+```
+A response line: status, time and size, with the status tinted.
+
+### `Ui::url_params`
+```rust
+pub fn url_params(url: &str, pairs: &mut [KvPair]) -> usize
+```
+The query pairs of `url`, decoded, written into `pairs`; returns how many were written.
+
+### `Ui::url_set_params`
+```rust
+pub fn url_set_params(url: &mut TextBuffer, pairs: &[KvPair]) -> bool
+```
+Replace the query of `url` with the enabled pairs; false when it did not fit the buffer.
+
 ## `rui::input`
 
 ### `Key::from_raw`
