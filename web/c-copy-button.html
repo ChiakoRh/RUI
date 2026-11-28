@@ -38,7 +38,10 @@
 <h2>Signature</h2>
 <pre class="code"><code>pub fn copy_button(&amp;mut self, id: &amp;str, text: &amp;str) -&gt; bool</code></pre>
 <h2>Example</h2>
-<pre class="code"><code>    ui.copy_button(&quot;copy&quot;, &quot;rui = { git = \&quot;https://github.com/ChiakoRh/RUI\&quot; }&quot;);</code></pre>
+<pre class="code"><code>    ui.copy_button(
+        &quot;copy&quot;,
+        &quot;rui = { git = \&quot;https://github.com/ChiakoRh/RUI\&quot; }&quot;,
+    );</code></pre>
 <p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
 <p><a href="reference.html#ui-copy-button">All methods on <code>Ui</code></a></p>
 </div>

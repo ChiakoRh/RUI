@@ -7,14 +7,17 @@
 //! ```
 
 use rui::{
-    icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, ChartOpts,
-    CheckOpts, ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CounterOpts, Date,
-    DateRange, DateRangeOpts, DiffOpts, FunnelOpts, HeatmapOpts, HistogramOpts, HoldOpts,
-    InlineEditOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts, MetricOpts, Mods,
-    MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts,
-    SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SliderOpts, SpinnerOpts,
-    SplitButtonOpts, TabsOpts, TagOpts, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
-    TimeOpts, ToggleGroupOpts, Tone, TreemapOpts, Ui, VizItem, WheelOpts,
+    icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BannerOpts, BoxOpts, ButtonOpts,
+    ButtonVariant, ChartOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts,
+    Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts, Date, DateRange,
+    DateRangeOpts, DiffOpts, ExpandableCardOpts, ExpandableTextOpts, FunnelOpts, HeatmapOpts,
+    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts,
+    MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction,
+    ResultCardOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size,
+    SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts,
+    StatusSpinnerOpts, StatusTagOpts, TabsOpts, TagOpts, TagStatus, TextBuffer, Texture, ThemeMode,
+    TickerItem, TickerOpts, TimeOpts, ToggleGroupOpts, Tone, TreemapOpts, Ui, VeilOpts, VizItem,
+    WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -106,10 +109,52 @@ const DEMOS: &[Demo] = &[
         w: 360,
     },
     Demo {
+        id: "status-tag",
+        title: "Status tag",
+        group: "Display",
+        w: 460,
+    },
+    Demo {
         id: "reactions",
         title: "Reactions",
         group: "Feedback",
         w: 380,
+    },
+    Demo {
+        id: "banner",
+        title: "Banner",
+        group: "Feedback",
+        w: 560,
+    },
+    Demo {
+        id: "countdown",
+        title: "Countdown",
+        group: "Feedback",
+        w: 460,
+    },
+    Demo {
+        id: "checklist",
+        title: "Checklist",
+        group: "Feedback",
+        w: 460,
+    },
+    Demo {
+        id: "status-button",
+        title: "Status button",
+        group: "Feedback",
+        w: 420,
+    },
+    Demo {
+        id: "status-spinner",
+        title: "Status spinner",
+        group: "Feedback",
+        w: 200,
+    },
+    Demo {
+        id: "skeleton-group",
+        title: "Skeleton group",
+        group: "Feedback",
+        w: 420,
     },
     Demo {
         id: "alert",
@@ -358,6 +403,24 @@ const DEMOS: &[Demo] = &[
         w: 340,
     },
     Demo {
+        id: "expandable-card",
+        title: "Expandable card",
+        group: "Content",
+        w: 460,
+    },
+    Demo {
+        id: "expandable-text",
+        title: "Expandable text",
+        group: "Content",
+        w: 460,
+    },
+    Demo {
+        id: "veil",
+        title: "Veil",
+        group: "Content",
+        w: 420,
+    },
+    Demo {
         id: "theme",
         title: "Theme",
         group: "Foundations",
@@ -403,6 +466,10 @@ struct State {
     palette_open: bool,
     combo: KeyCombo,
     password: TextBuffer,
+    banner_open: bool,
+    steps: [CheckStep; 3],
+    card_open: bool,
+    revealed: bool,
 }
 
 impl State {
@@ -469,6 +536,14 @@ impl State {
             palette_open: true,
             combo: KeyCombo::new(Mods::CTRL | Mods::SHIFT, Key::P),
             password: TextBuffer::new("correct horse battery staple"),
+            banner_open: true,
+            steps: [
+                CheckStep::new("Create a project").done(true),
+                CheckStep::new("Invite a teammate").action("Invite"),
+                CheckStep::new("Ship your first frame"),
+            ],
+            card_open: true,
+            revealed: false,
         }
     }
 }
@@ -826,6 +901,94 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 &mut state.combo,
                 ShortcutRecorderOpts::new().placeholder("Press keys"),
             );
+        }
+        "banner" => {
+            ui.banner(
+                "RUI 0.2 is out: headless snapshots now crop to content.",
+                &mut state.banner_open,
+                BannerOpts::new()
+                    .tone(Tone::Info)
+                    .icon(icons::SPARKLES)
+                    .action("Read more")
+                    .dismissible(true),
+            );
+        }
+        "countdown" => {
+            ui.countdown("launch", 93_784.0, CountdownOpts::new());
+        }
+        "checklist" => {
+            ui.checklist("start", &mut state.steps, ChecklistOpts::new());
+        }
+        "status-button" => {
+            ui.status_button(
+                "Deploy",
+                Status::Busy,
+                StatusButtonOpts::new().icon(icons::ROCKET),
+            );
+        }
+        "status-spinner" => {
+            ui.status_spinner("spin", Status::Success, StatusSpinnerOpts::new().size(28.0));
+        }
+        "status-tag" => {
+            ui.row(BoxOpts::new().gap(6.0), |ui| {
+                ui.status_tag("Build", TagStatus::InReview, StatusTagOpts::new());
+                ui.status_tag("Tests", TagStatus::Success, StatusTagOpts::new());
+                ui.status_tag("Deploy", TagStatus::Failed, StatusTagOpts::new());
+            });
+        }
+        "expandable-card" => {
+            ui.expandable_card(
+                "Advanced",
+                &mut state.card_open,
+                ExpandableCardOpts::new()
+                    .description("Rarely needed settings")
+                    .icon(icons::SETTINGS)
+                    .badge("New")
+                    .badge_tone(Tone::Info),
+                |ui| {
+                    ui.text("Retries, timeouts and the render scale live here.");
+                },
+            );
+        }
+        "expandable-text" => {
+            ui.expandable_text(
+                "bio",
+                "RUI keeps the C engine untouched and puts a typed, safe layer over it. \
+                 Every option struct mirrors the C one, containers close with a Drop guard, \
+                 and strings live until the frame ends. Tests draw into memory, so a widget \
+                 is checked without opening a window.",
+                ExpandableTextOpts::new().lines(2),
+            );
+        }
+        "veil" => {
+            ui.veil(
+                "veil",
+                &mut state.revealed,
+                VeilOpts::new()
+                    .label("API key")
+                    .hint("Click to show")
+                    .toggle(true)
+                    .radius(10.0),
+                |ui| {
+                    ui.column(BoxOpts::new().gap(6.0), |ui| {
+                        ui.text("sk_live_51H8xQ2eZvKYlo2C");
+                        ui.text("created 2026-11-28");
+                        ui.text("read and write");
+                    });
+                },
+            );
+        }
+        "skeleton-group" => {
+            ui.skeleton_group(SkeletonGroupOpts::new().gap(10.0), |ui| {
+                ui.row(BoxOpts::new().gap(10.0), |ui| {
+                    ui.skeleton(Size::Px(40.0), 40.0);
+                    ui.column(BoxOpts::new().gap(8.0), |ui| {
+                        ui.skeleton(Size::Px(180.0), 14.0);
+                        ui.skeleton(Size::Px(120.0), 14.0);
+                    });
+                });
+                ui.skeleton(Size::Fill, 14.0);
+            });
         }
         "histogram-slider" => {
             ui.histogram_slider(

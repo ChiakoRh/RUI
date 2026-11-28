@@ -400,6 +400,37 @@ impl<'a> Ui<'a> {
         clicked
     }
 
+    /// A veil over the content built inside, such as a spoiler or a secret;
+    /// returns true when it was revealed or covered again.
+    pub fn veil<F: FnOnce(&mut Ui)>(
+        &mut self,
+        id: &str,
+        revealed: &mut bool,
+        opts: VeilOpts,
+        f: F,
+    ) -> bool {
+        let mut raw: sys::cui_veil_opts = unsafe { mem::zeroed() };
+        raw.label = self.opt_str(opts.label.as_deref());
+        raw.hint = self.opt_str(opts.hint.as_deref());
+        raw.toggle = opts.toggle;
+        raw.radius = opts.radius;
+        raw.color = opts.color.map_or(
+            sys::cui_color {
+                r: 0,
+                g: 0,
+                b: 0,
+                a: 0,
+            },
+            |color| color.0,
+        );
+        raw.width = opts.width.raw();
+        let id = self.arena.cstr(id);
+        let changed = unsafe { sys::cui_veil_begin_ex(self.raw, id, revealed, &raw) };
+        let _guard = Guard::new(self.raw, sys::cui_veil_end);
+        f(self);
+        changed
+    }
+
     pub fn scroll<F: FnOnce(&mut Ui)>(&mut self, opts: ScrollOpts, f: F) {
         let mut raw: sys::cui_scroll_opts = unsafe { mem::zeroed() };
         raw.id = self.opt_str(opts.id.as_deref());
@@ -566,5 +597,57 @@ impl Guard {
 impl Drop for Guard {
     fn drop(&mut self) {
         unsafe { (self.end)(self.raw) };
+    }
+}
+
+/// Options for `veil`. Mirrors `cui_veil_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct VeilOpts {
+    label: Option<String>,
+    hint: Option<String>,
+    toggle: bool,
+    radius: f32,
+    color: Option<Color>,
+    width: Size,
+}
+
+impl VeilOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// A line in the middle of the veil, such as "Sensitive image".
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// A smaller line under the label, such as "Click to show".
+    pub fn hint(mut self, hint: impl Into<String>) -> Self {
+        self.hint = Some(hint.into());
+        self
+    }
+
+    /// A click on the revealed content covers it again.
+    pub fn toggle(mut self, toggle: bool) -> Self {
+        self.toggle = toggle;
+        self
+    }
+
+    pub fn radius(mut self, radius: f32) -> Self {
+        self.radius = radius;
+        self
+    }
+
+    /// The veil's ground; CUI defaults to the muted surface.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    /// CUI defaults to the content's width.
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
     }
 }

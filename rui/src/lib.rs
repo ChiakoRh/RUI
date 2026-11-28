@@ -35,12 +35,14 @@ pub use content::{
     MarkdownOpts, MarkdownResult, TextMark,
 };
 pub use data::{
-    AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SpinnerOpts, SpinnerStyle,
-    TimelineOpts,
+    AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SkeletonGroupOpts, SpinnerOpts,
+    SpinnerStyle, TimelineOpts,
 };
 pub use feedback::{
-    BadgeOpts, CounterOpts, DialogOpts, ProgressOpts, Reaction, ResultCardOpts, TickerItem,
-    TickerOpts, ToastOpts, Tone,
+    BadgeOpts, BannerOpts, CheckStep, ChecklistOpts, CountdownOpts, CounterOpts, DialogOpts,
+    ExpandableCardOpts, ExpandableTextOpts, ProgressOpts, Reaction, ResultCardOpts, Status,
+    StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, TagStatus, TickerItem, TickerOpts,
+    ToastOpts, Tone,
 };
 pub use font::{Font, FontRole, TextMetrics};
 pub use forms::{
@@ -52,13 +54,13 @@ pub use forms::{
 pub use input::{Key, KeyCombo, Mods};
 pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
-    TabsVariant, TextAlign,
+    TabsVariant, TextAlign, VeilOpts,
 };
 pub use media::{CompareOpts, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, Texture};
 pub use nav::{NavOpts, TreeOpts};
 pub use overlay::{
-    AlertOpts, Command, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side,
-    SpotlightOpts, TourAction, TourOpts, TourStep,
+    AlertOpts, Command, ConfirmPopoverOpts, HoverCardOpts, MenuItemOpts, MenuOpts, Placement,
+    PopoverOpts, SheetOpts, Side, SpotlightOpts, TourAction, TourOpts, TourStep,
 };
 pub use runtime::Cursor;
 pub use strings::Strings;

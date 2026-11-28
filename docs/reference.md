@@ -813,6 +813,12 @@ pub fn skeleton(&mut self, width: Size, height: f32)
 ```
 A loading placeholder block.
 
+### `Ui::skeleton_group`
+```rust
+pub fn skeleton_group<F: FnOnce(&mut Ui)>(&mut self, opts: SkeletonGroupOpts, f: F)
+```
+A group of skeletons that share one shimmer, so they pulse together.
+
 ### `Ui::loader`
 ```rust
 pub fn loader(&mut self, opts: LoaderOpts)
@@ -824,6 +830,24 @@ One of five small animated loaders.
 pub fn size(mut self, size: f32) -> Self
 ```
 `0.0` uses the theme size.
+
+### `SkeletonGroupOpts::dither`
+```rust
+pub fn dither(mut self, dither: bool) -> Self
+```
+Dots with a band of brighter dots passing over them.
+
+### `SkeletonGroupOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+CUI defaults to fill.
+
+### `SkeletonGroupOpts::gap`
+```rust
+pub fn gap(mut self, gap: f32) -> Self
+```
+Between the blocks built inside; CUI defaults to 8.
 
 ## `rui::feedback`
 
@@ -982,6 +1006,144 @@ Icon pills with counts; returns the index that changed, or `-1`.
 pub fn result_card( &mut self, id: &str, image: Texture, title: &str, opts: ResultCardOpts, ) -> bool
 ```
 A card around a rendered picture, for export and generation results; a click or Enter returns true.
+
+### `Ui::banner`
+```rust
+pub fn banner(&mut self, text: &str, open: &mut bool, opts: BannerOpts) -> bool
+```
+A banner across the top of a view that collapses when dismissed; returns true when its action button is clicked.
+
+### `Ui::countdown`
+```rust
+pub fn countdown(&mut self, id: &str, seconds_left: f64, opts: CountdownOpts)
+```
+Days, hours, minutes and seconds as rolling tiles.
+
+### `Ui::checklist`
+```rust
+pub fn checklist(&mut self, id: &str, steps: &mut [CheckStep], opts: ChecklistOpts) -> i32
+```
+An onboarding checklist; `done` is written back into `steps`. Returns the index of the step that was just completed, or `-1`.
+
+### `Ui::status_button`
+```rust
+pub fn status_button(&mut self, label: &str, status: Status, opts: StatusButtonOpts) -> bool
+```
+A button that shows what its work is doing: idle, busy, done or failed.
+
+### `Ui::status_spinner`
+```rust
+pub fn status_spinner(&mut self, id: &str, status: Status, opts: StatusSpinnerOpts) -> bool
+```
+A ring while busy that resolves into a check or a cross; returns true while it shows something.
+
+### `Ui::status_tag`
+```rust
+pub fn status_tag(&mut self, label: &str, status: TagStatus, opts: StatusTagOpts) -> bool
+```
+A tag that names the state of a job; a removable tag returns true when it is dismissed.
+
+### `Ui::expandable_card`
+```rust
+pub fn expandable_card<F: FnOnce(&mut Ui)>( &mut self, title: &str, open: &mut bool, opts: ExpandableCardOpts, f: F, )
+```
+A card whose header opens a body with a height spring.
+
+### `Ui::expandable_text`
+```rust
+pub fn expandable_text(&mut self, id: &str, text: &str, opts: ExpandableTextOpts) -> bool
+```
+Text clamped to a few lines with a fade and Show more / Show less; returns true when it is expanded.
+
+### `BannerOpts::action`
+```rust
+pub fn action(mut self, action: impl Into<String>) -> Self
+```
+A button in the banner; the call returns true when it is clicked.
+
+### `CountdownOpts::hide_days`
+```rust
+pub fn hide_days(mut self, hide_days: bool) -> Self
+```
+No days tile; the hours tile counts the days in.
+
+### `CountdownOpts::compact`
+```rust
+pub fn compact(mut self, compact: bool) -> Self
+```
+Small tiles joined by colons, without the unit names.
+
+### `ChecklistOpts::title`
+```rust
+pub fn title(mut self, title: impl Into<String>) -> Self
+```
+The card heading; CUI defaults to "Get started".
+
+### `StatusButtonOpts::busy_label`
+```rust
+pub fn busy_label(mut self, busy_label: impl Into<String>) -> Self
+```
+CUI defaults to the label plus "...".
+
+### `StatusButtonOpts::variant`
+```rust
+pub fn variant(mut self, variant: ButtonVariant) -> Self
+```
+CUI defaults to primary.
+
+### `StatusSpinnerOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Points; CUI defaults to 20.
+
+### `StatusSpinnerOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+The ring while busy; CUI defaults to the text color.
+
+### `StatusSpinnerOpts::keep`
+```rust
+pub fn keep(mut self, keep: bool) -> Self
+```
+The check or cross stays instead of dissolving away.
+
+### `StatusTagOpts::removable`
+```rust
+pub fn removable(mut self, removable: bool) -> Self
+```
+The tag shows an x on hover and returns true when it is dismissed.
+
+### `StatusTagOpts::icon`
+```rust
+pub fn icon(mut self, icon: impl Into<String>) -> Self
+```
+Instead of the state's icon.
+
+### `StatusTagOpts::tone`
+```rust
+pub fn tone(mut self, tone: Tone) -> Self
+```
+Instead of the state's color.
+
+### `StatusTagOpts::id`
+```rust
+pub fn id(mut self, id: impl Into<String>) -> Self
+```
+Identity of a removable tag when two share a label.
+
+### `ExpandableTextOpts::lines`
+```rust
+pub fn lines(mut self, lines: i32) -> Self
+```
+Lines shown while collapsed; CUI defaults to 3.
+
+### `ExpandableTextOpts::fade_to`
+```rust
+pub fn fade_to(mut self, fade_to: Color) -> Self
+```
+The color the last line fades into; defaults to the background.
 
 ## `rui::font`
 
@@ -1447,6 +1609,12 @@ pub fn card<F: FnOnce(&mut Ui)>(&mut self, opts: CardOpts, f: F) -> bool
 ```
 A bordered surface. Returns whether a `hoverable` card was clicked.
 
+### `Ui::veil`
+```rust
+pub fn veil<F: FnOnce(&mut Ui)>( &mut self, id: &str, revealed: &mut bool, opts: VeilOpts, f: F, ) -> bool
+```
+A veil over the content built inside, such as a spoiler or a secret; returns true when it was revealed or covered again.
+
 ### `Ui::scroll_to`
 ```rust
 pub fn scroll_to(&mut self, id: &str, y: f32)
@@ -1482,6 +1650,36 @@ Builds only the visible rows; the closure runs for each index in the range.
 pub fn table<F: FnOnce(&mut Table)>( &mut self, id: &str, columns: &[Column], opts: TableOpts, f: F, )
 ```
 A table with sortable-looking headers; rows and cells are built in the closure.
+
+### `VeilOpts::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+A line in the middle of the veil, such as "Sensitive image".
+
+### `VeilOpts::hint`
+```rust
+pub fn hint(mut self, hint: impl Into<String>) -> Self
+```
+A smaller line under the label, such as "Click to show".
+
+### `VeilOpts::toggle`
+```rust
+pub fn toggle(mut self, toggle: bool) -> Self
+```
+A click on the revealed content covers it again.
+
+### `VeilOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+The veil's ground; CUI defaults to the muted surface.
+
+### `VeilOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+CUI defaults to the content's width.
 
 ## `rui::media`
 
@@ -1819,6 +2017,18 @@ pub fn sheet<F: FnOnce(&mut Ui)>( &mut self, title: &str, open: &mut bool, opts:
 ```
 A panel sliding in from an edge, shown while `open` is true.
 
+### `Ui::confirm_popover`
+```rust
+pub fn confirm_popover(&mut self, id: &str, opts: ConfirmPopoverOpts) -> bool
+```
+A small question anchored to the previous component; returns true when it is confirmed.
+
+### `Ui::hover_card`
+```rust
+pub fn hover_card<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: HoverCardOpts, f: F)
+```
+Rich content that appears when the pointer rests on the previous component and stays while it is over either.
+
 ### `Ui::command_palette`
 ```rust
 pub fn command_palette(&mut self, open: &mut bool, commands: &[Command]) -> i32
@@ -1836,6 +2046,30 @@ An inline alert; returns false once dismissed.
 pub fn group(mut self, group: impl Into<String>) -> Self
 ```
 The heading above a run of commands with the same group, shown while the search is empty.
+
+### `ConfirmPopoverOpts::title`
+```rust
+pub fn title(mut self, title: impl Into<String>) -> Self
+```
+The question, such as "Delete this file?".
+
+### `ConfirmPopoverOpts::confirm_label`
+```rust
+pub fn confirm_label(mut self, confirm_label: impl Into<String>) -> Self
+```
+CUI defaults to "Confirm".
+
+### `ConfirmPopoverOpts::cancel_label`
+```rust
+pub fn cancel_label(mut self, cancel_label: impl Into<String>) -> Self
+```
+CUI defaults to "Cancel".
+
+### `HoverCardOpts::delay`
+```rust
+pub fn delay(mut self, delay: f32) -> Self
+```
+Seconds the pointer must rest before the card shows; CUI defaults to 0.45.
 
 ## `rui::runtime`
 
@@ -2213,7 +2447,7 @@ A button that fills while held and fires when full; returns true once.
 
 ### `Ui::split_button`
 ```rust
-pub fn split_button( &mut self, label: &str, items: &[&str], opts: SplitButtonOpts, ) -> i32
+pub fn split_button(&mut self, label: &str, items: &[&str], opts: SplitButtonOpts) -> i32
 ```
 A primary action with a menu beside it; returns the chosen menu item, or `-1` when nothing was chosen.
 

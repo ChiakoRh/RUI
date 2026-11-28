@@ -437,12 +437,24 @@
 <h3 id="ui-skeleton"><code>Ui::skeleton</code></h3>
 <pre class="code"><code>pub fn skeleton(&amp;mut self, width: Size, height: f32)</code></pre>
 <p>A loading placeholder block.</p>
+<h3 id="ui-skeleton-group"><code>Ui::skeleton_group</code></h3>
+<pre class="code"><code>pub fn skeleton_group&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, opts: SkeletonGroupOpts, f: F)</code></pre>
+<p>A group of skeletons that share one shimmer, so they pulse together.</p>
 <h3 id="ui-loader"><code>Ui::loader</code></h3>
 <pre class="code"><code>pub fn loader(&amp;mut self, opts: LoaderOpts)</code></pre>
 <p>One of five small animated loaders.</p>
 <h3 id="loaderopts-size"><code>LoaderOpts::size</code></h3>
 <pre class="code"><code>pub fn size(mut self, size: f32) -&gt; Self</code></pre>
 <p><code>0.0</code> uses the theme size.</p>
+<h3 id="skeletongroupopts-dither"><code>SkeletonGroupOpts::dither</code></h3>
+<pre class="code"><code>pub fn dither(mut self, dither: bool) -&gt; Self</code></pre>
+<p>Dots with a band of brighter dots passing over them.</p>
+<h3 id="skeletongroupopts-width"><code>SkeletonGroupOpts::width</code></h3>
+<pre class="code"><code>pub fn width(mut self, width: Size) -&gt; Self</code></pre>
+<p>CUI defaults to fill.</p>
+<h3 id="skeletongroupopts-gap"><code>SkeletonGroupOpts::gap</code></h3>
+<pre class="code"><code>pub fn gap(mut self, gap: f32) -&gt; Self</code></pre>
+<p>Between the blocks built inside; CUI defaults to 8.</p>
 <h2 id="rui-feedback"><code>rui::feedback</code></h2>
 <h3 id="progressopts-height"><code>ProgressOpts::height</code></h3>
 <pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>
@@ -522,6 +534,75 @@
 <h3 id="ui-result-card"><code>Ui::result_card</code></h3>
 <pre class="code"><code>pub fn result_card( &amp;mut self, id: &amp;str, image: Texture, title: &amp;str, opts: ResultCardOpts, ) -&gt; bool</code></pre>
 <p>A card around a rendered picture, for export and generation results; a click or Enter returns true.</p>
+<h3 id="ui-banner"><code>Ui::banner</code></h3>
+<pre class="code"><code>pub fn banner(&amp;mut self, text: &amp;str, open: &amp;mut bool, opts: BannerOpts) -&gt; bool</code></pre>
+<p>A banner across the top of a view that collapses when dismissed; returns true when its action button is clicked.</p>
+<h3 id="ui-countdown"><code>Ui::countdown</code></h3>
+<pre class="code"><code>pub fn countdown(&amp;mut self, id: &amp;str, seconds_left: f64, opts: CountdownOpts)</code></pre>
+<p>Days, hours, minutes and seconds as rolling tiles.</p>
+<h3 id="ui-checklist"><code>Ui::checklist</code></h3>
+<pre class="code"><code>pub fn checklist(&amp;mut self, id: &amp;str, steps: &amp;mut [CheckStep], opts: ChecklistOpts) -&gt; i32</code></pre>
+<p>An onboarding checklist; <code>done</code> is written back into <code>steps</code>. Returns the index of the step that was just completed, or <code>-1</code>.</p>
+<h3 id="ui-status-button"><code>Ui::status_button</code></h3>
+<pre class="code"><code>pub fn status_button(&amp;mut self, label: &amp;str, status: Status, opts: StatusButtonOpts) -&gt; bool</code></pre>
+<p>A button that shows what its work is doing: idle, busy, done or failed.</p>
+<h3 id="ui-status-spinner"><code>Ui::status_spinner</code></h3>
+<pre class="code"><code>pub fn status_spinner(&amp;mut self, id: &amp;str, status: Status, opts: StatusSpinnerOpts) -&gt; bool</code></pre>
+<p>A ring while busy that resolves into a check or a cross; returns true while it shows something.</p>
+<h3 id="ui-status-tag"><code>Ui::status_tag</code></h3>
+<pre class="code"><code>pub fn status_tag(&amp;mut self, label: &amp;str, status: TagStatus, opts: StatusTagOpts) -&gt; bool</code></pre>
+<p>A tag that names the state of a job; a removable tag returns true when it is dismissed.</p>
+<h3 id="ui-expandable-card"><code>Ui::expandable_card</code></h3>
+<pre class="code"><code>pub fn expandable_card&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, title: &amp;str, open: &amp;mut bool, opts: ExpandableCardOpts, f: F, )</code></pre>
+<p>A card whose header opens a body with a height spring.</p>
+<h3 id="ui-expandable-text"><code>Ui::expandable_text</code></h3>
+<pre class="code"><code>pub fn expandable_text(&amp;mut self, id: &amp;str, text: &amp;str, opts: ExpandableTextOpts) -&gt; bool</code></pre>
+<p>Text clamped to a few lines with a fade and Show more / Show less; returns true when it is expanded.</p>
+<h3 id="banneropts-action"><code>BannerOpts::action</code></h3>
+<pre class="code"><code>pub fn action(mut self, action: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A button in the banner; the call returns true when it is clicked.</p>
+<h3 id="countdownopts-hide-days"><code>CountdownOpts::hide_days</code></h3>
+<pre class="code"><code>pub fn hide_days(mut self, hide_days: bool) -&gt; Self</code></pre>
+<p>No days tile; the hours tile counts the days in.</p>
+<h3 id="countdownopts-compact"><code>CountdownOpts::compact</code></h3>
+<pre class="code"><code>pub fn compact(mut self, compact: bool) -&gt; Self</code></pre>
+<p>Small tiles joined by colons, without the unit names.</p>
+<h3 id="checklistopts-title"><code>ChecklistOpts::title</code></h3>
+<pre class="code"><code>pub fn title(mut self, title: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The card heading; CUI defaults to &quot;Get started&quot;.</p>
+<h3 id="statusbuttonopts-busy-label"><code>StatusButtonOpts::busy_label</code></h3>
+<pre class="code"><code>pub fn busy_label(mut self, busy_label: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>CUI defaults to the label plus &quot;...&quot;.</p>
+<h3 id="statusbuttonopts-variant"><code>StatusButtonOpts::variant</code></h3>
+<pre class="code"><code>pub fn variant(mut self, variant: ButtonVariant) -&gt; Self</code></pre>
+<p>CUI defaults to primary.</p>
+<h3 id="statusspinneropts-size"><code>StatusSpinnerOpts::size</code></h3>
+<pre class="code"><code>pub fn size(mut self, size: f32) -&gt; Self</code></pre>
+<p>Points; CUI defaults to 20.</p>
+<h3 id="statusspinneropts-color"><code>StatusSpinnerOpts::color</code></h3>
+<pre class="code"><code>pub fn color(mut self, color: Color) -&gt; Self</code></pre>
+<p>The ring while busy; CUI defaults to the text color.</p>
+<h3 id="statusspinneropts-keep"><code>StatusSpinnerOpts::keep</code></h3>
+<pre class="code"><code>pub fn keep(mut self, keep: bool) -&gt; Self</code></pre>
+<p>The check or cross stays instead of dissolving away.</p>
+<h3 id="statustagopts-removable"><code>StatusTagOpts::removable</code></h3>
+<pre class="code"><code>pub fn removable(mut self, removable: bool) -&gt; Self</code></pre>
+<p>The tag shows an x on hover and returns true when it is dismissed.</p>
+<h3 id="statustagopts-icon"><code>StatusTagOpts::icon</code></h3>
+<pre class="code"><code>pub fn icon(mut self, icon: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>Instead of the state&#x27;s icon.</p>
+<h3 id="statustagopts-tone"><code>StatusTagOpts::tone</code></h3>
+<pre class="code"><code>pub fn tone(mut self, tone: Tone) -&gt; Self</code></pre>
+<p>Instead of the state&#x27;s color.</p>
+<h3 id="statustagopts-id"><code>StatusTagOpts::id</code></h3>
+<pre class="code"><code>pub fn id(mut self, id: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>Identity of a removable tag when two share a label.</p>
+<h3 id="expandabletextopts-lines"><code>ExpandableTextOpts::lines</code></h3>
+<pre class="code"><code>pub fn lines(mut self, lines: i32) -&gt; Self</code></pre>
+<p>Lines shown while collapsed; CUI defaults to 3.</p>
+<h3 id="expandabletextopts-fade-to"><code>ExpandableTextOpts::fade_to</code></h3>
+<pre class="code"><code>pub fn fade_to(mut self, fade_to: Color) -&gt; Self</code></pre>
+<p>The color the last line fades into; defaults to the background.</p>
 <h2 id="rui-font"><code>rui::font</code></h2>
 <h3 id="ui-load-font-file"><code>Ui::load_font_file</code></h3>
 <pre class="code"><code>pub fn load_font_file(&amp;mut self, path: &amp;str) -&gt; Font</code></pre>
@@ -754,6 +835,9 @@
 <h3 id="ui-card"><code>Ui::card</code></h3>
 <pre class="code"><code>pub fn card&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, opts: CardOpts, f: F) -&gt; bool</code></pre>
 <p>A bordered surface. Returns whether a <code>hoverable</code> card was clicked.</p>
+<h3 id="ui-veil"><code>Ui::veil</code></h3>
+<pre class="code"><code>pub fn veil&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, id: &amp;str, revealed: &amp;mut bool, opts: VeilOpts, f: F, ) -&gt; bool</code></pre>
+<p>A veil over the content built inside, such as a spoiler or a secret; returns true when it was revealed or covered again.</p>
 <h3 id="ui-scroll-to"><code>Ui::scroll_to</code></h3>
 <pre class="code"><code>pub fn scroll_to(&amp;mut self, id: &amp;str, y: f32)</code></pre>
 <p>Scrolls the area named <code>id</code> to <code>y</code> points.</p>
@@ -772,6 +856,21 @@
 <h3 id="ui-table"><code>Ui::table</code></h3>
 <pre class="code"><code>pub fn table&lt;F: FnOnce(&amp;mut Table)&gt;( &amp;mut self, id: &amp;str, columns: &amp;[Column], opts: TableOpts, f: F, )</code></pre>
 <p>A table with sortable-looking headers; rows and cells are built in the closure.</p>
+<h3 id="veilopts-label"><code>VeilOpts::label</code></h3>
+<pre class="code"><code>pub fn label(mut self, label: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A line in the middle of the veil, such as &quot;Sensitive image&quot;.</p>
+<h3 id="veilopts-hint"><code>VeilOpts::hint</code></h3>
+<pre class="code"><code>pub fn hint(mut self, hint: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A smaller line under the label, such as &quot;Click to show&quot;.</p>
+<h3 id="veilopts-toggle"><code>VeilOpts::toggle</code></h3>
+<pre class="code"><code>pub fn toggle(mut self, toggle: bool) -&gt; Self</code></pre>
+<p>A click on the revealed content covers it again.</p>
+<h3 id="veilopts-color"><code>VeilOpts::color</code></h3>
+<pre class="code"><code>pub fn color(mut self, color: Color) -&gt; Self</code></pre>
+<p>The veil&#x27;s ground; CUI defaults to the muted surface.</p>
+<h3 id="veilopts-width"><code>VeilOpts::width</code></h3>
+<pre class="code"><code>pub fn width(mut self, width: Size) -&gt; Self</code></pre>
+<p>CUI defaults to the content&#x27;s width.</p>
 <h2 id="rui-media"><code>rui::media</code></h2>
 <h3 id="imageopts-radius"><code>ImageOpts::radius</code></h3>
 <pre class="code"><code>pub fn radius(mut self, radius: f32) -&gt; Self</code></pre>
@@ -940,6 +1039,12 @@
 <h3 id="ui-sheet"><code>Ui::sheet</code></h3>
 <pre class="code"><code>pub fn sheet&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, title: &amp;str, open: &amp;mut bool, opts: SheetOpts, f: F, )</code></pre>
 <p>A panel sliding in from an edge, shown while <code>open</code> is true.</p>
+<h3 id="ui-confirm-popover"><code>Ui::confirm_popover</code></h3>
+<pre class="code"><code>pub fn confirm_popover(&amp;mut self, id: &amp;str, opts: ConfirmPopoverOpts) -&gt; bool</code></pre>
+<p>A small question anchored to the previous component; returns true when it is confirmed.</p>
+<h3 id="ui-hover-card"><code>Ui::hover_card</code></h3>
+<pre class="code"><code>pub fn hover_card&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, id: &amp;str, opts: HoverCardOpts, f: F)</code></pre>
+<p>Rich content that appears when the pointer rests on the previous component and stays while it is over either.</p>
 <h3 id="ui-command-palette"><code>Ui::command_palette</code></h3>
 <pre class="code"><code>pub fn command_palette(&amp;mut self, open: &amp;mut bool, commands: &amp;[Command]) -&gt; i32</code></pre>
 <p>A spotlight-style command palette; returns the chosen command index, or <code>-1</code>. Open it from a shortcut and pass <code>open</code>.</p>
@@ -949,6 +1054,18 @@
 <h3 id="command-group"><code>Command::group</code></h3>
 <pre class="code"><code>pub fn group(mut self, group: impl Into&lt;String&gt;) -&gt; Self</code></pre>
 <p>The heading above a run of commands with the same group, shown while the search is empty.</p>
+<h3 id="confirmpopoveropts-title"><code>ConfirmPopoverOpts::title</code></h3>
+<pre class="code"><code>pub fn title(mut self, title: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The question, such as &quot;Delete this file?&quot;.</p>
+<h3 id="confirmpopoveropts-confirm-label"><code>ConfirmPopoverOpts::confirm_label</code></h3>
+<pre class="code"><code>pub fn confirm_label(mut self, confirm_label: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>CUI defaults to &quot;Confirm&quot;.</p>
+<h3 id="confirmpopoveropts-cancel-label"><code>ConfirmPopoverOpts::cancel_label</code></h3>
+<pre class="code"><code>pub fn cancel_label(mut self, cancel_label: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>CUI defaults to &quot;Cancel&quot;.</p>
+<h3 id="hovercardopts-delay"><code>HoverCardOpts::delay</code></h3>
+<pre class="code"><code>pub fn delay(mut self, delay: f32) -&gt; Self</code></pre>
+<p>Seconds the pointer must rest before the card shows; CUI defaults to 0.45.</p>
 <h2 id="rui-runtime"><code>rui::runtime</code></h2>
 <h3 id="ui-make-id"><code>Ui::make_id</code></h3>
 <pre class="code"><code>pub fn make_id(&amp;self, text: &amp;str) -&gt; Id</code></pre>
@@ -1137,7 +1254,7 @@
 <pre class="code"><code>pub fn hold_button(&amp;mut self, label: &amp;str, opts: HoldOpts) -&gt; bool</code></pre>
 <p>A button that fills while held and fires when full; returns true once.</p>
 <h3 id="ui-split-button"><code>Ui::split_button</code></h3>
-<pre class="code"><code>pub fn split_button( &amp;mut self, label: &amp;str, items: &amp;[&amp;str], opts: SplitButtonOpts, ) -&gt; i32</code></pre>
+<pre class="code"><code>pub fn split_button(&amp;mut self, label: &amp;str, items: &amp;[&amp;str], opts: SplitButtonOpts) -&gt; i32</code></pre>
 <p>A primary action with a menu beside it; returns the chosen menu item, or <code>-1</code> when nothing was chosen.</p>
 <h3 id="ui-switch"><code>Ui::switch</code></h3>
 <pre class="code"><code>pub fn switch(&amp;mut self, label: &amp;str, value: &amp;mut bool) -&gt; bool</code></pre>

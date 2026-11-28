@@ -321,6 +321,17 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_skeleton(self.raw, width.raw(), height) };
     }
 
+    /// A group of skeletons that share one shimmer, so they pulse together.
+    pub fn skeleton_group<F: FnOnce(&mut Ui)>(&mut self, opts: SkeletonGroupOpts, f: F) {
+        let mut raw: sys::cui_skeleton_group_opts = unsafe { mem::zeroed() };
+        raw.dither = opts.dither;
+        raw.width = opts.width.raw();
+        raw.gap = opts.gap;
+        unsafe { sys::cui_skeleton_group_begin_ex(self.raw, &raw) };
+        let _guard = crate::nav::EndGuard(sys::cui_skeleton_group_end, self.raw);
+        f(self);
+    }
+
     /// One of five small animated loaders.
     pub fn loader(&mut self, opts: LoaderOpts) {
         let mut raw: sys::cui_loader_opts = unsafe { mem::zeroed() };
@@ -382,6 +393,38 @@ impl LoaderOpts {
 
     pub fn color(mut self, color: Color) -> Self {
         self.color = Some(color);
+        self
+    }
+}
+
+/// Options for `skeleton_group`. Mirrors `cui_skeleton_group_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SkeletonGroupOpts {
+    dither: bool,
+    width: Size,
+    gap: f32,
+}
+
+impl SkeletonGroupOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Dots with a band of brighter dots passing over them.
+    pub fn dither(mut self, dither: bool) -> Self {
+        self.dither = dither;
+        self
+    }
+
+    /// CUI defaults to fill.
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Between the blocks built inside; CUI defaults to 8.
+    pub fn gap(mut self, gap: f32) -> Self {
+        self.gap = gap;
         self
     }
 }

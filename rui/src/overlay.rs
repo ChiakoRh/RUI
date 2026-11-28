@@ -578,6 +578,35 @@ impl<'a> Ui<'a> {
         f(self);
     }
 
+    /// A small question anchored to the previous component; returns true when
+    /// it is confirmed.
+    pub fn confirm_popover(&mut self, id: &str, opts: ConfirmPopoverOpts) -> bool {
+        let mut raw: sys::cui_confirm_popover_opts = unsafe { mem::zeroed() };
+        raw.title = self.opt_str(opts.title.as_deref());
+        raw.description = self.opt_str(opts.description.as_deref());
+        raw.confirm_label = self.opt_str(opts.confirm_label.as_deref());
+        raw.cancel_label = self.opt_str(opts.cancel_label.as_deref());
+        raw.danger = opts.danger;
+        raw.placement = opts.placement.raw();
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_confirm_popover_ex(self.raw, id, &raw) }
+    }
+
+    /// Rich content that appears when the pointer rests on the previous
+    /// component and stays while it is over either.
+    pub fn hover_card<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: HoverCardOpts, f: F) {
+        let mut raw: sys::cui_hover_card_opts = unsafe { mem::zeroed() };
+        raw.placement = opts.placement.raw();
+        raw.width = opts.width;
+        raw.delay = opts.delay;
+        let id = self.arena.cstr(id);
+        if !unsafe { sys::cui_hover_card_begin(self.raw, id, &raw) } {
+            return;
+        }
+        let _guard = EndGuard(sys::cui_hover_card_end, self.raw);
+        f(self);
+    }
+
     /// A spotlight-style command palette; returns the chosen command index, or
     /// `-1`. Open it from a shortcut and pass `open`.
     pub fn command_palette(&mut self, open: &mut bool, commands: &[Command]) -> i32 {
@@ -636,6 +665,87 @@ impl Command {
 
     pub fn shortcut(mut self, shortcut: impl Into<String>) -> Self {
         self.shortcut = Some(shortcut.into());
+        self
+    }
+}
+
+/// Options for `confirm_popover`. Mirrors `cui_confirm_popover_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ConfirmPopoverOpts {
+    title: Option<String>,
+    description: Option<String>,
+    confirm_label: Option<String>,
+    cancel_label: Option<String>,
+    danger: bool,
+    placement: Placement,
+}
+
+impl ConfirmPopoverOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The question, such as "Delete this file?".
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    /// CUI defaults to "Confirm".
+    pub fn confirm_label(mut self, confirm_label: impl Into<String>) -> Self {
+        self.confirm_label = Some(confirm_label.into());
+        self
+    }
+
+    /// CUI defaults to "Cancel".
+    pub fn cancel_label(mut self, cancel_label: impl Into<String>) -> Self {
+        self.cancel_label = Some(cancel_label.into());
+        self
+    }
+
+    pub fn danger(mut self, danger: bool) -> Self {
+        self.danger = danger;
+        self
+    }
+
+    pub fn placement(mut self, placement: Placement) -> Self {
+        self.placement = placement;
+        self
+    }
+}
+
+/// Options for `hover_card`. Mirrors `cui_hover_card_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct HoverCardOpts {
+    placement: Placement,
+    width: f32,
+    delay: f32,
+}
+
+impl HoverCardOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn placement(mut self, placement: Placement) -> Self {
+        self.placement = placement;
+        self
+    }
+
+    pub fn width(mut self, width: f32) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Seconds the pointer must rest before the card shows; CUI defaults to
+    /// 0.45.
+    pub fn delay(mut self, delay: f32) -> Self {
+        self.delay = delay;
         self
     }
 }

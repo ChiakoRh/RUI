@@ -5,7 +5,20 @@ use rui_sys as sys;
 use crate::canvas::Color;
 use crate::font::FontRole;
 use crate::media::Texture;
-use crate::ui::{ControlSize, Size, Ui};
+use crate::ui::{ButtonVariant, ControlSize, Size, Ui};
+
+/// CUI reads an all-zero color as "use the theme default".
+fn color_or_none(color: Option<Color>) -> sys::cui_color {
+    color.map_or(
+        sys::cui_color {
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 0,
+        },
+        |color| color.0,
+    )
+}
 
 /// Semantic color, as CUI's `cui_tone`.
 #[derive(Clone, Copy, Debug, Default)]
@@ -587,5 +600,496 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
         let title = self.arena.cstr(title);
         unsafe { sys::cui_result_card_ex(self.raw, id, image.0, title, &raw) }
+    }
+
+    /// A banner across the top of a view that collapses when dismissed; returns
+    /// true when its action button is clicked.
+    pub fn banner(&mut self, text: &str, open: &mut bool, opts: BannerOpts) -> bool {
+        let mut raw: sys::cui_banner_opts = unsafe { mem::zeroed() };
+        raw.tone = opts.tone.raw();
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.action = self.opt_str(opts.action.as_deref());
+        raw.dismissible = opts.dismissible;
+        let text = self.arena.cstr(text);
+        unsafe { sys::cui_banner_ex(self.raw, text, open, &raw) }
+    }
+
+    /// Days, hours, minutes and seconds as rolling tiles.
+    pub fn countdown(&mut self, id: &str, seconds_left: f64, opts: CountdownOpts) {
+        let mut raw: sys::cui_countdown_opts = unsafe { mem::zeroed() };
+        raw.hide_days = opts.hide_days;
+        raw.compact = opts.compact;
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_countdown_ex(self.raw, id, seconds_left, &raw) }
+    }
+
+    /// An onboarding checklist; `done` is written back into `steps`. Returns the
+    /// index of the step that was just completed, or `-1`.
+    pub fn checklist(&mut self, id: &str, steps: &mut [CheckStep], opts: ChecklistOpts) -> i32 {
+        let mut raw: sys::cui_checklist_opts = unsafe { mem::zeroed() };
+        raw.title = self.opt_str(opts.title.as_deref());
+        raw.description = self.opt_str(opts.description.as_deref());
+        let mut raw_steps: Vec<sys::cui_check_step> = steps
+            .iter()
+            .map(|step| sys::cui_check_step {
+                title: self.arena.cstr(&step.title),
+                description: self.opt_str(step.description.as_deref()),
+                action: self.opt_str(step.action.as_deref()),
+                done: step.done,
+            })
+            .collect();
+        let id = self.arena.cstr(id);
+        let changed = unsafe {
+            sys::cui_checklist_ex(
+                self.raw,
+                id,
+                raw_steps.as_mut_ptr(),
+                raw_steps.len() as i32,
+                &raw,
+            )
+        };
+        for (step, raw) in steps.iter_mut().zip(&raw_steps) {
+            step.done = raw.done;
+        }
+        changed
+    }
+
+    /// A button that shows what its work is doing: idle, busy, done or failed.
+    pub fn status_button(&mut self, label: &str, status: Status, opts: StatusButtonOpts) -> bool {
+        let mut raw: sys::cui_status_button_opts = unsafe { mem::zeroed() };
+        raw.busy_label = self.opt_str(opts.busy_label.as_deref());
+        raw.success_label = self.opt_str(opts.success_label.as_deref());
+        raw.error_label = self.opt_str(opts.error_label.as_deref());
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.variant = opts.variant.raw();
+        raw.size = opts.size.raw();
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_status_button_ex(self.raw, label, status.raw(), &raw) }
+    }
+
+    /// A ring while busy that resolves into a check or a cross; returns true
+    /// while it shows something.
+    pub fn status_spinner(&mut self, id: &str, status: Status, opts: StatusSpinnerOpts) -> bool {
+        let mut raw: sys::cui_status_spinner_opts = unsafe { mem::zeroed() };
+        raw.size = opts.size;
+        raw.color = color_or_none(opts.color);
+        raw.keep = opts.keep;
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_status_spinner_ex(self.raw, id, status.raw(), &raw) }
+    }
+
+    /// A tag that names the state of a job; a removable tag returns true when
+    /// it is dismissed.
+    pub fn status_tag(&mut self, label: &str, status: TagStatus, opts: StatusTagOpts) -> bool {
+        let mut raw: sys::cui_status_tag_opts = unsafe { mem::zeroed() };
+        raw.size = opts.size.raw();
+        raw.removable = opts.removable;
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.tone = opts.tone.map_or(0, |tone| tone.raw());
+        raw.id = self.opt_str(opts.id.as_deref());
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_status_tag_ex(self.raw, label, status.raw(), &raw) }
+    }
+
+    /// A card whose header opens a body with a height spring.
+    pub fn expandable_card<F: FnOnce(&mut Ui)>(
+        &mut self,
+        title: &str,
+        open: &mut bool,
+        opts: ExpandableCardOpts,
+        f: F,
+    ) {
+        let mut raw: sys::cui_expandable_card_opts = unsafe { mem::zeroed() };
+        raw.description = self.opt_str(opts.description.as_deref());
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.badge = self.opt_str(opts.badge.as_deref());
+        raw.badge_tone = opts.badge_tone.raw();
+        let title = self.arena.cstr(title);
+        if !unsafe { sys::cui_expandable_card_begin(self.raw, title, open, &raw) } {
+            return;
+        }
+        let _guard = crate::nav::EndGuard(sys::cui_expandable_card_end, self.raw);
+        f(self);
+    }
+
+    /// Text clamped to a few lines with a fade and Show more / Show less;
+    /// returns true when it is expanded.
+    pub fn expandable_text(&mut self, id: &str, text: &str, opts: ExpandableTextOpts) -> bool {
+        let mut raw: sys::cui_expandable_text_opts = unsafe { mem::zeroed() };
+        raw.lines = opts.lines;
+        raw.size = opts.size;
+        raw.color = color_or_none(opts.color);
+        raw.fade_to = color_or_none(opts.fade_to);
+        let id = self.arena.cstr(id);
+        let text = self.arena.cstr(text);
+        unsafe { sys::cui_expandable_text_ex(self.raw, id, text, &raw) }
+    }
+}
+
+/// What a job is doing, as CUI's `cui_status`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Status {
+    #[default]
+    Idle,
+    Busy,
+    Success,
+    Error,
+}
+
+impl Status {
+    pub(crate) fn raw(self) -> sys::cui_status {
+        match self {
+            Status::Idle => sys::cui_status_CUI_STATUS_IDLE,
+            Status::Busy => sys::cui_status_CUI_STATUS_BUSY,
+            Status::Success => sys::cui_status_CUI_STATUS_SUCCESS,
+            Status::Error => sys::cui_status_CUI_STATUS_ERROR,
+        }
+    }
+}
+
+/// The state a `status_tag` names, as CUI's `cui_tag_status`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TagStatus {
+    #[default]
+    Pending,
+    InProgress,
+    Submitted,
+    InReview,
+    Success,
+    Failed,
+    Expired,
+    /// Only your own `icon` and `tone`.
+    Custom,
+}
+
+impl TagStatus {
+    pub(crate) fn raw(self) -> sys::cui_tag_status {
+        match self {
+            TagStatus::Pending => sys::cui_tag_status_CUI_TAG_PENDING,
+            TagStatus::InProgress => sys::cui_tag_status_CUI_TAG_IN_PROGRESS,
+            TagStatus::Submitted => sys::cui_tag_status_CUI_TAG_SUBMITTED,
+            TagStatus::InReview => sys::cui_tag_status_CUI_TAG_IN_REVIEW,
+            TagStatus::Success => sys::cui_tag_status_CUI_TAG_SUCCESS,
+            TagStatus::Failed => sys::cui_tag_status_CUI_TAG_FAILED,
+            TagStatus::Expired => sys::cui_tag_status_CUI_TAG_EXPIRED,
+            TagStatus::Custom => sys::cui_tag_status_CUI_TAG_CUSTOM,
+        }
+    }
+}
+
+/// Options for `banner`. Mirrors `cui_banner_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct BannerOpts {
+    tone: Tone,
+    icon: Option<String>,
+    action: Option<String>,
+    dismissible: bool,
+}
+
+impl BannerOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// A button in the banner; the call returns true when it is clicked.
+    pub fn action(mut self, action: impl Into<String>) -> Self {
+        self.action = Some(action.into());
+        self
+    }
+
+    pub fn dismissible(mut self, dismissible: bool) -> Self {
+        self.dismissible = dismissible;
+        self
+    }
+}
+
+/// Options for `countdown`. Mirrors `cui_countdown_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CountdownOpts {
+    hide_days: bool,
+    compact: bool,
+}
+
+impl CountdownOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// No days tile; the hours tile counts the days in.
+    pub fn hide_days(mut self, hide_days: bool) -> Self {
+        self.hide_days = hide_days;
+        self
+    }
+
+    /// Small tiles joined by colons, without the unit names.
+    pub fn compact(mut self, compact: bool) -> Self {
+        self.compact = compact;
+        self
+    }
+}
+
+/// One step of a `checklist`. Mirrors `cui_check_step`.
+#[derive(Clone, Debug, Default)]
+pub struct CheckStep {
+    pub title: String,
+    pub description: Option<String>,
+    /// The button shown under the first step that is not done.
+    pub action: Option<String>,
+    pub done: bool,
+}
+
+impl CheckStep {
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            ..Self::default()
+        }
+    }
+
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    pub fn action(mut self, action: impl Into<String>) -> Self {
+        self.action = Some(action.into());
+        self
+    }
+
+    pub fn done(mut self, done: bool) -> Self {
+        self.done = done;
+        self
+    }
+}
+
+/// Options for `checklist`. Mirrors `cui_checklist_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ChecklistOpts {
+    title: Option<String>,
+    description: Option<String>,
+}
+
+impl ChecklistOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The card heading; CUI defaults to "Get started".
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+}
+
+/// Options for `status_button`. Mirrors `cui_status_button_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct StatusButtonOpts {
+    busy_label: Option<String>,
+    success_label: Option<String>,
+    error_label: Option<String>,
+    icon: Option<String>,
+    variant: ButtonVariant,
+    size: ControlSize,
+}
+
+impl StatusButtonOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// CUI defaults to the label plus "...".
+    pub fn busy_label(mut self, busy_label: impl Into<String>) -> Self {
+        self.busy_label = Some(busy_label.into());
+        self
+    }
+
+    pub fn success_label(mut self, success_label: impl Into<String>) -> Self {
+        self.success_label = Some(success_label.into());
+        self
+    }
+
+    pub fn error_label(mut self, error_label: impl Into<String>) -> Self {
+        self.error_label = Some(error_label.into());
+        self
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// CUI defaults to primary.
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    pub fn size(mut self, size: ControlSize) -> Self {
+        self.size = size;
+        self
+    }
+}
+
+/// Options for `status_spinner`. Mirrors `cui_status_spinner_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct StatusSpinnerOpts {
+    size: f32,
+    color: Option<Color>,
+    keep: bool,
+}
+
+impl StatusSpinnerOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Points; CUI defaults to 20.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// The ring while busy; CUI defaults to the text color.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    /// The check or cross stays instead of dissolving away.
+    pub fn keep(mut self, keep: bool) -> Self {
+        self.keep = keep;
+        self
+    }
+}
+
+/// Options for `status_tag`. Mirrors `cui_status_tag_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct StatusTagOpts {
+    size: ControlSize,
+    removable: bool,
+    icon: Option<String>,
+    tone: Option<Tone>,
+    id: Option<String>,
+}
+
+impl StatusTagOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn size(mut self, size: ControlSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// The tag shows an x on hover and returns true when it is dismissed.
+    pub fn removable(mut self, removable: bool) -> Self {
+        self.removable = removable;
+        self
+    }
+
+    /// Instead of the state's icon.
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// Instead of the state's color.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
+    }
+
+    /// Identity of a removable tag when two share a label.
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
+}
+
+/// Options for `expandable_card`. Mirrors `cui_expandable_card_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ExpandableCardOpts {
+    description: Option<String>,
+    icon: Option<String>,
+    badge: Option<String>,
+    badge_tone: Tone,
+}
+
+impl ExpandableCardOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    pub fn badge(mut self, badge: impl Into<String>) -> Self {
+        self.badge = Some(badge.into());
+        self
+    }
+
+    pub fn badge_tone(mut self, tone: Tone) -> Self {
+        self.badge_tone = tone;
+        self
+    }
+}
+
+/// Options for `expandable_text`. Mirrors `cui_expandable_text_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ExpandableTextOpts {
+    lines: i32,
+    size: f32,
+    color: Option<Color>,
+    fade_to: Option<Color>,
+}
+
+impl ExpandableTextOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Lines shown while collapsed; CUI defaults to 3.
+    pub fn lines(mut self, lines: i32) -> Self {
+        self.lines = lines;
+        self
+    }
+
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    /// The color the last line fades into; defaults to the background.
+    pub fn fade_to(mut self, fade_to: Color) -> Self {
+        self.fade_to = Some(fade_to);
+        self
     }
 }

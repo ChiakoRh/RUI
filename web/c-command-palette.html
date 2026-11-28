@@ -41,7 +41,9 @@
 <pre class="code"><code>    let commands = [
         Command::new(&quot;New file&quot;).group(&quot;File&quot;).shortcut(&quot;Ctrl N&quot;),
         Command::new(&quot;Open file&quot;).group(&quot;File&quot;).shortcut(&quot;Ctrl O&quot;),
-        Command::new(&quot;Toggle theme&quot;).group(&quot;View&quot;).shortcut(&quot;Ctrl K&quot;),
+        Command::new(&quot;Toggle theme&quot;)
+            .group(&quot;View&quot;)
+            .shortcut(&quot;Ctrl K&quot;),
         Command::new(&quot;Go to line&quot;).group(&quot;View&quot;).shortcut(&quot;Ctrl G&quot;),
     ];
     ui.command_palette(&amp;mut state.palette_open, &amp;commands);</code></pre>
