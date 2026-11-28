@@ -18,6 +18,7 @@ mod layout;
 mod media;
 mod nav;
 mod overlay;
+mod profile;
 mod runtime;
 mod strings;
 mod table;
@@ -74,6 +75,11 @@ pub use nav::{
 pub use overlay::{
     AlertOpts, Command, ConfirmPopoverOpts, HoverCardOpts, MenuItemOpts, MenuOpts, Placement,
     PopoverOpts, SheetOpts, Side, SpotlightOpts, TourAction, TourOpts, TourStep,
+};
+pub use profile::{
+    CoverageFile, CoverageOpts, CoverageResult, FlameOpts, FlameResult, FlameSpan, FlameView,
+    NetRequest, TraceLink, TraceMarker, TraceOpts, TraceResult, TraceSpan, TraceTrack, TraceView,
+    WaterfallOpts, WaterfallResult,
 };
 pub use runtime::Cursor;
 pub use strings::Strings;

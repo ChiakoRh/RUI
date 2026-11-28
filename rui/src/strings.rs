@@ -1,10 +1,31 @@
 //! Calendar and picker strings, as CUI's `cui_strings`.
 
+use std::collections::HashMap;
 use std::ffi::CString;
+use std::sync::{Mutex, OnceLock};
 
 use rui_sys as sys;
 
 use crate::app::Context;
+
+/// A string CUI may keep past the frame, for widgets that cache the pointers
+/// they are given (the coverage tree does). Deduplicated by content.
+///
+/// shortcut: one allocation per distinct label, never freed; fine for UI text,
+/// upgrade to a per-widget store if a caller ever feeds unbounded strings.
+pub(crate) fn intern(text: &str) -> *const std::ffi::c_char {
+    static POOL: OnceLock<Mutex<HashMap<&'static str, &'static std::ffi::CStr>>> = OnceLock::new();
+    let pool = POOL.get_or_init(|| Mutex::new(HashMap::new()));
+    // A poisoned lock still holds valid strings.
+    let mut pool = pool.lock().unwrap_or_else(|error| error.into_inner());
+    if let Some(found) = pool.get(text) {
+        return found.as_ptr();
+    }
+    let leaked = Box::leak(CString::new(text).unwrap_or_default().into_boxed_c_str());
+    let key = leaked.to_str().unwrap_or("");
+    pool.insert(key, leaked);
+    leaked.as_ptr()
+}
 
 /// The words CUI prints in calendars and date pickers.
 #[derive(Clone, Debug, PartialEq, Eq)]

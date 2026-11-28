@@ -21,7 +21,7 @@ fn color_or_none(color: Option<Color>) -> sys::cui_color {
 }
 
 /// Semantic color, as CUI's `cui_tone`.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tone {
     #[default]
     Neutral,

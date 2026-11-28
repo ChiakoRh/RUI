@@ -10,17 +10,19 @@ use rui::{
     icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BannerOpts, BoxOpts, ButtonOpts,
     ButtonVariant, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
-    Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
-    ExpandableTextOpts, FilterField, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
-    InputOpts, InspectorOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
-    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
-    ProgressOpts, PropOpts, RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts,
-    SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts,
-    SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts,
-    SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer,
-    Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode,
-    TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
+    CoverageFile, CoverageOpts, Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts,
+    DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FilterField, FlameOpts, FlameSpan,
+    FlameView, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
+    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
+    Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, NetRequest, ProgressOpts, PropOpts,
+    RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts, SegmentedOpts,
+    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
+    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
+    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TraceLink,
+    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
+    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -442,6 +444,30 @@ const DEMOS: &[Demo] = &[
         w: 620,
     },
     Demo {
+        id: "flame-graph",
+        title: "Flame graph",
+        group: "Profilers",
+        w: 660,
+    },
+    Demo {
+        id: "trace-view",
+        title: "Trace view",
+        group: "Profilers",
+        w: 700,
+    },
+    Demo {
+        id: "waterfall",
+        title: "Network waterfall",
+        group: "Profilers",
+        w: 700,
+    },
+    Demo {
+        id: "coverage",
+        title: "Coverage",
+        group: "Profilers",
+        w: 760,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -603,6 +629,16 @@ struct State {
     req_url: TextBuffer,
     req_status: i32,
     req_seconds: f64,
+    flame_spans: Vec<FlameSpan>,
+    flame_view: FlameView,
+    flame_sel: i32,
+    tracks: Vec<TraceTrack>,
+    trace_spans: Vec<TraceSpan>,
+    trace_view: TraceView,
+    trace_sel: i32,
+    requests: Vec<NetRequest>,
+    net_sel: i32,
+    files: Vec<CoverageFile>,
 }
 
 impl State {
@@ -745,6 +781,75 @@ impl State {
             req_url: TextBuffer::new("https://api.dev/items"),
             req_status: 200,
             req_seconds: 0.184,
+            flame_spans: {
+                let mut spans = vec![
+                    FlameSpan::new("main", 0.0, 1.0, 0),
+                    FlameSpan::new("parse", 0.0, 0.35, 1),
+                    FlameSpan::new("lex", 0.0, 0.12, 2),
+                    FlameSpan::new("ast", 0.12, 0.35, 2),
+                    FlameSpan::new("render", 0.35, 1.0, 1),
+                    FlameSpan::new("layout", 0.35, 0.6, 2),
+                    FlameSpan::new("paint", 0.6, 1.0, 2),
+                ];
+                FlameSpan::sort(&mut spans);
+                spans
+            },
+            flame_view: FlameView::default(),
+            flame_sel: -1,
+            tracks: vec![TraceTrack::new("main"), TraceTrack::new("worker")],
+            trace_spans: {
+                let mut spans = vec![
+                    TraceSpan::new("request", 0.0, 0.9, 0, 0),
+                    TraceSpan::new("auth", 0.05, 0.2, 0, 1),
+                    TraceSpan::new("db", 0.2, 0.5, 0, 1),
+                    TraceSpan::new("job", 0.15, 0.85, 1, 0),
+                    TraceSpan::new("chunk", 0.2, 0.45, 1, 1),
+                    TraceSpan::new("flush", 0.5, 0.8, 1, 1),
+                ];
+                TraceSpan::sort(&mut spans);
+                spans
+            },
+            trace_view: TraceView::default(),
+            trace_sel: -1,
+            requests: vec![
+                NetRequest::new("/index.html", "GET", 0.0)
+                    .size(1240.0)
+                    .kind("document")
+                    .timing([0.0, 0.01, 0.02, 0.03, 0.06, 0.04]),
+                NetRequest::new("/app.js", "GET", 0.12)
+                    .size(48210.0)
+                    .kind("script")
+                    .timing([0.01, 0.0, 0.02, 0.03, 0.08, 0.12]),
+                NetRequest::new("/api/items", "GET", 0.3)
+                    .size(8600.0)
+                    .timing([0.02, 0.0, 0.03, 0.04, 0.18, 0.05]),
+                NetRequest::new("/theme.css", "GET", 0.36)
+                    .size(3120.0)
+                    .kind("stylesheet")
+                    .timing([0.01, 0.0, 0.01, 0.02, 0.04, 0.03]),
+                NetRequest::new("/api/save", "POST", 0.62)
+                    .size(420.0)
+                    .status(204)
+                    .timing([0.01, 0.0, 0.02, 0.03, 0.12, 0.01]),
+            ],
+            net_sel: -1,
+            files: vec![
+                CoverageFile::new("rui/src/ui.rs", 820, 790)
+                    .branches(140, 120)
+                    .functions(64, 62),
+                CoverageFile::new("rui/src/table.rs", 610, 520)
+                    .branches(96, 71)
+                    .functions(38, 35),
+                CoverageFile::new("rui/src/forms.rs", 940, 610)
+                    .branches(180, 96)
+                    .functions(72, 58),
+                CoverageFile::new("rui/src/nav.rs", 520, 470)
+                    .branches(88, 74)
+                    .functions(31, 30),
+                CoverageFile::new("rui-sys/build.rs", 210, 120)
+                    .branches(24, 9)
+                    .functions(12, 9),
+            ],
         }
     }
 }
@@ -1538,6 +1643,45 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 state.req_seconds = 0.184;
             }
             ui.response_status(state.req_status, state.req_seconds, 4821.0);
+        }
+        "flame-graph" => {
+            ui.flame_graph(
+                "flame",
+                &state.flame_spans,
+                &mut state.flame_view,
+                &mut state.flame_sel,
+                FlameOpts::new(),
+            );
+        }
+        "trace-view" => {
+            ui.trace_view(
+                "trace",
+                &mut state.tracks,
+                &state.trace_spans,
+                &mut state.trace_view,
+                &mut state.trace_sel,
+                TraceOpts::new()
+                    .height(160.0)
+                    .markers(vec![TraceMarker::new("deploy", 0.55).tone(Tone::Info)])
+                    .links(vec![
+                        TraceLink::new(1, 3),
+                        TraceLink::new(2, 4).dashed(true),
+                    ]),
+            );
+        }
+        "waterfall" => {
+            ui.waterfall(
+                "net",
+                &state.requests,
+                &mut state.net_sel,
+                WaterfallOpts::new()
+                    .height(200.0)
+                    .dom_loaded(0.42)
+                    .loaded(0.86),
+            );
+        }
+        "coverage" => {
+            ui.coverage("cov", &state.files, CoverageOpts::new().height(300.0));
         }
         "list" => {
             ui.list_item(

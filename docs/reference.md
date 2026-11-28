@@ -2525,6 +2525,104 @@ pub fn delay(mut self, delay: f32) -> Self
 ```
 Seconds the pointer must rest before the card shows; CUI defaults to 0.45.
 
+## `rui::profile`
+
+### `FlameSpan::sort`
+```rust
+pub fn sort(spans: &mut [FlameSpan])
+```
+Sort into the order the graph needs: by depth, then start, longer first on ties. Mirrors `cui_flame_sort`.
+
+### `FlameOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points; the default fits the rows up to 360.
+
+### `FlameOpts::min_range`
+```rust
+pub fn min_range(mut self, min_range: f64) -> Self
+```
+The deepest zoom, in seconds.
+
+### `TraceSpan::sort`
+```rust
+pub fn sort(spans: &mut [TraceSpan])
+```
+Sort by track, then depth, then start, as the view needs. Mirrors `cui_trace_sort`.
+
+### `TraceOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points, default 320.
+
+### `TraceOpts::markers`
+```rust
+pub fn markers(mut self, markers: impl Into<Vec<TraceMarker>>) -> Self
+```
+Moments drawn as lines across every lane.
+
+### `TraceOpts::links`
+```rust
+pub fn links(mut self, links: impl Into<Vec<TraceLink>>) -> Self
+```
+Dependencies drawn as curves between spans.
+
+### `WaterfallOpts::dom_loaded`
+```rust
+pub fn dom_loaded(mut self, dom_loaded: f64) -> Self
+```
+Seconds; `0` draws no line.
+
+### `WaterfallOpts::loaded`
+```rust
+pub fn loaded(mut self, loaded: f64) -> Self
+```
+Seconds; `0` draws no line.
+
+### `CoverageOpts::thresholds`
+```rust
+pub fn thresholds(mut self, low: f32, high: f32) -> Self
+```
+The percent below which a file reads as low, and above which as high.
+
+### `Ui::flame_graph`
+```rust
+pub fn flame_graph( &mut self, id: &str, spans: &[FlameSpan], view: &mut FlameView, selected: &mut i32, opts: FlameOpts, ) -> FlameResult
+```
+A flame graph: nested spans on one time axis, zoomable with the wheel. `selected` is an index into `spans`, `-1` for none.
+
+### `Ui::flame_span_rect`
+```rust
+pub fn flame_span_rect(&mut self, graph: Id, span: &FlameSpan) -> Rect
+```
+Where a span was drawn in the latest `flame_graph` frame. Pass the id of that graph (`Ui::last_id` right after the call).
+
+### `Ui::trace_view`
+```rust
+pub fn trace_view( &mut self, id: &str, tracks: &mut [TraceTrack], spans: &[TraceSpan], view: &mut TraceView, selected: &mut i32, opts: TraceOpts, ) -> TraceResult
+```
+A tracing timeline: lanes of nested spans, markers and dependency curves. `spans` must be sorted with `TraceSpan::sort`.
+
+### `Ui::trace_span_rect`
+```rust
+pub fn trace_span_rect(&mut self, view: Id, span: &TraceSpan) -> Rect
+```
+Where a span was drawn in the latest `trace_view` frame. Pass the id of that view (`Ui::last_id` right after the call).
+
+### `Ui::waterfall`
+```rust
+pub fn waterfall( &mut self, id: &str, requests: &[NetRequest], selected: &mut i32, opts: WaterfallOpts, ) -> WaterfallResult
+```
+A network waterfall: one bar per request on a shared time scale, with the page's load lines. `selected` is kept by the caller.
+
+### `Ui::coverage`
+```rust
+pub fn coverage( &mut self, id: &str, files: &[CoverageFile], opts: CoverageOpts, ) -> CoverageResult
+```
+A coverage report: a row per file with its line, branch and function percentages.
+
 ## `rui::runtime`
 
 ### `Ui::make_id`

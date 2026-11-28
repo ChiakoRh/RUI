@@ -1,7 +1,8 @@
 use rui::{
-    http_reason, url_params, url_set_params, BoxOpts, Context, HexRange, HexSelection, HexViewOpts,
-    HttpMethod, KvPair, Log, LogLevel, LogViewOpts, RequestBarOpts, Terminal, TerminalOpts,
-    TextBuffer, Tone,
+    http_reason, url_params, url_set_params, BoxOpts, Context, CoverageFile, CoverageOpts,
+    FlameOpts, FlameSpan, FlameView, HexRange, HexSelection, HexViewOpts, HttpMethod, KvPair, Log,
+    LogLevel, LogViewOpts, NetRequest, RequestBarOpts, Terminal, TerminalOpts, TextBuffer, Tone,
+    TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
 };
 
 #[test]
@@ -166,6 +167,146 @@ fn p6_terminal_output_only_has_no_prompt() {
     });
 
     assert_eq!(wrote, 0);
+}
+
+#[test]
+fn p6_flame_spans_sort_by_depth_then_start() {
+    let mut spans = vec![
+        FlameSpan::new("inner", 0.4, 0.6, 1),
+        FlameSpan::new("root", 0.0, 1.0, 0),
+        FlameSpan::new("early", 0.0, 0.3, 1),
+        FlameSpan::new("late", 0.7, 0.9, 1),
+    ];
+    FlameSpan::sort(&mut spans);
+    let names: Vec<&str> = spans.iter().map(|span| span.name.as_str()).collect();
+    assert_eq!(names, ["root", "early", "inner", "late"]);
+}
+
+#[test]
+fn p6_flame_graph_selects_nothing_without_input() {
+    let mut ctx = Context::headless(640, 320);
+    let mut spans = vec![
+        FlameSpan::new("main", 0.0, 1.0, 0),
+        FlameSpan::new("parse", 0.0, 0.4, 1),
+        FlameSpan::new("render", 0.4, 1.0, 1),
+    ];
+    FlameSpan::sort(&mut spans);
+    let mut view = FlameView::default();
+    let mut selected = -1i32;
+    let mut graph = rui::Id::NONE;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.flame_graph(
+                "flame",
+                &spans,
+                &mut view,
+                &mut selected,
+                FlameOpts::new().height(240.0),
+            );
+            graph = ui.last_id();
+            assert!(!result.selection_changed, "no input must not select");
+            assert_eq!(result.hovered, -1);
+            assert_eq!(result.zoomed, -1);
+        });
+    }
+
+    assert_eq!(selected, -1);
+    ctx.frame(1.0 / 60.0, |ui| {
+        let rect = ui.flame_span_rect(graph, &spans[1]);
+        assert!(rect.w >= 0.0 && rect.h >= 0.0);
+    });
+}
+
+#[test]
+fn p6_trace_view_keeps_its_lanes() {
+    let mut ctx = Context::headless(680, 360);
+    let mut tracks = vec![TraceTrack::new("main"), TraceTrack::new("worker")];
+    let mut spans = vec![
+        TraceSpan::new("request", 0.0, 0.5, 0, 0),
+        TraceSpan::new("db", 0.1, 0.3, 0, 1),
+        TraceSpan::new("job", 0.2, 0.9, 1, 0),
+    ];
+    TraceSpan::sort(&mut spans);
+    assert_eq!(spans[0].name, "request");
+    let mut view = TraceView::default();
+    let mut selected = -1i32;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.trace_view(
+                "trace",
+                &mut tracks,
+                &spans,
+                &mut view,
+                &mut selected,
+                TraceOpts::new()
+                    .height(300.0)
+                    .markers(vec![TraceMarker::new("deploy", 0.5).tone(Tone::Info)])
+                    .links(vec![TraceLink::new(0, 1)]),
+            );
+            assert!(!result.selection_changed);
+            assert_eq!(result.hovered_link, -1);
+        });
+    }
+
+    assert_eq!(selected, -1);
+    assert!(!tracks[0].collapsed && !tracks[1].collapsed);
+}
+
+#[test]
+fn p6_waterfall_reports_no_click() {
+    let mut ctx = Context::headless(680, 320);
+    let requests = vec![
+        NetRequest::new("/index.html", "GET", 0.0)
+            .size(1200.0)
+            .timing([0.0, 0.01, 0.02, 0.0, 0.05, 0.02]),
+        NetRequest::new("/app.js", "GET", 0.08)
+            .size(48000.0)
+            .kind("script"),
+    ];
+    let mut selected = -1i32;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.waterfall(
+                "net",
+                &requests,
+                &mut selected,
+                WaterfallOpts::new()
+                    .height(240.0)
+                    .dom_loaded(0.2)
+                    .loaded(0.4),
+            );
+            assert_eq!(result.clicked, -1);
+            assert_eq!(result.activated, -1);
+            assert_eq!(result.hovered, -1);
+        });
+    }
+
+    assert_eq!(selected, -1);
+}
+
+#[test]
+fn p6_coverage_sums_the_line_percent() {
+    let mut ctx = Context::headless(640, 280);
+    let files = vec![
+        CoverageFile::new("src/ui.c", 100, 100)
+            .branches(20, 15)
+            .functions(10, 10),
+        CoverageFile::new("src/table.c", 80, 50)
+            .branches(10, 4)
+            .functions(8, 6),
+    ];
+
+    let mut lines = 0.0;
+    ctx.frame(1.0 / 60.0, |ui| {
+        let result = ui.coverage("cov", &files, CoverageOpts::new().height(220.0));
+        assert_eq!(result.activated, -1);
+        lines = result.lines;
+    });
+
+    assert!((lines - 83.33).abs() < 0.5, "lines was {lines}");
 }
 
 #[test]

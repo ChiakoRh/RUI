@@ -1293,6 +1293,55 @@
 <h3 id="hovercardopts-delay"><code>HoverCardOpts::delay</code></h3>
 <pre class="code"><code>pub fn delay(mut self, delay: f32) -&gt; Self</code></pre>
 <p>Seconds the pointer must rest before the card shows; CUI defaults to 0.45.</p>
+<h2 id="rui-profile"><code>rui::profile</code></h2>
+<h3 id="flamespan-sort"><code>FlameSpan::sort</code></h3>
+<pre class="code"><code>pub fn sort(spans: &amp;mut [FlameSpan])</code></pre>
+<p>Sort into the order the graph needs: by depth, then start, longer first on ties. Mirrors <code>cui_flame_sort</code>.</p>
+<h3 id="flameopts-height"><code>FlameOpts::height</code></h3>
+<pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>
+<p>Height in points; the default fits the rows up to 360.</p>
+<h3 id="flameopts-min-range"><code>FlameOpts::min_range</code></h3>
+<pre class="code"><code>pub fn min_range(mut self, min_range: f64) -&gt; Self</code></pre>
+<p>The deepest zoom, in seconds.</p>
+<h3 id="tracespan-sort"><code>TraceSpan::sort</code></h3>
+<pre class="code"><code>pub fn sort(spans: &amp;mut [TraceSpan])</code></pre>
+<p>Sort by track, then depth, then start, as the view needs. Mirrors <code>cui_trace_sort</code>.</p>
+<h3 id="traceopts-height"><code>TraceOpts::height</code></h3>
+<pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>
+<p>Height in points, default 320.</p>
+<h3 id="traceopts-markers"><code>TraceOpts::markers</code></h3>
+<pre class="code"><code>pub fn markers(mut self, markers: impl Into&lt;Vec&lt;TraceMarker&gt;&gt;) -&gt; Self</code></pre>
+<p>Moments drawn as lines across every lane.</p>
+<h3 id="traceopts-links"><code>TraceOpts::links</code></h3>
+<pre class="code"><code>pub fn links(mut self, links: impl Into&lt;Vec&lt;TraceLink&gt;&gt;) -&gt; Self</code></pre>
+<p>Dependencies drawn as curves between spans.</p>
+<h3 id="waterfallopts-dom-loaded"><code>WaterfallOpts::dom_loaded</code></h3>
+<pre class="code"><code>pub fn dom_loaded(mut self, dom_loaded: f64) -&gt; Self</code></pre>
+<p>Seconds; <code>0</code> draws no line.</p>
+<h3 id="waterfallopts-loaded"><code>WaterfallOpts::loaded</code></h3>
+<pre class="code"><code>pub fn loaded(mut self, loaded: f64) -&gt; Self</code></pre>
+<p>Seconds; <code>0</code> draws no line.</p>
+<h3 id="coverageopts-thresholds"><code>CoverageOpts::thresholds</code></h3>
+<pre class="code"><code>pub fn thresholds(mut self, low: f32, high: f32) -&gt; Self</code></pre>
+<p>The percent below which a file reads as low, and above which as high.</p>
+<h3 id="ui-flame-graph"><code>Ui::flame_graph</code></h3>
+<pre class="code"><code>pub fn flame_graph( &amp;mut self, id: &amp;str, spans: &amp;[FlameSpan], view: &amp;mut FlameView, selected: &amp;mut i32, opts: FlameOpts, ) -&gt; FlameResult</code></pre>
+<p>A flame graph: nested spans on one time axis, zoomable with the wheel. <code>selected</code> is an index into <code>spans</code>, <code>-1</code> for none.</p>
+<h3 id="ui-flame-span-rect"><code>Ui::flame_span_rect</code></h3>
+<pre class="code"><code>pub fn flame_span_rect(&amp;mut self, graph: Id, span: &amp;FlameSpan) -&gt; Rect</code></pre>
+<p>Where a span was drawn in the latest <code>flame_graph</code> frame. Pass the id of that graph (<code>Ui::last_id</code> right after the call).</p>
+<h3 id="ui-trace-view"><code>Ui::trace_view</code></h3>
+<pre class="code"><code>pub fn trace_view( &amp;mut self, id: &amp;str, tracks: &amp;mut [TraceTrack], spans: &amp;[TraceSpan], view: &amp;mut TraceView, selected: &amp;mut i32, opts: TraceOpts, ) -&gt; TraceResult</code></pre>
+<p>A tracing timeline: lanes of nested spans, markers and dependency curves. <code>spans</code> must be sorted with <code>TraceSpan::sort</code>.</p>
+<h3 id="ui-trace-span-rect"><code>Ui::trace_span_rect</code></h3>
+<pre class="code"><code>pub fn trace_span_rect(&amp;mut self, view: Id, span: &amp;TraceSpan) -&gt; Rect</code></pre>
+<p>Where a span was drawn in the latest <code>trace_view</code> frame. Pass the id of that view (<code>Ui::last_id</code> right after the call).</p>
+<h3 id="ui-waterfall"><code>Ui::waterfall</code></h3>
+<pre class="code"><code>pub fn waterfall( &amp;mut self, id: &amp;str, requests: &amp;[NetRequest], selected: &amp;mut i32, opts: WaterfallOpts, ) -&gt; WaterfallResult</code></pre>
+<p>A network waterfall: one bar per request on a shared time scale, with the page&#x27;s load lines. <code>selected</code> is kept by the caller.</p>
+<h3 id="ui-coverage"><code>Ui::coverage</code></h3>
+<pre class="code"><code>pub fn coverage( &amp;mut self, id: &amp;str, files: &amp;[CoverageFile], opts: CoverageOpts, ) -&gt; CoverageResult</code></pre>
+<p>A coverage report: a row per file with its line, branch and function percentages.</p>
 <h2 id="rui-runtime"><code>rui::runtime</code></h2>
 <h3 id="ui-make-id"><code>Ui::make_id</code></h3>
 <pre class="code"><code>pub fn make_id(&amp;self, text: &amp;str) -&gt; Id</code></pre>
