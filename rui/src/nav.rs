@@ -119,6 +119,13 @@ impl<'a> Ui<'a> {
         f(self);
     }
 
+    /// A folding section header for a property panel; the rows that follow it
+    /// belong to the group. Returns true while the group is open or animating.
+    pub fn inspector_group(&mut self, title: &str, open: &mut bool) -> bool {
+        let title = self.arena.cstr(title);
+        unsafe { sys::cui_inspector_group(self.raw, title, open) }
+    }
+
     /// A tree node whose children are built while `open` is true.
     pub fn tree_node<F: FnOnce(&mut Ui)>(
         &mut self,

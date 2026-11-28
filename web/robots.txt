@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chiakorh.github.io/RUI/sitemap.xml

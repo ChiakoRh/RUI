@@ -8,11 +8,12 @@
 
 use rui::{
     icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, ChartOpts,
-    CheckOpts, CodeOpts, Color, Context, CounterOpts, DiffOpts, FunnelOpts, HeatmapOpts,
-    HistogramOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts, MetricOpts, Mods,
-    ProgressOpts, Reaction, ResultCardOpts, SelectOpts, Series, Size, SliderOpts, SpinnerOpts,
-    TabsOpts, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, Tone, TreemapOpts, Ui,
-    VizItem,
+    CheckOpts, ChipOpts, Choice, CodeOpts, Color, Context, CounterOpts, Date, DateRange,
+    DateRangeOpts, DiffOpts, FunnelOpts, HeatmapOpts, HistogramOpts, InlineEditOpts, InputOpts,
+    Key, KeyCombo, ListItemOpts, MarkdownOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
+    ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, SegmentedOpts, SelectOpts,
+    Series, Size, SliderOpts, SpinnerOpts, TabsOpts, TagOpts, TextBuffer, Texture, ThemeMode,
+    TickerItem, TickerOpts, TimeOpts, Tone, TreemapOpts, Ui, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -120,6 +121,96 @@ const DEMOS: &[Demo] = &[
         title: "Select",
         group: "Forms",
         w: 340,
+    },
+    Demo {
+        id: "chip",
+        title: "Chip",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
+        id: "inline-edit",
+        title: "Inline edit",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
+        id: "money-input",
+        title: "Money input",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "multi-select",
+        title: "Multi select",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "otp-input",
+        title: "OTP input",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "radio-cards",
+        title: "Radio cards",
+        group: "Forms",
+        w: 640,
+    },
+    Demo {
+        id: "rating",
+        title: "Rating",
+        group: "Forms",
+        w: 360,
+    },
+    Demo {
+        id: "search",
+        title: "Search",
+        group: "Forms",
+        w: 380,
+    },
+    Demo {
+        id: "segmented",
+        title: "Segmented",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
+        id: "tag-input",
+        title: "Tag input",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
+        id: "time-picker",
+        title: "Time picker",
+        group: "Forms",
+        w: 360,
+    },
+    Demo {
+        id: "date-range",
+        title: "Date range",
+        group: "Forms",
+        w: 400,
+    },
+    Demo {
+        id: "wheel-picker",
+        title: "Wheel picker",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
+        id: "prop-color",
+        title: "Color input",
+        group: "Forms",
+        w: 400,
+    },
+    Demo {
+        id: "inspector-group",
+        title: "Inspector group",
+        group: "Foundations",
+        w: 380,
     },
     Demo {
         id: "histogram-slider",
@@ -242,6 +333,22 @@ struct State {
     cells: [f32; 84],
     reactions: [Reaction; 3],
     image: Option<Texture>,
+    chip_on: bool,
+    label: TextBuffer,
+    money: f64,
+    picked: [bool; 4],
+    otp: TextBuffer,
+    plan: i32,
+    stars: i32,
+    query: TextBuffer,
+    segment: i32,
+    tags: TextBuffer,
+    hour: i32,
+    minute: i32,
+    range: DateRange,
+    month: i32,
+    accent: Color,
+    transform_open: bool,
 }
 
 impl State {
@@ -287,6 +394,22 @@ impl State {
                 },
             ],
             image: None,
+            chip_on: true,
+            label: TextBuffer::new("Untitled document"),
+            money: 1299.5,
+            picked: [true, true, false, false],
+            otp: TextBuffer::with_capacity("", 7),
+            plan: 1,
+            stars: 4,
+            query: TextBuffer::new(""),
+            segment: 1,
+            tags: TextBuffer::new("rust, immediate-mode"),
+            hour: 14,
+            minute: 30,
+            range: DateRange::new(Date::new(2026, 11, 1), Date::new(2026, 11, 28)),
+            month: 10,
+            accent: Color::rgb(96, 132, 240),
+            transform_open: true,
         }
     }
 }
@@ -455,6 +578,139 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 &mut state.item,
                 SelectOpts::new().label("Item"),
             );
+        }
+        "chip" => {
+            ui.row(BoxOpts::new().gap(6.0), |ui| {
+                ui.chip("Beta", &mut state.chip_on, ChipOpts::new());
+                ui.chip("Stable", &mut false, ChipOpts::new());
+                ui.chip(
+                    "Archived",
+                    &mut false,
+                    ChipOpts::new().icon(icons::ARCHIVE).disabled(true),
+                );
+            });
+        }
+        "inline-edit" => {
+            ui.inline_edit("name", &mut state.label, InlineEditOpts::new());
+            ui.gap(4.0);
+            ui.inline_edit(
+                "note",
+                &mut state.notes,
+                InlineEditOpts::new().placeholder("Click to rename"),
+            );
+        }
+        "money-input" => {
+            ui.money_input(
+                "price",
+                &mut state.money,
+                MoneyOpts::new()
+                    .label("Invoice total")
+                    .code("USD")
+                    .decimals(2),
+            );
+        }
+        "multi-select" => {
+            ui.multi_select(
+                "labels",
+                &["Bug", "Docs", "UI", "Performance"],
+                &mut state.picked,
+                MultiSelectOpts::new().label("Labels").searchable(true),
+            );
+        }
+        "otp-input" => {
+            ui.otp_input("otp", &mut state.otp, 6);
+        }
+        "radio-cards" => {
+            let choices = [
+                Choice::new("Starter")
+                    .description("One seat, community support")
+                    .icon(icons::BOX),
+                Choice::new("Team")
+                    .description("Ten seats, priority queue")
+                    .icon(icons::SPARKLES)
+                    .badge("Popular"),
+                Choice::new("Studio")
+                    .description("Unlimited seats, SSO")
+                    .icon(icons::BUILDING_2),
+            ];
+            ui.radio_cards("plan", &choices, &mut state.plan, RadioCardsOpts::new());
+        }
+        "rating" => {
+            ui.rating("stars", &mut state.stars, 5);
+        }
+        "search" => {
+            ui.search(
+                "q",
+                &mut state.query,
+                InputOpts::new().placeholder("Search components"),
+            );
+        }
+        "segmented" => {
+            ui.segmented(
+                "period",
+                &["Day", "Week", "Month"],
+                &mut state.segment,
+                SegmentedOpts::new(),
+            );
+        }
+        "tag-input" => {
+            ui.tag_input(
+                "tags",
+                &mut state.tags,
+                TagOpts::new().label("Tags").placeholder("Add a tag"),
+            );
+        }
+        "time-picker" => {
+            ui.time_picker(
+                "time",
+                &mut state.hour,
+                &mut state.minute,
+                TimeOpts::new().label("Starts at").twelve_hour(true),
+            );
+        }
+        "date-range" => {
+            ui.date_range_picker(
+                "range",
+                &mut state.range,
+                DateRangeOpts::new().label("Sprint"),
+            );
+        }
+        "wheel-picker" => {
+            let months = [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December",
+            ];
+            ui.row(BoxOpts::new().gap(6.0), |ui| {
+                ui.wheel_picker(
+                    "month",
+                    &months,
+                    &mut state.month,
+                    WheelOpts::new().join_right(true),
+                );
+                ui.wheel_picker(
+                    "year",
+                    &["2024", "2025", "2026", "2027"],
+                    &mut state.item,
+                    WheelOpts::new().join_left(true),
+                );
+            });
+        }
+        "prop-color" => {
+            ui.prop_color("Accent", &mut state.accent, PropOpts::new());
+        }
+        "inspector-group" => {
+            ui.inspector_group("Transform", &mut state.transform_open);
+            ui.text("Position, size and rotation");
         }
         "histogram-slider" => {
             ui.histogram_slider(

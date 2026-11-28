@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>Radio cards - RUI</title>
+<meta name="description" content="A row of selectable cards; writes the chosen index into `index`.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cui/tokens.css">
+<link rel="stylesheet" href="cui/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
+      <span>RUI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="components.html">Components</a>
+      <a href="guide-getting-started.html">Guide</a>
+      <a href="reference.html">Reference</a>
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap prose">
+<p class="crumb"><a href="components.html">Components</a> / Forms</p>
+<h1>Radio cards</h1>
+<p>A row of selectable cards; writes the chosen index into `index`.</p>
+<p class="tags"><span class="tag">cards</span><span class="tag">choice</span></p>
+<figure class="shot"><img src="images/radio-cards.png" alt="Radio cards rendered by RUI"><figcaption>Rendered headlessly by <code>gallery radio-cards</code> at 2x.</figcaption></figure>
+<h2>Signature</h2>
+<pre class="code"><code>pub fn radio_cards( &amp;mut self, id: &amp;str, choices: &amp;[Choice], index: &amp;mut i32, opts: RadioCardsOpts, ) -&gt; bool</code></pre>
+<h2>Example</h2>
+<pre class="code"><code>    let choices = [
+        Choice::new(&quot;Starter&quot;)
+            .description(&quot;One seat, community support&quot;)
+            .icon(icons::BOX),
+        Choice::new(&quot;Team&quot;)
+            .description(&quot;Ten seats, priority queue&quot;)
+            .icon(icons::SPARKLES)
+            .badge(&quot;Popular&quot;),
+        Choice::new(&quot;Studio&quot;)
+            .description(&quot;Unlimited seats, SSO&quot;)
+            .icon(icons::BUILDING_2),
+    ];
+    ui.radio_cards(&quot;plan&quot;, &amp;choices, &amp;mut state.plan, RadioCardsOpts::new());</code></pre>
+<p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
+<p><a href="reference.html#ui-radio-cards">All methods on <code>Ui</code></a></p>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
+    by yappologistic, pinned at 6864776.</p>
+    <p class="text-3 small">
+      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="reference.html">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

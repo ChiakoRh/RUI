@@ -602,6 +602,48 @@
 <h3 id="ui-color-picker"><code>Ui::color_picker</code></h3>
 <pre class="code"><code>pub fn color_picker(&amp;mut self, id: &amp;str, value: &amp;mut Color) -&gt; bool</code></pre>
 <p>A color swatch picker; returns true when the color changed.</p>
+<h3 id="ui-prop-color"><code>Ui::prop_color</code></h3>
+<pre class="code"><code>pub fn prop_color(&amp;mut self, label: &amp;str, value: &amp;mut Color, opts: PropOpts) -&gt; bool</code></pre>
+<p>A labeled swatch and hex value that opens the color picker; returns true when the color changed.</p>
+<h3 id="ui-chip"><code>Ui::chip</code></h3>
+<pre class="code"><code>pub fn chip(&amp;mut self, label: &amp;str, selected: &amp;mut bool, opts: ChipOpts) -&gt; bool</code></pre>
+<p>A toggleable chip; returns true when it is clicked.</p>
+<h3 id="ui-inline-edit"><code>Ui::inline_edit</code></h3>
+<pre class="code"><code>pub fn inline_edit( &amp;mut self, id: &amp;str, buffer: &amp;mut TextBuffer, opts: InlineEditOpts, ) -&gt; InputResult</code></pre>
+<p>An in-place editable label. The caller owns the buffer, as with [<code>Ui::input</code>].</p>
+<h3 id="ui-money-input"><code>Ui::money_input</code></h3>
+<pre class="code"><code>pub fn money_input(&amp;mut self, id: &amp;str, value: &amp;mut f64, opts: MoneyOpts) -&gt; bool</code></pre>
+<p>A money field; returns true when the value changed.</p>
+<h3 id="ui-multi-select"><code>Ui::multi_select</code></h3>
+<pre class="code"><code>pub fn multi_select( &amp;mut self, id: &amp;str, items: &amp;[&amp;str], selected: &amp;mut [bool], opts: MultiSelectOpts, ) -&gt; bool</code></pre>
+<p>A dropdown of checkboxes; <code>selected</code> holds one flag per item and is written in place.</p>
+<h3 id="ui-otp-input"><code>Ui::otp_input</code></h3>
+<pre class="code"><code>pub fn otp_input(&amp;mut self, id: &amp;str, buffer: &amp;mut TextBuffer, length: i32) -&gt; bool</code></pre>
+<p>A one-time-code field with <code>length</code> boxes; returns true when every box is filled. The buffer must hold at least <code>length + 1</code> bytes.</p>
+<h3 id="ui-radio-cards"><code>Ui::radio_cards</code></h3>
+<pre class="code"><code>pub fn radio_cards( &amp;mut self, id: &amp;str, choices: &amp;[Choice], index: &amp;mut i32, opts: RadioCardsOpts, ) -&gt; bool</code></pre>
+<p>A row of selectable cards; writes the chosen index into <code>index</code>.</p>
+<h3 id="ui-rating"><code>Ui::rating</code></h3>
+<pre class="code"><code>pub fn rating(&amp;mut self, id: &amp;str, value: &amp;mut i32, max: i32) -&gt; bool</code></pre>
+<p>A star rating over <code>0..=max</code>; returns true when the value changed.</p>
+<h3 id="ui-search"><code>Ui::search</code></h3>
+<pre class="code"><code>pub fn search(&amp;mut self, id: &amp;str, buffer: &amp;mut TextBuffer, opts: InputOpts) -&gt; InputResult</code></pre>
+<p>A search field with a leading icon and a clear button.</p>
+<h3 id="ui-segmented"><code>Ui::segmented</code></h3>
+<pre class="code"><code>pub fn segmented( &amp;mut self, id: &amp;str, items: &amp;[&amp;str], index: &amp;mut i32, opts: SegmentedOpts, ) -&gt; bool</code></pre>
+<p>A segmented control over <code>items</code>; writes the chosen index into <code>index</code>.</p>
+<h3 id="ui-tag-input"><code>Ui::tag_input</code></h3>
+<pre class="code"><code>pub fn tag_input(&amp;mut self, id: &amp;str, buffer: &amp;mut TextBuffer, opts: TagOpts) -&gt; bool</code></pre>
+<p>A tag field. The tags live comma separated in <code>buffer</code>.</p>
+<h3 id="ui-time-picker"><code>Ui::time_picker</code></h3>
+<pre class="code"><code>pub fn time_picker( &amp;mut self, id: &amp;str, hour: &amp;mut i32, minute: &amp;mut i32, opts: TimeOpts, ) -&gt; bool</code></pre>
+<p>An hour and minute field; <code>hour</code> stays 0..23. Returns true when the time changed.</p>
+<h3 id="ui-date-range-picker"><code>Ui::date_range_picker</code></h3>
+<pre class="code"><code>pub fn date_range_picker( &amp;mut self, id: &amp;str, range: &amp;mut DateRange, opts: DateRangeOpts, ) -&gt; bool</code></pre>
+<p>A date range field; <code>end</code> is inclusive. Returns true when it changed.</p>
+<h3 id="ui-wheel-picker"><code>Ui::wheel_picker</code></h3>
+<pre class="code"><code>pub fn wheel_picker( &amp;mut self, id: &amp;str, items: &amp;[&amp;str], index: &amp;mut i32, opts: WheelOpts, ) -&gt; bool</code></pre>
+<p>A drum of options that drags, scrolls or arrows through <code>items</code>; writes the chosen index into <code>index</code>.</p>
 <h3 id="numberopts-step"><code>NumberOpts::step</code></h3>
 <pre class="code"><code>pub fn step(mut self, step: f64) -&gt; Self</code></pre>
 <p><code>0.0</code> is the default step.</p>
@@ -617,6 +659,51 @@
 <h3 id="date-from-days"><code>Date::from_days</code></h3>
 <pre class="code"><code>pub fn from_days(days: i32) -&gt; Self</code></pre>
 <p>The date <code>days</code> after 1970-01-01, as <code>cui_date_from_days</code>.</p>
+<h3 id="moneyopts-symbol"><code>MoneyOpts::symbol</code></h3>
+<pre class="code"><code>pub fn symbol(mut self, symbol: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The currency symbol before the amount; CUI defaults to <code>&quot;$&quot;</code>.</p>
+<h3 id="moneyopts-code"><code>MoneyOpts::code</code></h3>
+<pre class="code"><code>pub fn code(mut self, code: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The currency code after the amount, such as <code>&quot;USD&quot;</code>.</p>
+<h3 id="multiselectopts-icons"><code>MultiSelectOpts::icons</code></h3>
+<pre class="code"><code>pub fn icons(mut self, icons: &amp;[&amp;str]) -&gt; Self</code></pre>
+<p>One icon per item, in item order. Items past the end get no icon.</p>
+<h3 id="multiselectopts-max-chips"><code>MultiSelectOpts::max_chips</code></h3>
+<pre class="code"><code>pub fn max_chips(mut self, max_chips: i32) -&gt; Self</code></pre>
+<p>Chips shown before the <code>+N</code>; CUI defaults to 3.</p>
+<h3 id="choice-badge"><code>Choice::badge</code></h3>
+<pre class="code"><code>pub fn badge(mut self, badge: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A small accent badge beside the title, such as <code>&quot;Popular&quot;</code>.</p>
+<h3 id="radiocardsopts-columns"><code>RadioCardsOpts::columns</code></h3>
+<pre class="code"><code>pub fn columns(mut self, columns: i32) -&gt; Self</code></pre>
+<p>Cards per row; <code>0</code> puts up to 3 in one row and more in 2 columns.</p>
+<h3 id="segmentedopts-icons"><code>SegmentedOpts::icons</code></h3>
+<pre class="code"><code>pub fn icons(mut self, icons: &amp;[&amp;str]) -&gt; Self</code></pre>
+<p>One icon per item, in item order. Items past the end get no icon.</p>
+<h3 id="tagopts-max-tags"><code>TagOpts::max_tags</code></h3>
+<pre class="code"><code>pub fn max_tags(mut self, max_tags: i32) -&gt; Self</code></pre>
+<p>The most tags the field holds; <code>0</code> means no limit.</p>
+<h3 id="timeopts-twelve-hour"><code>TimeOpts::twelve_hour</code></h3>
+<pre class="code"><code>pub fn twelve_hour(mut self, twelve_hour: bool) -&gt; Self</code></pre>
+<p>Shows 1 to 12 with AM and PM; the hour stays 0 to 23.</p>
+<h3 id="timeopts-minute-step"><code>TimeOpts::minute_step</code></h3>
+<pre class="code"><code>pub fn minute_step(mut self, minute_step: i32) -&gt; Self</code></pre>
+<p>Minutes between the entries of the minute column; CUI defaults to 5.</p>
+<h3 id="daterangeopts-no-presets"><code>DateRangeOpts::no_presets</code></h3>
+<pre class="code"><code>pub fn no_presets(mut self, no_presets: bool) -&gt; Self</code></pre>
+<p>Hides the list of preset ranges beside the calendar.</p>
+<h3 id="wheelopts-rows"><code>WheelOpts::rows</code></h3>
+<pre class="code"><code>pub fn rows(mut self, rows: i32) -&gt; Self</code></pre>
+<p>Rows in view, made odd so the selected one sits in the middle; CUI defaults to 5.</p>
+<h3 id="wheelopts-looping"><code>WheelOpts::looping</code></h3>
+<pre class="code"><code>pub fn looping(mut self, looping: bool) -&gt; Self</code></pre>
+<p>The items wrap around: after the last comes the first again.</p>
+<h3 id="wheelopts-join-left"><code>WheelOpts::join_left</code></h3>
+<pre class="code"><code>pub fn join_left(mut self, join_left: bool) -&gt; Self</code></pre>
+<p>Squares off the left end of the selection band, to join a wheel there.</p>
+<h3 id="wheelopts-join-right"><code>WheelOpts::join_right</code></h3>
+<pre class="code"><code>pub fn join_right(mut self, join_right: bool) -&gt; Self</code></pre>
+<p>Squares off the right end of the selection band, to join a wheel there.</p>
 <h2 id="rui-input"><code>rui::input</code></h2>
 <h3 id="key-name"><code>Key::name</code></h3>
 <pre class="code"><code>pub fn name(self) -&gt; &amp;&#x27;static str</code></pre>
@@ -771,6 +858,9 @@
 <h3 id="ui-accordion"><code>Ui::accordion</code></h3>
 <pre class="code"><code>pub fn accordion&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, title: &amp;str, open: &amp;mut bool, f: F)</code></pre>
 <p>A disclosure section, shown while <code>open</code> is true.</p>
+<h3 id="ui-inspector-group"><code>Ui::inspector_group</code></h3>
+<pre class="code"><code>pub fn inspector_group(&amp;mut self, title: &amp;str, open: &amp;mut bool) -&gt; bool</code></pre>
+<p>A folding section header for a property panel; the rows that follow it belong to the group. Returns true while the group is open or animating.</p>
 <h3 id="ui-tree-node"><code>Ui::tree_node</code></h3>
 <pre class="code"><code>pub fn tree_node&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, label: &amp;str, open: &amp;mut bool, opts: TreeOpts, f: F, )</code></pre>
 <p>A tree node whose children are built while <code>open</code> is true.</p>

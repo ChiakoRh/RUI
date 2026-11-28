@@ -1143,6 +1143,90 @@ pub fn color_picker(&mut self, id: &str, value: &mut Color) -> bool
 ```
 A color swatch picker; returns true when the color changed.
 
+### `Ui::prop_color`
+```rust
+pub fn prop_color(&mut self, label: &str, value: &mut Color, opts: PropOpts) -> bool
+```
+A labeled swatch and hex value that opens the color picker; returns true when the color changed.
+
+### `Ui::chip`
+```rust
+pub fn chip(&mut self, label: &str, selected: &mut bool, opts: ChipOpts) -> bool
+```
+A toggleable chip; returns true when it is clicked.
+
+### `Ui::inline_edit`
+```rust
+pub fn inline_edit( &mut self, id: &str, buffer: &mut TextBuffer, opts: InlineEditOpts, ) -> InputResult
+```
+An in-place editable label. The caller owns the buffer, as with [`Ui::input`].
+
+### `Ui::money_input`
+```rust
+pub fn money_input(&mut self, id: &str, value: &mut f64, opts: MoneyOpts) -> bool
+```
+A money field; returns true when the value changed.
+
+### `Ui::multi_select`
+```rust
+pub fn multi_select( &mut self, id: &str, items: &[&str], selected: &mut [bool], opts: MultiSelectOpts, ) -> bool
+```
+A dropdown of checkboxes; `selected` holds one flag per item and is written in place.
+
+### `Ui::otp_input`
+```rust
+pub fn otp_input(&mut self, id: &str, buffer: &mut TextBuffer, length: i32) -> bool
+```
+A one-time-code field with `length` boxes; returns true when every box is filled. The buffer must hold at least `length + 1` bytes.
+
+### `Ui::radio_cards`
+```rust
+pub fn radio_cards( &mut self, id: &str, choices: &[Choice], index: &mut i32, opts: RadioCardsOpts, ) -> bool
+```
+A row of selectable cards; writes the chosen index into `index`.
+
+### `Ui::rating`
+```rust
+pub fn rating(&mut self, id: &str, value: &mut i32, max: i32) -> bool
+```
+A star rating over `0..=max`; returns true when the value changed.
+
+### `Ui::search`
+```rust
+pub fn search(&mut self, id: &str, buffer: &mut TextBuffer, opts: InputOpts) -> InputResult
+```
+A search field with a leading icon and a clear button.
+
+### `Ui::segmented`
+```rust
+pub fn segmented( &mut self, id: &str, items: &[&str], index: &mut i32, opts: SegmentedOpts, ) -> bool
+```
+A segmented control over `items`; writes the chosen index into `index`.
+
+### `Ui::tag_input`
+```rust
+pub fn tag_input(&mut self, id: &str, buffer: &mut TextBuffer, opts: TagOpts) -> bool
+```
+A tag field. The tags live comma separated in `buffer`.
+
+### `Ui::time_picker`
+```rust
+pub fn time_picker( &mut self, id: &str, hour: &mut i32, minute: &mut i32, opts: TimeOpts, ) -> bool
+```
+An hour and minute field; `hour` stays 0..23. Returns true when the time changed.
+
+### `Ui::date_range_picker`
+```rust
+pub fn date_range_picker( &mut self, id: &str, range: &mut DateRange, opts: DateRangeOpts, ) -> bool
+```
+A date range field; `end` is inclusive. Returns true when it changed.
+
+### `Ui::wheel_picker`
+```rust
+pub fn wheel_picker( &mut self, id: &str, items: &[&str], index: &mut i32, opts: WheelOpts, ) -> bool
+```
+A drum of options that drags, scrolls or arrows through `items`; writes the chosen index into `index`.
+
 ### `NumberOpts::step`
 ```rust
 pub fn step(mut self, step: f64) -> Self
@@ -1172,6 +1256,96 @@ Days since 1970-01-01, as `cui_date_to_days`.
 pub fn from_days(days: i32) -> Self
 ```
 The date `days` after 1970-01-01, as `cui_date_from_days`.
+
+### `MoneyOpts::symbol`
+```rust
+pub fn symbol(mut self, symbol: impl Into<String>) -> Self
+```
+The currency symbol before the amount; CUI defaults to `"$"`.
+
+### `MoneyOpts::code`
+```rust
+pub fn code(mut self, code: impl Into<String>) -> Self
+```
+The currency code after the amount, such as `"USD"`.
+
+### `MultiSelectOpts::icons`
+```rust
+pub fn icons(mut self, icons: &[&str]) -> Self
+```
+One icon per item, in item order. Items past the end get no icon.
+
+### `MultiSelectOpts::max_chips`
+```rust
+pub fn max_chips(mut self, max_chips: i32) -> Self
+```
+Chips shown before the `+N`; CUI defaults to 3.
+
+### `Choice::badge`
+```rust
+pub fn badge(mut self, badge: impl Into<String>) -> Self
+```
+A small accent badge beside the title, such as `"Popular"`.
+
+### `RadioCardsOpts::columns`
+```rust
+pub fn columns(mut self, columns: i32) -> Self
+```
+Cards per row; `0` puts up to 3 in one row and more in 2 columns.
+
+### `SegmentedOpts::icons`
+```rust
+pub fn icons(mut self, icons: &[&str]) -> Self
+```
+One icon per item, in item order. Items past the end get no icon.
+
+### `TagOpts::max_tags`
+```rust
+pub fn max_tags(mut self, max_tags: i32) -> Self
+```
+The most tags the field holds; `0` means no limit.
+
+### `TimeOpts::twelve_hour`
+```rust
+pub fn twelve_hour(mut self, twelve_hour: bool) -> Self
+```
+Shows 1 to 12 with AM and PM; the hour stays 0 to 23.
+
+### `TimeOpts::minute_step`
+```rust
+pub fn minute_step(mut self, minute_step: i32) -> Self
+```
+Minutes between the entries of the minute column; CUI defaults to 5.
+
+### `DateRangeOpts::no_presets`
+```rust
+pub fn no_presets(mut self, no_presets: bool) -> Self
+```
+Hides the list of preset ranges beside the calendar.
+
+### `WheelOpts::rows`
+```rust
+pub fn rows(mut self, rows: i32) -> Self
+```
+Rows in view, made odd so the selected one sits in the middle; CUI defaults to 5.
+
+### `WheelOpts::looping`
+```rust
+pub fn looping(mut self, looping: bool) -> Self
+```
+The items wrap around: after the last comes the first again.
+
+### `WheelOpts::join_left`
+```rust
+pub fn join_left(mut self, join_left: bool) -> Self
+```
+Squares off the left end of the selection band, to join a wheel there.
+
+### `WheelOpts::join_right`
+```rust
+pub fn join_right(mut self, join_right: bool) -> Self
+```
+Squares off the right end of the selection band, to join a wheel there.
 
 ## `rui::input`
 
@@ -1480,6 +1654,12 @@ Process steps, with `current` highlighted.
 pub fn accordion<F: FnOnce(&mut Ui)>(&mut self, title: &str, open: &mut bool, f: F)
 ```
 A disclosure section, shown while `open` is true.
+
+### `Ui::inspector_group`
+```rust
+pub fn inspector_group(&mut self, title: &str, open: &mut bool) -> bool
+```
+A folding section header for a property panel; the rows that follow it belong to the group. Returns true while the group is open or animating.
 
 ### `Ui::tree_node`
 ```rust
