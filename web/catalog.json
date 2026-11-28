@@ -59,6 +59,7 @@
   { "id": "dockspace", "title": "Dockspace", "group": "Navigation", "fn": "dockspace", "tags": ["panels", "layout"] },  { "id": "data-grid", "title": "Data grid", "group": "Data", "fn": "data_grid", "tags": ["table", "columns"] },
   { "id": "filter-bar", "title": "Filter bar", "group": "Data", "fn": "filter_bar", "tags": ["chips", "search"] },  { "id": "tree-table", "title": "Tree table", "group": "Data", "fn": "tree_table", "tags": ["tree", "rows"] },
   { "id": "tree-cell", "title": "Tree cell", "group": "Data", "fn": "tree_cell", "tags": ["tree", "folders"] },
+  { "id": "inspector", "title": "Inspector", "group": "Forms", "fn": "inspector", "tags": ["properties", "settings"] },
   { "id": "list", "title": "List", "group": "Data", "fn": "list_item", "tags": ["rows", "selection"] },
   { "id": "metric", "title": "Metric", "group": "Data", "fn": "metric", "tags": ["number", "delta"] },
   { "id": "line-chart", "title": "Line chart", "group": "Charts", "fn": "line_chart", "tags": ["series", "time"] },

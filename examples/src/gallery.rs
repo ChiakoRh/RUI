@@ -12,14 +12,14 @@ use rui::{
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
     Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
     ExpandableTextOpts, FilterField, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts,
-    RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series,
-    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts,
-    Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts,
-    TagStatus, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
-    TocItem, ToggleGroupOpts, Tone, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui,
-    UserMenuOpts, VeilOpts, VizItem, WheelOpts,
+    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, InspectorOpts, Key, KeyCombo, ListItemOpts,
+    MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts,
+    PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts,
+    Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
+    TabsOpts, TagOpts, TagStatus, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem,
+    TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode, TreeTableOpts, TreeTableState,
+    TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -405,6 +405,12 @@ const DEMOS: &[Demo] = &[
         w: 420,
     },
     Demo {
+        id: "inspector",
+        title: "Inspector",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -548,6 +554,14 @@ struct State {
     tree_nodes: Vec<TreeNode>,
     tree_menu: i32,
     folders: [bool; 2],
+    inspector_open: bool,
+    inspector_style: bool,
+    width: f32,
+    columns: i32,
+    margin: [f32; 4],
+    shadow: bool,
+    name: TextBuffer,
+    mode: i32,
 }
 
 impl State {
@@ -645,6 +659,14 @@ impl State {
             },
             tree_menu: -1,
             folders: [true, false],
+            inspector_open: true,
+            inspector_style: true,
+            width: 280.0,
+            columns: 3,
+            margin: [8.0, 12.0, 8.0, 12.0],
+            shadow: true,
+            name: TextBuffer::new("Panel"),
+            mode: 1,
         }
     }
 }
@@ -1340,6 +1362,45 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 ui.tree_cell("p5.rs", 1, false, None, None);
             }
             ui.tree_cell("README.md", 0, false, None, None);
+        }
+        "inspector" => {
+            ui.inspector(
+                "props",
+                InspectorOpts::new()
+                    .width(Size::Px(360.0))
+                    .label_width(110.0),
+                |ui| {
+                    if ui.inspector_group("Layout", &mut state.inspector_open) {
+                        ui.prop_float(
+                            "Width",
+                            &mut state.width,
+                            PropOpts::new().range(0.0, 400.0).suffix("px"),
+                        );
+                        ui.prop_int(
+                            "Columns",
+                            &mut state.columns,
+                            PropOpts::new().range(1.0, 12.0),
+                        );
+                        ui.prop_vec(
+                            "Margin",
+                            &mut state.margin,
+                            PropOpts::new().range(0.0, 48.0),
+                        );
+                    }
+                    ui.inspector_group("Style", &mut state.inspector_style);
+                    if state.inspector_style {
+                        ui.prop_bool("Shadow", &mut state.shadow, PropOpts::new());
+                        ui.prop_text("Name", &mut state.name, PropOpts::new());
+                        ui.prop_enum(
+                            "Mode",
+                            &["Light", "Dark", "System"],
+                            &mut state.mode,
+                            PropOpts::new(),
+                        );
+                        ui.prop_color("Accent", &mut state.accent, PropOpts::new());
+                    }
+                },
+            );
         }
         "list" => {
             ui.list_item(

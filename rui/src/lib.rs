@@ -48,8 +48,8 @@ pub use feedback::{
 pub use font::{Font, FontRole, TextMetrics};
 pub use forms::{
     CheckOpts, ChipOpts, Choice, Date, DateOpts, DateRange, DateRangeOpts, HistogramOpts,
-    InlineEditOpts, InputOpts, InputResult, MoneyOpts, MultiSelectOpts, NumberOpts, PropOpts,
-    RadioCardsOpts, SegmentedOpts, SelectOpts, ShortcutRecorderOpts, SliderOpts, TagOpts,
+    InlineEditOpts, InputOpts, InputResult, InspectorOpts, MoneyOpts, MultiSelectOpts, NumberOpts,
+    PropOpts, RadioCardsOpts, SegmentedOpts, SelectOpts, ShortcutRecorderOpts, SliderOpts, TagOpts,
     TextBuffer, TimeOpts, WheelOpts,
 };
 pub use input::{Key, KeyCombo, Mods};

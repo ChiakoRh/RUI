@@ -6,6 +6,7 @@ use rui_sys as sys;
 use crate::canvas::Color;
 use crate::font::FontRole;
 use crate::input::{Key, KeyCombo, Mods};
+use crate::nav::EndGuard;
 use crate::ui::{ControlSize, Size, Ui};
 
 /// Options for `checkbox`. Mirrors `cui_check_opts`.
@@ -536,6 +537,80 @@ impl<'a> Ui<'a> {
     /// A labeled swatch and hex value that opens the color picker; returns true
     /// when the color changed.
     pub fn prop_color(&mut self, label: &str, value: &mut Color, opts: PropOpts) -> bool {
+        let raw = self.prop_opts_raw(opts);
+        let mut color = value.0;
+        let label = self.arena.cstr(label);
+        let changed = unsafe { sys::cui_prop_color_ex(self.raw, label, &mut color, &raw) };
+        *value = Color(color);
+        changed
+    }
+
+    /// A labeled float row; returns true when it changed.
+    pub fn prop_float(&mut self, label: &str, value: &mut f32, opts: PropOpts) -> bool {
+        let raw = self.prop_opts_raw(opts);
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_prop_float_ex(self.raw, label, value, &raw) }
+    }
+
+    /// A labeled integer row; returns true when it changed.
+    pub fn prop_int(&mut self, label: &str, value: &mut i32, opts: PropOpts) -> bool {
+        let raw = self.prop_opts_raw(opts);
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_prop_int_ex(self.raw, label, value, &raw) }
+    }
+
+    /// A labeled toggle row, a switch by default; returns true when toggled.
+    pub fn prop_bool(&mut self, label: &str, value: &mut bool, opts: PropOpts) -> bool {
+        let raw = self.prop_opts_raw(opts);
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_prop_bool_ex(self.raw, label, value, &raw) }
+    }
+
+    /// A labeled text row edited in place; returns true when it changed.
+    pub fn prop_text(&mut self, label: &str, value: &mut TextBuffer, opts: PropOpts) -> bool {
+        let raw = self.prop_opts_raw(opts);
+        let label = self.arena.cstr(label);
+        let (ptr, cap) = value.raw();
+        unsafe { sys::cui_prop_text_ex(self.raw, label, ptr, cap, &raw) }
+    }
+
+    /// A labeled dropdown over `items`; returns true when the index changed.
+    pub fn prop_enum(
+        &mut self,
+        label: &str,
+        items: &[&str],
+        index: &mut i32,
+        opts: PropOpts,
+    ) -> bool {
+        let raw = self.prop_opts_raw(opts);
+        let items: Vec<*const c_char> = items.iter().map(|item| self.arena.cstr(item)).collect();
+        let label = self.arena.cstr(label);
+        unsafe {
+            sys::cui_prop_enum_ex(
+                self.raw,
+                label,
+                items.as_ptr(),
+                items.len() as i32,
+                index,
+                &raw,
+            )
+        }
+    }
+
+    /// A labeled row of 2, 3 or 4 number fields; returns true when any changed.
+    pub fn prop_vec<const N: usize>(
+        &mut self,
+        label: &str,
+        value: &mut [f32; N],
+        opts: PropOpts,
+    ) -> bool {
+        assert!((2..=4).contains(&N), "prop_vec needs 2, 3 or 4 components");
+        let raw = self.prop_opts_raw(opts);
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_prop_vec_ex(self.raw, label, value.as_mut_ptr(), N as i32, &raw) }
+    }
+
+    fn prop_opts_raw(&mut self, opts: PropOpts) -> sys::cui_prop_opts {
         let mut raw: sys::cui_prop_opts = unsafe { mem::zeroed() };
         raw.min = opts.min;
         raw.max = opts.max;
@@ -546,11 +621,7 @@ impl<'a> Ui<'a> {
         raw.tooltip = self.opt_str(opts.tooltip.as_deref());
         raw.disabled = opts.disabled;
         raw.checkbox = opts.checkbox;
-        let mut color = value.0;
-        let label = self.arena.cstr(label);
-        let changed = unsafe { sys::cui_prop_color_ex(self.raw, label, &mut color, &raw) };
-        *value = Color(color);
-        changed
+        raw
     }
 
     /// A toggleable chip; returns true when it is clicked.
@@ -1037,6 +1108,46 @@ impl PropOpts {
     pub fn checkbox(mut self, checkbox: bool) -> Self {
         self.checkbox = checkbox;
         self
+    }
+}
+
+/// Options for `inspector`. Mirrors `cui_inspector_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct InspectorOpts {
+    width: Size,
+    label_width: f32,
+}
+
+impl InspectorOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// The label column in points; CUI defaults to 38% of the width.
+    pub fn label_width(mut self, label_width: f32) -> Self {
+        self.label_width = label_width;
+        self
+    }
+}
+
+impl Ui<'_> {
+    /// A two-column settings panel of `prop_*` rows. Split it with
+    /// `inspector_group`.
+    pub fn inspector<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: InspectorOpts, f: F) {
+        let mut raw: sys::cui_inspector_opts = unsafe { mem::zeroed() };
+        raw.width = opts.width.raw();
+        raw.label_width = opts.label_width;
+        let id = self.arena.cstr(id);
+        if !unsafe { sys::cui_inspector_begin_ex(self.raw, id, &raw) } {
+            return;
+        }
+        let _guard = EndGuard(sys::cui_inspector_end, self.raw);
+        f(self);
     }
 }
 

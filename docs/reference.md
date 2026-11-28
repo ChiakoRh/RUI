@@ -1323,6 +1323,42 @@ pub fn prop_color(&mut self, label: &str, value: &mut Color, opts: PropOpts) -> 
 ```
 A labeled swatch and hex value that opens the color picker; returns true when the color changed.
 
+### `Ui::prop_float`
+```rust
+pub fn prop_float(&mut self, label: &str, value: &mut f32, opts: PropOpts) -> bool
+```
+A labeled float row; returns true when it changed.
+
+### `Ui::prop_int`
+```rust
+pub fn prop_int(&mut self, label: &str, value: &mut i32, opts: PropOpts) -> bool
+```
+A labeled integer row; returns true when it changed.
+
+### `Ui::prop_bool`
+```rust
+pub fn prop_bool(&mut self, label: &str, value: &mut bool, opts: PropOpts) -> bool
+```
+A labeled toggle row, a switch by default; returns true when toggled.
+
+### `Ui::prop_text`
+```rust
+pub fn prop_text(&mut self, label: &str, value: &mut TextBuffer, opts: PropOpts) -> bool
+```
+A labeled text row edited in place; returns true when it changed.
+
+### `Ui::prop_enum`
+```rust
+pub fn prop_enum( &mut self, label: &str, items: &[&str], index: &mut i32, opts: PropOpts, ) -> bool
+```
+A labeled dropdown over `items`; returns true when the index changed.
+
+### `Ui::prop_vec`
+```rust
+pub fn prop_vec<const N: usize>( &mut self, label: &str, value: &mut [f32; N], opts: PropOpts, ) -> bool
+```
+A labeled row of 2, 3 or 4 number fields; returns true when any changed.
+
 ### `Ui::chip`
 ```rust
 pub fn chip(&mut self, label: &str, selected: &mut bool, opts: ChipOpts) -> bool
@@ -1430,6 +1466,18 @@ Days since 1970-01-01, as `cui_date_to_days`.
 pub fn from_days(days: i32) -> Self
 ```
 The date `days` after 1970-01-01, as `cui_date_from_days`.
+
+### `InspectorOpts::label_width`
+```rust
+pub fn label_width(mut self, label_width: f32) -> Self
+```
+The label column in points; CUI defaults to 38% of the width.
+
+### `Ui::inspector`
+```rust
+pub fn inspector<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: InspectorOpts, f: F)
+```
+A two-column settings panel of `prop_*` rows. Split it with `inspector_group`.
 
 ### `MoneyOpts::symbol`
 ```rust
@@ -2505,19 +2553,19 @@ A node with no parent, no children and no next sibling.
 
 ### `TreeNode::open`
 ```rust
-pub fn open(mut self, open: bool) -> Self
+pub fn open(self, open: bool) -> Self
 ```
 Expanded; the table toggles it when the chevron is clicked.
 
 ### `TreeNode::selected`
 ```rust
-pub fn selected(mut self, selected: bool) -> Self
+pub fn selected(self, selected: bool) -> Self
 ```
 The table sets and clears this as the selection moves.
 
 ### `TreeNode::loading`
 ```rust
-pub fn loading(mut self, loading: bool) -> Self
+pub fn loading(self, loading: bool) -> Self
 ```
 Children are pending: an open node shows a spinner row until cleared.
 

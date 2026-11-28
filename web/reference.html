@@ -692,6 +692,24 @@
 <h3 id="ui-prop-color"><code>Ui::prop_color</code></h3>
 <pre class="code"><code>pub fn prop_color(&amp;mut self, label: &amp;str, value: &amp;mut Color, opts: PropOpts) -&gt; bool</code></pre>
 <p>A labeled swatch and hex value that opens the color picker; returns true when the color changed.</p>
+<h3 id="ui-prop-float"><code>Ui::prop_float</code></h3>
+<pre class="code"><code>pub fn prop_float(&amp;mut self, label: &amp;str, value: &amp;mut f32, opts: PropOpts) -&gt; bool</code></pre>
+<p>A labeled float row; returns true when it changed.</p>
+<h3 id="ui-prop-int"><code>Ui::prop_int</code></h3>
+<pre class="code"><code>pub fn prop_int(&amp;mut self, label: &amp;str, value: &amp;mut i32, opts: PropOpts) -&gt; bool</code></pre>
+<p>A labeled integer row; returns true when it changed.</p>
+<h3 id="ui-prop-bool"><code>Ui::prop_bool</code></h3>
+<pre class="code"><code>pub fn prop_bool(&amp;mut self, label: &amp;str, value: &amp;mut bool, opts: PropOpts) -&gt; bool</code></pre>
+<p>A labeled toggle row, a switch by default; returns true when toggled.</p>
+<h3 id="ui-prop-text"><code>Ui::prop_text</code></h3>
+<pre class="code"><code>pub fn prop_text(&amp;mut self, label: &amp;str, value: &amp;mut TextBuffer, opts: PropOpts) -&gt; bool</code></pre>
+<p>A labeled text row edited in place; returns true when it changed.</p>
+<h3 id="ui-prop-enum"><code>Ui::prop_enum</code></h3>
+<pre class="code"><code>pub fn prop_enum( &amp;mut self, label: &amp;str, items: &amp;[&amp;str], index: &amp;mut i32, opts: PropOpts, ) -&gt; bool</code></pre>
+<p>A labeled dropdown over <code>items</code>; returns true when the index changed.</p>
+<h3 id="ui-prop-vec"><code>Ui::prop_vec</code></h3>
+<pre class="code"><code>pub fn prop_vec&lt;const N: usize&gt;( &amp;mut self, label: &amp;str, value: &amp;mut [f32; N], opts: PropOpts, ) -&gt; bool</code></pre>
+<p>A labeled row of 2, 3 or 4 number fields; returns true when any changed.</p>
 <h3 id="ui-chip"><code>Ui::chip</code></h3>
 <pre class="code"><code>pub fn chip(&amp;mut self, label: &amp;str, selected: &amp;mut bool, opts: ChipOpts) -&gt; bool</code></pre>
 <p>A toggleable chip; returns true when it is clicked.</p>
@@ -746,6 +764,12 @@
 <h3 id="date-from-days"><code>Date::from_days</code></h3>
 <pre class="code"><code>pub fn from_days(days: i32) -&gt; Self</code></pre>
 <p>The date <code>days</code> after 1970-01-01, as <code>cui_date_from_days</code>.</p>
+<h3 id="inspectoropts-label-width"><code>InspectorOpts::label_width</code></h3>
+<pre class="code"><code>pub fn label_width(mut self, label_width: f32) -&gt; Self</code></pre>
+<p>The label column in points; CUI defaults to 38% of the width.</p>
+<h3 id="ui-inspector"><code>Ui::inspector</code></h3>
+<pre class="code"><code>pub fn inspector&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, id: &amp;str, opts: InspectorOpts, f: F)</code></pre>
+<p>A two-column settings panel of <code>prop_*</code> rows. Split it with <code>inspector_group</code>.</p>
 <h3 id="moneyopts-symbol"><code>MoneyOpts::symbol</code></h3>
 <pre class="code"><code>pub fn symbol(mut self, symbol: impl Into&lt;String&gt;) -&gt; Self</code></pre>
 <p>The currency symbol before the amount; CUI defaults to <code>&quot;$&quot;</code>.</p>
@@ -1283,13 +1307,13 @@
 <pre class="code"><code>pub fn new() -&gt; Self</code></pre>
 <p>A node with no parent, no children and no next sibling.</p>
 <h3 id="treenode-open"><code>TreeNode::open</code></h3>
-<pre class="code"><code>pub fn open(mut self, open: bool) -&gt; Self</code></pre>
+<pre class="code"><code>pub fn open(self, open: bool) -&gt; Self</code></pre>
 <p>Expanded; the table toggles it when the chevron is clicked.</p>
 <h3 id="treenode-selected"><code>TreeNode::selected</code></h3>
-<pre class="code"><code>pub fn selected(mut self, selected: bool) -&gt; Self</code></pre>
+<pre class="code"><code>pub fn selected(self, selected: bool) -&gt; Self</code></pre>
 <p>The table sets and clears this as the selection moves.</p>
 <h3 id="treenode-loading"><code>TreeNode::loading</code></h3>
-<pre class="code"><code>pub fn loading(mut self, loading: bool) -&gt; Self</code></pre>
+<pre class="code"><code>pub fn loading(self, loading: bool) -&gt; Self</code></pre>
 <p>Children are pending: an open node shows a spinner row until cleared.</p>
 <h3 id="treetableopts-row-height"><code>TreeTableOpts::row_height</code></h3>
 <pre class="code"><code>pub fn row_height(mut self, row_height: f32) -&gt; Self</code></pre>

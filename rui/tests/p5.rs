@@ -1,6 +1,6 @@
 use rui::{
-    BoxOpts, Context, FilterField, GridColumn, GridOpts, GridState, MenuItemOpts, Size, TextAlign,
-    TextBuffer, TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
+    BoxOpts, Context, FilterField, GridColumn, GridOpts, GridState, InspectorOpts, MenuItemOpts,
+    PropOpts, Size, TextAlign, TextBuffer, TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
 };
 
 const NAMES: [&str; 4] = ["index.rs", "table.rs", "nav.rs", "lib.rs"];
@@ -197,6 +197,61 @@ fn p5_tree_cell_toggles_only_with_input() {
     assert!(!toggled, "no input must not toggle");
     assert!(open, "the open flag is left alone");
     assert!(!leaf_open);
+}
+
+#[test]
+fn p5_inspector_rows_keep_their_values() {
+    let mut ctx = Context::headless(420, 420);
+    let mut open = true;
+    let mut width = 128.0f32;
+    let mut count = 3i32;
+    let mut shadow = true;
+    let mut name = TextBuffer::new("Panel");
+    let mut mode = 1i32;
+    let mut margin = [8.0f32, 12.0, 8.0, 12.0];
+    let mut changed = false;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            ui.inspector("props", InspectorOpts::new().width(Size::Px(360.0)), |ui| {
+                if ui.inspector_group("Layout", &mut open) {
+                    changed |= ui.prop_float(
+                        "Width",
+                        &mut width,
+                        PropOpts::new().range(0.0, 400.0).suffix("px"),
+                    );
+                    changed |= ui.prop_int("Columns", &mut count, PropOpts::new());
+                    changed |= ui.prop_vec("Margin", &mut margin, PropOpts::new());
+                }
+                if ui.inspector_group("Style", &mut open) {
+                    changed |= ui.prop_bool("Shadow", &mut shadow, PropOpts::new());
+                    changed |= ui.prop_text("Name", &mut name, PropOpts::new());
+                    changed |= ui.prop_enum("Mode", &["Light", "Dark"], &mut mode, PropOpts::new());
+                }
+            });
+        });
+    }
+
+    assert!(!changed, "no input must not change a value");
+    assert_eq!(width, 128.0);
+    assert_eq!(count, 3);
+    assert!(shadow);
+    assert_eq!(name.as_str(), "Panel");
+    assert_eq!(mode, 1);
+    assert_eq!(margin, [8.0, 12.0, 8.0, 12.0]);
+
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+#[should_panic(expected = "2, 3 or 4 components")]
+fn p5_prop_vec_rejects_one_component() {
+    let mut ctx = Context::headless(320, 200);
+    let mut one = [1.0f32];
+    ctx.frame(1.0 / 60.0, |ui| {
+        ui.prop_vec("One", &mut one, PropOpts::new());
+    });
 }
 
 #[test]
