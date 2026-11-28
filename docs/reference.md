@@ -1143,6 +1143,18 @@ pub fn color_picker(&mut self, id: &str, value: &mut Color) -> bool
 ```
 A color swatch picker; returns true when the color changed.
 
+### `Ui::password_strength`
+```rust
+pub fn password_strength(&mut self, password: &str) -> i32
+```
+A password strength meter from 0 (weak) to 4 (strong).
+
+### `Ui::shortcut_recorder`
+```rust
+pub fn shortcut_recorder( &mut self, id: &str, combo: &mut KeyCombo, opts: ShortcutRecorderOpts, ) -> bool
+```
+A field that records a key combination on click; Backspace clears it and Esc cancels. Returns true when the combination changed.
+
 ### `Ui::prop_color`
 ```rust
 pub fn prop_color(&mut self, label: &str, value: &mut Color, opts: PropOpts) -> bool
@@ -1348,6 +1360,12 @@ pub fn join_right(mut self, join_right: bool) -> Self
 Squares off the right end of the selection band, to join a wheel there.
 
 ## `rui::input`
+
+### `Key::from_raw`
+```rust
+pub fn from_raw(raw: i32) -> Self
+```
+The key with this `cui_key` value; `Key::None` when it is out of range.
 
 ### `Key::name`
 ```rust
@@ -1801,11 +1819,23 @@ pub fn sheet<F: FnOnce(&mut Ui)>( &mut self, title: &str, open: &mut bool, opts:
 ```
 A panel sliding in from an edge, shown while `open` is true.
 
+### `Ui::command_palette`
+```rust
+pub fn command_palette(&mut self, open: &mut bool, commands: &[Command]) -> i32
+```
+A spotlight-style command palette; returns the chosen command index, or `-1`. Open it from a shortcut and pass `open`.
+
 ### `Ui::alert`
 ```rust
 pub fn alert(&mut self, title: &str, opts: AlertOpts) -> bool
 ```
 An inline alert; returns false once dismissed.
+
+### `Command::group`
+```rust
+pub fn group(mut self, group: impl Into<String>) -> Self
+```
+The heading above a run of commands with the same group, shown while the search is empty.
 
 ## `rui::runtime`
 
@@ -2157,6 +2187,36 @@ pub fn flyout_mark(&mut self)
 ```
 The corner mark on the previous component that says it opens a flyout.
 
+### `Ui::toggle_group`
+```rust
+pub fn toggle_group( &mut self, id: &str, labels: &[&str], values: &mut [bool], opts: ToggleGroupOpts, ) -> bool
+```
+A row of toggles over `values`; returns true when one changed.
+
+### `Ui::confirm_button`
+```rust
+pub fn confirm_button(&mut self, label: &str, opts: ConfirmOpts) -> bool
+```
+A destructive button that arms on the first click and fires on the second; returns true once.
+
+### `Ui::copy_button`
+```rust
+pub fn copy_button(&mut self, id: &str, text: &str) -> bool
+```
+An icon button that copies `text` and confirms with a check; returns true when the copy happened.
+
+### `Ui::hold_button`
+```rust
+pub fn hold_button(&mut self, label: &str, opts: HoldOpts) -> bool
+```
+A button that fills while held and fires when full; returns true once.
+
+### `Ui::split_button`
+```rust
+pub fn split_button( &mut self, label: &str, items: &[&str], opts: SplitButtonOpts, ) -> i32
+```
+A primary action with a menu beside it; returns the chosen menu item, or `-1` when nothing was chosen.
+
 ### `Ui::switch`
 ```rust
 pub fn switch(&mut self, label: &str, value: &mut bool) -> bool
@@ -2180,6 +2240,60 @@ Rectangle of the last widget, for hit testing and tests.
 pub fn last_id(&self) -> Id
 ```
 Id of the last widget, for `tour` targets and `scroll_to`.
+
+### `ToggleGroupOpts::icons`
+```rust
+pub fn icons(mut self, icons: &[&str]) -> Self
+```
+One icon per label, in label order. Labels past the end get no icon.
+
+### `ToggleGroupOpts::exclusive`
+```rust
+pub fn exclusive(mut self, exclusive: bool) -> Self
+```
+Clicking an item turns it on and every other one off, like radio buttons.
+
+### `ToggleGroupOpts::icon_only`
+```rust
+pub fn icon_only(mut self, icon_only: bool) -> Self
+```
+Items that have an icon show only the icon, with the label as tooltip.
+
+### `ConfirmOpts::confirm_label`
+```rust
+pub fn confirm_label(mut self, confirm_label: impl Into<String>) -> Self
+```
+The label the button morphs into; CUI defaults to "Click to confirm".
+
+### `ConfirmOpts::variant`
+```rust
+pub fn variant(mut self, variant: ButtonVariant) -> Self
+```
+The resting look; CUI defaults to secondary.
+
+### `ConfirmOpts::timeout`
+```rust
+pub fn timeout(mut self, timeout: f32) -> Self
+```
+Seconds before it disarms; CUI defaults to 3.
+
+### `HoldOpts::duration`
+```rust
+pub fn duration(mut self, duration: f32) -> Self
+```
+Seconds the button must be held; CUI defaults to 1.2.
+
+### `SplitButtonOpts::variant`
+```rust
+pub fn variant(mut self, variant: ButtonVariant) -> Self
+```
+CUI defaults to primary.
+
+### `SplitButtonOpts::item_icons`
+```rust
+pub fn item_icons(mut self, icons: &[&str]) -> Self
+```
+One icon per menu item, in item order. Items past the end get none.
 
 ## `rui::viz`
 

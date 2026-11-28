@@ -46,8 +46,8 @@ pub use font::{Font, FontRole, TextMetrics};
 pub use forms::{
     CheckOpts, ChipOpts, Choice, Date, DateOpts, DateRange, DateRangeOpts, HistogramOpts,
     InlineEditOpts, InputOpts, InputResult, MoneyOpts, MultiSelectOpts, NumberOpts, PropOpts,
-    RadioCardsOpts, SegmentedOpts, SelectOpts, SliderOpts, TagOpts, TextBuffer, TimeOpts,
-    WheelOpts,
+    RadioCardsOpts, SegmentedOpts, SelectOpts, ShortcutRecorderOpts, SliderOpts, TagOpts,
+    TextBuffer, TimeOpts, WheelOpts,
 };
 pub use input::{Key, KeyCombo, Mods};
 pub use layout::{
@@ -57,13 +57,16 @@ pub use layout::{
 pub use media::{CompareOpts, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, Texture};
 pub use nav::{NavOpts, TreeOpts};
 pub use overlay::{
-    AlertOpts, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side, SpotlightOpts,
-    TourAction, TourOpts, TourStep,
+    AlertOpts, Command, MenuItemOpts, MenuOpts, Placement, PopoverOpts, SheetOpts, Side,
+    SpotlightOpts, TourAction, TourOpts, TourStep,
 };
 pub use runtime::Cursor;
 pub use strings::Strings;
 pub use theme::{Accent, ThemeChoice, ThemeMode};
-pub use ui::{BoxOpts, ButtonOpts, ButtonVariant, ControlSize, Id, Rect, Size, Ui};
+pub use ui::{
+    BoxOpts, ButtonOpts, ButtonVariant, ConfirmOpts, ControlSize, HoldOpts, Id, Rect, Size,
+    SplitButtonOpts, ToggleGroupOpts, Ui,
+};
 pub use viz::{
     BarListOpts, CalendarHeatmapOpts, FunnelOpts, HeatmapOpts, MeterPart, PatternMeterOpts,
     RadarOpts, RingsOpts, SankeyLink, SankeyOpts, ScatterOpts, ScatterSeries, TreemapOpts, VizItem,

@@ -425,6 +425,94 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_flyout_mark(self.raw) };
     }
 
+    /// A row of toggles over `values`; returns true when one changed.
+    pub fn toggle_group(
+        &mut self,
+        id: &str,
+        labels: &[&str],
+        values: &mut [bool],
+        opts: ToggleGroupOpts,
+    ) -> bool {
+        assert!(
+            values.len() >= labels.len(),
+            "toggle_group needs one flag per label"
+        );
+        let mut raw: sys::cui_toggle_group_opts = unsafe { mem::zeroed() };
+        raw.exclusive = opts.exclusive;
+        raw.icon_only = opts.icon_only;
+        raw.size = opts.size.raw();
+        let icons = self.icon_array(opts.icons.as_deref(), labels.len());
+        raw.icons = if opts.icons.is_some() {
+            icons.as_ptr()
+        } else {
+            std::ptr::null()
+        };
+        let labels = self.cstr_array(labels);
+        let id = self.arena.cstr(id);
+        unsafe {
+            sys::cui_toggle_group_ex(
+                self.raw,
+                id,
+                labels.as_ptr(),
+                labels.len() as i32,
+                values.as_mut_ptr(),
+                &raw,
+            )
+        }
+    }
+
+    /// A destructive button that arms on the first click and fires on the
+    /// second; returns true once.
+    pub fn confirm_button(&mut self, label: &str, opts: ConfirmOpts) -> bool {
+        let mut raw: sys::cui_confirm_opts = unsafe { mem::zeroed() };
+        raw.confirm_label = self.opt_str(opts.confirm_label.as_deref());
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.variant = opts.variant.raw();
+        raw.size = opts.size.raw();
+        raw.timeout = opts.timeout;
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_confirm_button_ex(self.raw, label, &raw) }
+    }
+
+    /// An icon button that copies `text` and confirms with a check; returns
+    /// true when the copy happened.
+    pub fn copy_button(&mut self, id: &str, text: &str) -> bool {
+        let id = self.arena.cstr(id);
+        let text = self.arena.cstr(text);
+        unsafe { sys::cui_copy_button(self.raw, id, text) }
+    }
+
+    /// A button that fills while held and fires when full; returns true once.
+    pub fn hold_button(&mut self, label: &str, opts: HoldOpts) -> bool {
+        let mut raw: sys::cui_hold_opts = unsafe { mem::zeroed() };
+        raw.duration = opts.duration;
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.variant = opts.variant.raw();
+        let label = self.arena.cstr(label);
+        unsafe { sys::cui_hold_button_ex(self.raw, label, &raw) }
+    }
+
+    /// A primary action with a menu beside it; returns the chosen menu item, or
+    /// `-1` when nothing was chosen.
+    pub fn split_button(&mut self, label: &str, items: &[&str], opts: SplitButtonOpts) -> i32 {
+        let mut raw: sys::cui_split_button_opts = unsafe { mem::zeroed() };
+        raw.variant = opts.variant.raw();
+        raw.size = opts.size.raw();
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.disabled = opts.disabled;
+        let icons = self.icon_array(opts.item_icons.as_deref(), items.len());
+        raw.item_icons = if opts.item_icons.is_some() {
+            icons.as_ptr()
+        } else {
+            std::ptr::null()
+        };
+        let items = self.cstr_array(items);
+        let label = self.arena.cstr(label);
+        unsafe {
+            sys::cui_split_button_ex(self.raw, label, items.as_ptr(), items.len() as i32, &raw)
+        }
+    }
+
     /// A switch with a label; returns true when it is toggled.
     pub fn switch(&mut self, label: &str, value: &mut bool) -> bool {
         let ptr = self.arena.cstr(label);
@@ -483,5 +571,161 @@ impl Drop for ContainerGuard {
     fn drop(&mut self) {
         // One call ends box, row and column alike.
         unsafe { sys::cui_box_end(self.0) };
+    }
+}
+
+/// Options for `toggle_group`. Mirrors `cui_toggle_group_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ToggleGroupOpts {
+    icons: Option<Vec<String>>,
+    exclusive: bool,
+    icon_only: bool,
+    size: ControlSize,
+}
+
+impl ToggleGroupOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// One icon per label, in label order. Labels past the end get no icon.
+    pub fn icons(mut self, icons: &[&str]) -> Self {
+        self.icons = Some(icons.iter().map(|icon| (*icon).to_string()).collect());
+        self
+    }
+
+    /// Clicking an item turns it on and every other one off, like radio
+    /// buttons.
+    pub fn exclusive(mut self, exclusive: bool) -> Self {
+        self.exclusive = exclusive;
+        self
+    }
+
+    /// Items that have an icon show only the icon, with the label as tooltip.
+    pub fn icon_only(mut self, icon_only: bool) -> Self {
+        self.icon_only = icon_only;
+        self
+    }
+
+    pub fn size(mut self, size: ControlSize) -> Self {
+        self.size = size;
+        self
+    }
+}
+
+/// Options for `confirm_button`. Mirrors `cui_confirm_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ConfirmOpts {
+    confirm_label: Option<String>,
+    icon: Option<String>,
+    variant: ButtonVariant,
+    size: ControlSize,
+    timeout: f32,
+}
+
+impl ConfirmOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The label the button morphs into; CUI defaults to "Click to confirm".
+    pub fn confirm_label(mut self, confirm_label: impl Into<String>) -> Self {
+        self.confirm_label = Some(confirm_label.into());
+        self
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// The resting look; CUI defaults to secondary.
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    pub fn size(mut self, size: ControlSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Seconds before it disarms; CUI defaults to 3.
+    pub fn timeout(mut self, timeout: f32) -> Self {
+        self.timeout = timeout;
+        self
+    }
+}
+
+/// Options for `hold_button`. Mirrors `cui_hold_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct HoldOpts {
+    duration: f32,
+    icon: Option<String>,
+    variant: ButtonVariant,
+}
+
+impl HoldOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Seconds the button must be held; CUI defaults to 1.2.
+    pub fn duration(mut self, duration: f32) -> Self {
+        self.duration = duration;
+        self
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+}
+
+/// Options for `split_button`. Mirrors `cui_split_button_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct SplitButtonOpts {
+    variant: ButtonVariant,
+    size: ControlSize,
+    icon: Option<String>,
+    item_icons: Option<Vec<String>>,
+    disabled: bool,
+}
+
+impl SplitButtonOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// CUI defaults to primary.
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    pub fn size(mut self, size: ControlSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// One icon per menu item, in item order. Items past the end get none.
+    pub fn item_icons(mut self, icons: &[&str]) -> Self {
+        self.item_icons = Some(icons.iter().map(|icon| (*icon).to_string()).collect());
+        self
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
     }
 }

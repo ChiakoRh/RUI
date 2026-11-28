@@ -107,3 +107,56 @@ fn otp_input_needs_room_for_the_terminator() {
         ui.otp_input("otp", &mut code, 6);
     });
 }
+
+#[test]
+fn p2_actions_and_recorders_render() {
+    let mut ctx = Context::headless(720, 500);
+    ctx.set_reduced_motion(true);
+
+    let mut toggles = [true, false, false];
+    let mut fired = false;
+    let mut held = false;
+    let mut copied = false;
+    let mut split = -1;
+    let mut open = false;
+    let mut combo = rui::KeyCombo::new(rui::Mods::CTRL, rui::Key::S);
+    let commands = [
+        rui::Command::new("Save").group("File").shortcut("Ctrl S"),
+        rui::Command::new("Open").group("File"),
+    ];
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            ui.column(BoxOpts::new().pad(12.0).gap(8.0), |ui| {
+                ui.toggle_group(
+                    "toggles",
+                    &["Bold", "Italic", "Underline"],
+                    &mut toggles,
+                    rui::ToggleGroupOpts::new().exclusive(true),
+                );
+                fired |= ui.confirm_button("Delete project", rui::ConfirmOpts::new());
+                held |= ui.hold_button("Erase disk", rui::HoldOpts::new());
+                copied |= ui.copy_button("copy", "rui");
+                split = ui.split_button(
+                    "Deploy",
+                    &["Preview", "Production"],
+                    rui::SplitButtonOpts::new(),
+                );
+                assert_eq!(ui.command_palette(&mut open, &commands), -1);
+                let score = ui.password_strength("correct horse battery staple");
+                assert!((0..=4).contains(&score), "score out of range: {score}");
+                assert!(!ui.shortcut_recorder("rec", &mut combo, rui::ShortcutRecorderOpts::new()));
+            });
+        });
+    }
+
+    assert_eq!(toggles, [true, false, false], "no input must not toggle");
+    assert!(!fired && !held && !copied, "nothing fires without input");
+    assert_eq!(split, -1, "no menu item is chosen without input");
+    assert!(!open, "a closed palette stays closed");
+    assert_eq!(combo, rui::KeyCombo::new(rui::Mods::CTRL, rui::Key::S));
+    assert_eq!(rui::Key::from_raw(0), rui::Key::None);
+    assert_eq!(rui::Key::from_raw(-1), rui::Key::None);
+    assert_eq!(rui::Key::from_raw(68), rui::Key::None);
+    assert_eq!(rui::Key::from_raw(rui::Key::F12 as i32), rui::Key::F12);
+}

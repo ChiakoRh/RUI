@@ -578,6 +578,21 @@ impl<'a> Ui<'a> {
         f(self);
     }
 
+    /// A spotlight-style command palette; returns the chosen command index, or
+    /// `-1`. Open it from a shortcut and pass `open`.
+    pub fn command_palette(&mut self, open: &mut bool, commands: &[Command]) -> i32 {
+        let raw: Vec<sys::cui_command> = commands
+            .iter()
+            .map(|command| sys::cui_command {
+                title: self.arena.cstr(&command.title),
+                icon: self.opt_str(command.icon.as_deref()),
+                group: self.opt_str(command.group.as_deref()),
+                shortcut: self.opt_str(command.shortcut.as_deref()),
+            })
+            .collect();
+        unsafe { sys::cui_command_palette(self.raw, open, raw.as_ptr(), raw.len() as i32) }
+    }
+
     /// An inline alert; returns false once dismissed.
     pub fn alert(&mut self, title: &str, opts: AlertOpts) -> bool {
         let mut raw: sys::cui_alert_opts = unsafe { mem::zeroed() };
@@ -587,5 +602,40 @@ impl<'a> Ui<'a> {
         raw.dismissible = opts.dismissible;
         let title = self.arena.cstr(title);
         unsafe { sys::cui_alert_ex(self.raw, title, &raw) }
+    }
+}
+
+/// One row of a `command_palette`. Mirrors `cui_command`.
+#[derive(Clone, Debug, Default)]
+pub struct Command {
+    title: String,
+    icon: Option<String>,
+    group: Option<String>,
+    shortcut: Option<String>,
+}
+
+impl Command {
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            ..Self::default()
+        }
+    }
+
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// The heading above a run of commands with the same group, shown while the
+    /// search is empty.
+    pub fn group(mut self, group: impl Into<String>) -> Self {
+        self.group = Some(group.into());
+        self
+    }
+
+    pub fn shortcut(mut self, shortcut: impl Into<String>) -> Self {
+        self.shortcut = Some(shortcut.into());
+        self
     }
 }

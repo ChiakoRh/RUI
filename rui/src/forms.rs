@@ -5,6 +5,7 @@ use rui_sys as sys;
 
 use crate::canvas::Color;
 use crate::font::FontRole;
+use crate::input::{Key, KeyCombo, Mods};
 use crate::ui::{ControlSize, Size, Ui};
 
 /// Options for `checkbox`. Mirrors `cui_check_opts`.
@@ -508,6 +509,30 @@ impl<'a> Ui<'a> {
         changed
     }
 
+    /// A password strength meter from 0 (weak) to 4 (strong).
+    pub fn password_strength(&mut self, password: &str) -> i32 {
+        let password = self.arena.cstr(password);
+        unsafe { sys::cui_password_strength(self.raw, password) }
+    }
+
+    /// A field that records a key combination on click; Backspace clears it and
+    /// Esc cancels. Returns true when the combination changed.
+    pub fn shortcut_recorder(
+        &mut self,
+        id: &str,
+        combo: &mut KeyCombo,
+        opts: ShortcutRecorderOpts,
+    ) -> bool {
+        let mut raw: sys::cui_shortcut_recorder_opts = unsafe { mem::zeroed() };
+        raw.placeholder = self.opt_str(opts.placeholder.as_deref());
+        raw.width = opts.width.raw();
+        let mut value = combo.raw();
+        let id = self.arena.cstr(id);
+        let changed = unsafe { sys::cui_shortcut_recorder_ex(self.raw, id, &mut value, &raw) };
+        *combo = KeyCombo::new(Mods(value.mods), Key::from_raw(value.key));
+        changed
+    }
+
     /// A labeled swatch and hex value that opens the color picker; returns true
     /// when the color changed.
     pub fn prop_color(&mut self, label: &str, value: &mut Color, opts: PropOpts) -> bool {
@@ -812,7 +837,11 @@ impl<'a> Ui<'a> {
 
     /// Builds a `count`-long icon pointer array; entries past the given icons
     /// are null so CUI never reads past the end.
-    fn icon_array(&mut self, icons: Option<&[String]>, count: usize) -> Vec<*const c_char> {
+    pub(crate) fn icon_array(
+        &mut self,
+        icons: Option<&[String]>,
+        count: usize,
+    ) -> Vec<*const c_char> {
         let mut pointers = vec![std::ptr::null(); count];
         if let Some(icons) = icons {
             for (slot, icon) in pointers.iter_mut().zip(icons) {
@@ -1425,6 +1454,29 @@ impl WheelOpts {
     /// Squares off the right end of the selection band, to join a wheel there.
     pub fn join_right(mut self, join_right: bool) -> Self {
         self.join_right = join_right;
+        self
+    }
+}
+
+/// Options for `shortcut_recorder`. Mirrors `cui_shortcut_recorder_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ShortcutRecorderOpts {
+    placeholder: Option<String>,
+    width: Size,
+}
+
+impl ShortcutRecorderOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = Some(placeholder.into());
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
         self
     }
 }

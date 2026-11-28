@@ -8,12 +8,13 @@
 
 use rui::{
     icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, ChartOpts,
-    CheckOpts, ChipOpts, Choice, CodeOpts, Color, Context, CounterOpts, Date, DateRange,
-    DateRangeOpts, DiffOpts, FunnelOpts, HeatmapOpts, HistogramOpts, InlineEditOpts, InputOpts,
-    Key, KeyCombo, ListItemOpts, MarkdownOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
-    ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, SegmentedOpts, SelectOpts,
-    Series, Size, SliderOpts, SpinnerOpts, TabsOpts, TagOpts, TextBuffer, Texture, ThemeMode,
-    TickerItem, TickerOpts, TimeOpts, Tone, TreemapOpts, Ui, VizItem, WheelOpts,
+    CheckOpts, ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CounterOpts, Date,
+    DateRange, DateRangeOpts, DiffOpts, FunnelOpts, HeatmapOpts, HistogramOpts, HoldOpts,
+    InlineEditOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts, MetricOpts, Mods,
+    MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts,
+    SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SliderOpts, SpinnerOpts,
+    SplitButtonOpts, TabsOpts, TagOpts, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
+    TimeOpts, ToggleGroupOpts, Tone, TreemapOpts, Ui, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -43,6 +44,42 @@ const DEMOS: &[Demo] = &[
         title: "Flyout mark",
         group: "Actions",
         w: 300,
+    },
+    Demo {
+        id: "toggle-group",
+        title: "Toggle group",
+        group: "Actions",
+        w: 380,
+    },
+    Demo {
+        id: "split-button",
+        title: "Split button",
+        group: "Actions",
+        w: 380,
+    },
+    Demo {
+        id: "confirm-button",
+        title: "Confirm button",
+        group: "Actions",
+        w: 360,
+    },
+    Demo {
+        id: "hold-button",
+        title: "Hold button",
+        group: "Actions",
+        w: 360,
+    },
+    Demo {
+        id: "copy-button",
+        title: "Copy button",
+        group: "Actions",
+        w: 200,
+    },
+    Demo {
+        id: "command-palette",
+        title: "Command palette",
+        group: "Actions",
+        w: 640,
     },
     Demo {
         id: "badge",
@@ -207,6 +244,18 @@ const DEMOS: &[Demo] = &[
         w: 400,
     },
     Demo {
+        id: "password-strength",
+        title: "Password strength",
+        group: "Forms",
+        w: 360,
+    },
+    Demo {
+        id: "shortcut-recorder",
+        title: "Shortcut recorder",
+        group: "Forms",
+        w: 360,
+    },
+    Demo {
         id: "inspector-group",
         title: "Inspector group",
         group: "Foundations",
@@ -349,6 +398,11 @@ struct State {
     month: i32,
     accent: Color,
     transform_open: bool,
+    toggles: [bool; 3],
+    split: i32,
+    palette_open: bool,
+    combo: KeyCombo,
+    password: TextBuffer,
 }
 
 impl State {
@@ -410,6 +464,11 @@ impl State {
             month: 10,
             accent: Color::rgb(96, 132, 240),
             transform_open: true,
+            toggles: [true, false, false],
+            split: -1,
+            palette_open: true,
+            combo: KeyCombo::new(Mods::CTRL | Mods::SHIFT, Key::P),
+            password: TextBuffer::new("correct horse battery staple"),
         }
     }
 }
@@ -711,6 +770,62 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         "inspector-group" => {
             ui.inspector_group("Transform", &mut state.transform_open);
             ui.text("Position, size and rotation");
+        }
+        "toggle-group" => {
+            ui.toggle_group(
+                "toggles",
+                &["Bold", "Italic", "Underline"],
+                &mut state.toggles,
+                ToggleGroupOpts::new(),
+            );
+        }
+        "split-button" => {
+            state.split = ui.split_button(
+                "Deploy",
+                &["Preview", "Production"],
+                SplitButtonOpts::new().icon(icons::ROCKET),
+            );
+        }
+        "confirm-button" => {
+            ui.confirm_button(
+                "Delete project",
+                ConfirmOpts::new()
+                    .variant(ButtonVariant::Danger)
+                    .confirm_label("Really delete"),
+            );
+        }
+        "hold-button" => {
+            ui.hold_button(
+                "Erase disk",
+                HoldOpts::new().variant(ButtonVariant::Danger).duration(1.2),
+            );
+        }
+        "copy-button" => {
+            ui.copy_button(
+                "copy",
+                "rui = { git = \"https://github.com/ChiakoRh/RUI\" }",
+            );
+        }
+        "command-palette" => {
+            let commands = [
+                Command::new("New file").group("File").shortcut("Ctrl N"),
+                Command::new("Open file").group("File").shortcut("Ctrl O"),
+                Command::new("Toggle theme")
+                    .group("View")
+                    .shortcut("Ctrl K"),
+                Command::new("Go to line").group("View").shortcut("Ctrl G"),
+            ];
+            ui.command_palette(&mut state.palette_open, &commands);
+        }
+        "password-strength" => {
+            ui.password_strength(state.password.as_str());
+        }
+        "shortcut-recorder" => {
+            ui.shortcut_recorder(
+                "rec",
+                &mut state.combo,
+                ShortcutRecorderOpts::new().placeholder("Press keys"),
+            );
         }
         "histogram-slider" => {
             ui.histogram_slider(

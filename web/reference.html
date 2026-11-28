@@ -602,6 +602,12 @@
 <h3 id="ui-color-picker"><code>Ui::color_picker</code></h3>
 <pre class="code"><code>pub fn color_picker(&amp;mut self, id: &amp;str, value: &amp;mut Color) -&gt; bool</code></pre>
 <p>A color swatch picker; returns true when the color changed.</p>
+<h3 id="ui-password-strength"><code>Ui::password_strength</code></h3>
+<pre class="code"><code>pub fn password_strength(&amp;mut self, password: &amp;str) -&gt; i32</code></pre>
+<p>A password strength meter from 0 (weak) to 4 (strong).</p>
+<h3 id="ui-shortcut-recorder"><code>Ui::shortcut_recorder</code></h3>
+<pre class="code"><code>pub fn shortcut_recorder( &amp;mut self, id: &amp;str, combo: &amp;mut KeyCombo, opts: ShortcutRecorderOpts, ) -&gt; bool</code></pre>
+<p>A field that records a key combination on click; Backspace clears it and Esc cancels. Returns true when the combination changed.</p>
 <h3 id="ui-prop-color"><code>Ui::prop_color</code></h3>
 <pre class="code"><code>pub fn prop_color(&amp;mut self, label: &amp;str, value: &amp;mut Color, opts: PropOpts) -&gt; bool</code></pre>
 <p>A labeled swatch and hex value that opens the color picker; returns true when the color changed.</p>
@@ -705,6 +711,9 @@
 <pre class="code"><code>pub fn join_right(mut self, join_right: bool) -&gt; Self</code></pre>
 <p>Squares off the right end of the selection band, to join a wheel there.</p>
 <h2 id="rui-input"><code>rui::input</code></h2>
+<h3 id="key-from-raw"><code>Key::from_raw</code></h3>
+<pre class="code"><code>pub fn from_raw(raw: i32) -&gt; Self</code></pre>
+<p>The key with this <code>cui_key</code> value; <code>Key::None</code> when it is out of range.</p>
 <h3 id="key-name"><code>Key::name</code></h3>
 <pre class="code"><code>pub fn name(self) -&gt; &amp;&#x27;static str</code></pre>
 <p>The name CUI prints, such as <code>&quot;Enter&quot;</code> or <code>&quot;K&quot;</code>.</p>
@@ -931,9 +940,15 @@
 <h3 id="ui-sheet"><code>Ui::sheet</code></h3>
 <pre class="code"><code>pub fn sheet&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, title: &amp;str, open: &amp;mut bool, opts: SheetOpts, f: F, )</code></pre>
 <p>A panel sliding in from an edge, shown while <code>open</code> is true.</p>
+<h3 id="ui-command-palette"><code>Ui::command_palette</code></h3>
+<pre class="code"><code>pub fn command_palette(&amp;mut self, open: &amp;mut bool, commands: &amp;[Command]) -&gt; i32</code></pre>
+<p>A spotlight-style command palette; returns the chosen command index, or <code>-1</code>. Open it from a shortcut and pass <code>open</code>.</p>
 <h3 id="ui-alert"><code>Ui::alert</code></h3>
 <pre class="code"><code>pub fn alert(&amp;mut self, title: &amp;str, opts: AlertOpts) -&gt; bool</code></pre>
 <p>An inline alert; returns false once dismissed.</p>
+<h3 id="command-group"><code>Command::group</code></h3>
+<pre class="code"><code>pub fn group(mut self, group: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The heading above a run of commands with the same group, shown while the search is empty.</p>
 <h2 id="rui-runtime"><code>rui::runtime</code></h2>
 <h3 id="ui-make-id"><code>Ui::make_id</code></h3>
 <pre class="code"><code>pub fn make_id(&amp;self, text: &amp;str) -&gt; Id</code></pre>
@@ -1109,6 +1124,21 @@
 <h3 id="ui-flyout-mark"><code>Ui::flyout_mark</code></h3>
 <pre class="code"><code>pub fn flyout_mark(&amp;mut self)</code></pre>
 <p>The corner mark on the previous component that says it opens a flyout.</p>
+<h3 id="ui-toggle-group"><code>Ui::toggle_group</code></h3>
+<pre class="code"><code>pub fn toggle_group( &amp;mut self, id: &amp;str, labels: &amp;[&amp;str], values: &amp;mut [bool], opts: ToggleGroupOpts, ) -&gt; bool</code></pre>
+<p>A row of toggles over <code>values</code>; returns true when one changed.</p>
+<h3 id="ui-confirm-button"><code>Ui::confirm_button</code></h3>
+<pre class="code"><code>pub fn confirm_button(&amp;mut self, label: &amp;str, opts: ConfirmOpts) -&gt; bool</code></pre>
+<p>A destructive button that arms on the first click and fires on the second; returns true once.</p>
+<h3 id="ui-copy-button"><code>Ui::copy_button</code></h3>
+<pre class="code"><code>pub fn copy_button(&amp;mut self, id: &amp;str, text: &amp;str) -&gt; bool</code></pre>
+<p>An icon button that copies <code>text</code> and confirms with a check; returns true when the copy happened.</p>
+<h3 id="ui-hold-button"><code>Ui::hold_button</code></h3>
+<pre class="code"><code>pub fn hold_button(&amp;mut self, label: &amp;str, opts: HoldOpts) -&gt; bool</code></pre>
+<p>A button that fills while held and fires when full; returns true once.</p>
+<h3 id="ui-split-button"><code>Ui::split_button</code></h3>
+<pre class="code"><code>pub fn split_button( &amp;mut self, label: &amp;str, items: &amp;[&amp;str], opts: SplitButtonOpts, ) -&gt; i32</code></pre>
+<p>A primary action with a menu beside it; returns the chosen menu item, or <code>-1</code> when nothing was chosen.</p>
 <h3 id="ui-switch"><code>Ui::switch</code></h3>
 <pre class="code"><code>pub fn switch(&amp;mut self, label: &amp;str, value: &amp;mut bool) -&gt; bool</code></pre>
 <p>A switch with a label; returns true when it is toggled.</p>
@@ -1121,6 +1151,33 @@
 <h3 id="ui-last-id"><code>Ui::last_id</code></h3>
 <pre class="code"><code>pub fn last_id(&amp;self) -&gt; Id</code></pre>
 <p>Id of the last widget, for <code>tour</code> targets and <code>scroll_to</code>.</p>
+<h3 id="togglegroupopts-icons"><code>ToggleGroupOpts::icons</code></h3>
+<pre class="code"><code>pub fn icons(mut self, icons: &amp;[&amp;str]) -&gt; Self</code></pre>
+<p>One icon per label, in label order. Labels past the end get no icon.</p>
+<h3 id="togglegroupopts-exclusive"><code>ToggleGroupOpts::exclusive</code></h3>
+<pre class="code"><code>pub fn exclusive(mut self, exclusive: bool) -&gt; Self</code></pre>
+<p>Clicking an item turns it on and every other one off, like radio buttons.</p>
+<h3 id="togglegroupopts-icon-only"><code>ToggleGroupOpts::icon_only</code></h3>
+<pre class="code"><code>pub fn icon_only(mut self, icon_only: bool) -&gt; Self</code></pre>
+<p>Items that have an icon show only the icon, with the label as tooltip.</p>
+<h3 id="confirmopts-confirm-label"><code>ConfirmOpts::confirm_label</code></h3>
+<pre class="code"><code>pub fn confirm_label(mut self, confirm_label: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The label the button morphs into; CUI defaults to &quot;Click to confirm&quot;.</p>
+<h3 id="confirmopts-variant"><code>ConfirmOpts::variant</code></h3>
+<pre class="code"><code>pub fn variant(mut self, variant: ButtonVariant) -&gt; Self</code></pre>
+<p>The resting look; CUI defaults to secondary.</p>
+<h3 id="confirmopts-timeout"><code>ConfirmOpts::timeout</code></h3>
+<pre class="code"><code>pub fn timeout(mut self, timeout: f32) -&gt; Self</code></pre>
+<p>Seconds before it disarms; CUI defaults to 3.</p>
+<h3 id="holdopts-duration"><code>HoldOpts::duration</code></h3>
+<pre class="code"><code>pub fn duration(mut self, duration: f32) -&gt; Self</code></pre>
+<p>Seconds the button must be held; CUI defaults to 1.2.</p>
+<h3 id="splitbuttonopts-variant"><code>SplitButtonOpts::variant</code></h3>
+<pre class="code"><code>pub fn variant(mut self, variant: ButtonVariant) -&gt; Self</code></pre>
+<p>CUI defaults to primary.</p>
+<h3 id="splitbuttonopts-item-icons"><code>SplitButtonOpts::item_icons</code></h3>
+<pre class="code"><code>pub fn item_icons(mut self, icons: &amp;[&amp;str]) -&gt; Self</code></pre>
+<p>One icon per menu item, in item order. Items past the end get none.</p>
 <h2 id="rui-viz"><code>rui::viz</code></h2>
 <h3 id="vizitem-color"><code>VizItem::color</code></h3>
 <pre class="code"><code>pub fn color(mut self, color: Color) -&gt; Self</code></pre>
