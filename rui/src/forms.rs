@@ -1111,6 +1111,143 @@ impl PropOpts {
     }
 }
 
+/// One row of a `kv_editor`. Mirrors `cui_kv_pair`; the strings are edited in
+/// place and always NUL-terminated.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct KvPair {
+    key: [u8; 64],
+    value: [u8; 256],
+    pub enabled: bool,
+    pub secret: bool,
+}
+
+impl Default for KvPair {
+    fn default() -> Self {
+        Self::new("", "")
+    }
+}
+
+impl KvPair {
+    /// A pair with a key and a value, both cut to fit and NUL-terminated.
+    pub fn new(key: &str, value: &str) -> Self {
+        let mut pair = Self {
+            key: [0; 64],
+            value: [0; 256],
+            enabled: true,
+            secret: false,
+        };
+        put(&mut pair.key, key);
+        put(&mut pair.value, value);
+        pair
+    }
+
+    pub fn key(&self) -> &str {
+        text(&self.key)
+    }
+
+    pub fn value(&self) -> &str {
+        text(&self.value)
+    }
+}
+
+fn put(buf: &mut [u8], text: &str) {
+    let bytes = text.as_bytes();
+    let len = bytes.len().min(buf.len() - 1);
+    buf[..len].copy_from_slice(&bytes[..len]);
+    buf[len] = 0;
+}
+
+fn text(buf: &[u8]) -> &str {
+    let end = buf.iter().position(|byte| *byte == 0).unwrap_or(buf.len());
+    std::str::from_utf8(&buf[..end]).unwrap_or("")
+}
+
+/// Options for `kv_editor`. Mirrors `cui_kv_editor_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct KvEditorOpts {
+    key_placeholder: Option<String>,
+    value_placeholder: Option<String>,
+    no_toggles: bool,
+    no_secrets: bool,
+    read_only: bool,
+    width: Size,
+}
+
+impl KvEditorOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn key_placeholder(mut self, text: impl Into<String>) -> Self {
+        self.key_placeholder = Some(text.into());
+        self
+    }
+
+    pub fn value_placeholder(mut self, text: impl Into<String>) -> Self {
+        self.value_placeholder = Some(text.into());
+        self
+    }
+
+    /// No checkboxes: every pair counts as on.
+    pub fn no_toggles(mut self, no_toggles: bool) -> Self {
+        self.no_toggles = no_toggles;
+        self
+    }
+
+    /// No eye button on secret rows.
+    pub fn no_secrets(mut self, no_secrets: bool) -> Self {
+        self.no_secrets = no_secrets;
+        self
+    }
+
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+}
+
+impl Ui<'_> {
+    /// A key-value editor with a row per pair, an add row and a remove button.
+    /// `count` is how many pairs are in use; returns true when anything
+    /// changed. `pairs.len()` is the capacity.
+    pub fn kv_editor(
+        &mut self,
+        id: &str,
+        pairs: &mut [KvPair],
+        count: &mut i32,
+        opts: KvEditorOpts,
+    ) -> bool {
+        assert!(
+            *count >= 0 && *count as usize <= pairs.len(),
+            "kv_editor needs count within the pair capacity"
+        );
+        let mut raw: sys::cui_kv_editor_opts = unsafe { mem::zeroed() };
+        raw.key_placeholder = self.opt_str(opts.key_placeholder.as_deref());
+        raw.value_placeholder = self.opt_str(opts.value_placeholder.as_deref());
+        raw.no_toggles = opts.no_toggles;
+        raw.no_secrets = opts.no_secrets;
+        raw.read_only = opts.read_only;
+        raw.width = opts.width.raw();
+        let id = self.arena.cstr(id);
+        unsafe {
+            sys::cui_kv_editor_ex(
+                self.raw,
+                id,
+                pairs.as_mut_ptr().cast(),
+                count,
+                pairs.len() as i32,
+                &raw,
+            )
+        }
+    }
+}
+
 /// Options for `inspector`. Mirrors `cui_inspector_opts`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct InspectorOpts {

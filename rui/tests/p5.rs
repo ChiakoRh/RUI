@@ -1,6 +1,7 @@
 use rui::{
-    BoxOpts, Context, FilterField, GridColumn, GridOpts, GridState, InspectorOpts, MenuItemOpts,
-    PropOpts, Size, TextAlign, TextBuffer, TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
+    BoxOpts, Context, FilterField, GridColumn, GridOpts, GridState, InspectorOpts, KvEditorOpts,
+    KvPair, MenuItemOpts, PropOpts, Size, TextAlign, TextBuffer, TreeEvents, TreeNode,
+    TreeTableOpts, TreeTableState,
 };
 
 const NAMES: [&str; 4] = ["index.rs", "table.rs", "nav.rs", "lib.rs"];
@@ -242,6 +243,41 @@ fn p5_inspector_rows_keep_their_values() {
 
     let (vertices, commands) = ctx.draw_counts();
     assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+fn p5_kv_editor_keeps_its_pairs() {
+    let mut ctx = Context::headless(520, 320);
+    let mut pairs = [
+        KvPair::new("Accept", "application/json"),
+        KvPair::new("Authorization", "secret"),
+    ];
+    pairs[1].secret = true;
+    let mut count = 2i32;
+    let mut changed = true;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            changed = ui.kv_editor("headers", &mut pairs, &mut count, KvEditorOpts::new());
+        });
+    }
+
+    assert!(!changed, "no input must not change a pair");
+    assert_eq!(count, 2);
+    assert_eq!(pairs[0].key(), "Accept");
+    assert_eq!(pairs[0].value(), "application/json");
+    assert!(pairs[0].enabled && pairs[1].secret);
+}
+
+#[test]
+#[should_panic(expected = "within the pair capacity")]
+fn p5_kv_editor_guards_the_count() {
+    let mut ctx = Context::headless(320, 200);
+    let mut pairs = [KvPair::default()];
+    let mut count = 3i32;
+    ctx.frame(1.0 / 60.0, |ui| {
+        ui.kv_editor("kv", &mut pairs, &mut count, KvEditorOpts::new());
+    });
 }
 
 #[test]

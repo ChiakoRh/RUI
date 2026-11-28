@@ -1467,6 +1467,30 @@ pub fn from_days(days: i32) -> Self
 ```
 The date `days` after 1970-01-01, as `cui_date_from_days`.
 
+### `KvPair::new`
+```rust
+pub fn new(key: &str, value: &str) -> Self
+```
+A pair with a key and a value, both cut to fit and NUL-terminated.
+
+### `KvEditorOpts::no_toggles`
+```rust
+pub fn no_toggles(mut self, no_toggles: bool) -> Self
+```
+No checkboxes: every pair counts as on.
+
+### `KvEditorOpts::no_secrets`
+```rust
+pub fn no_secrets(mut self, no_secrets: bool) -> Self
+```
+No eye button on secret rows.
+
+### `Ui::kv_editor`
+```rust
+pub fn kv_editor( &mut self, id: &str, pairs: &mut [KvPair], count: &mut i32, opts: KvEditorOpts, ) -> bool
+```
+A key-value editor with a row per pair, an add row and a remove button. `count` is how many pairs are in use; returns true when anything changed. `pairs.len()` is the capacity.
+
 ### `InspectorOpts::label_width`
 ```rust
 pub fn label_width(mut self, label_width: f32) -> Self

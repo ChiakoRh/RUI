@@ -40,7 +40,9 @@
 <h2>Example</h2>
 <pre class="code"><code>    ui.inspector(
         &quot;props&quot;,
-        InspectorOpts::new().width(Size::Px(360.0)).label_width(110.0),
+        InspectorOpts::new()
+            .width(Size::Px(360.0))
+            .label_width(110.0),
         |ui| {
             if ui.inspector_group(&quot;Layout&quot;, &amp;mut state.inspector_open) {
                 ui.prop_float(
@@ -48,7 +50,11 @@
                     &amp;mut state.width,
                     PropOpts::new().range(0.0, 400.0).suffix(&quot;px&quot;),
                 );
-                ui.prop_int(&quot;Columns&quot;, &amp;mut state.columns, PropOpts::new().range(1.0, 12.0));
+                ui.prop_int(
+                    &quot;Columns&quot;,
+                    &amp;mut state.columns,
+                    PropOpts::new().range(1.0, 12.0),
+                );
                 ui.prop_vec(
                     &quot;Margin&quot;,
                     &amp;mut state.margin,

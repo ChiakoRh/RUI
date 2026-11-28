@@ -12,10 +12,10 @@ use rui::{
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
     Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
     ExpandableTextOpts, FilterField, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, InspectorOpts, Key, KeyCombo, ListItemOpts,
-    MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts,
-    PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts,
-    Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, InspectorOpts, Key, KeyCombo, KvEditorOpts,
+    KvPair, ListItemOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
+    ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts,
+    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
     SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
     TabsOpts, TagOpts, TagStatus, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem,
     TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode, TreeTableOpts, TreeTableState,
@@ -411,6 +411,12 @@ const DEMOS: &[Demo] = &[
         w: 420,
     },
     Demo {
+        id: "kv-editor",
+        title: "Key-value editor",
+        group: "Forms",
+        w: 560,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -562,6 +568,8 @@ struct State {
     shadow: bool,
     name: TextBuffer,
     mode: i32,
+    headers: [KvPair; 4],
+    header_count: i32,
 }
 
 impl State {
@@ -667,6 +675,13 @@ impl State {
             shadow: true,
             name: TextBuffer::new("Panel"),
             mode: 1,
+            headers: [
+                KvPair::new("Accept", "application/json"),
+                KvPair::new("Authorization", "Bearer ..."),
+                KvPair::default(),
+                KvPair::default(),
+            ],
+            header_count: 2,
         }
     }
 }
@@ -1400,6 +1415,16 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                         ui.prop_color("Accent", &mut state.accent, PropOpts::new());
                     }
                 },
+            );
+        }
+        "kv-editor" => {
+            ui.kv_editor(
+                "headers",
+                &mut state.headers,
+                &mut state.header_count,
+                KvEditorOpts::new()
+                    .key_placeholder("Header")
+                    .value_placeholder("Value"),
             );
         }
         "list" => {

@@ -764,6 +764,18 @@
 <h3 id="date-from-days"><code>Date::from_days</code></h3>
 <pre class="code"><code>pub fn from_days(days: i32) -&gt; Self</code></pre>
 <p>The date <code>days</code> after 1970-01-01, as <code>cui_date_from_days</code>.</p>
+<h3 id="kvpair-new"><code>KvPair::new</code></h3>
+<pre class="code"><code>pub fn new(key: &amp;str, value: &amp;str) -&gt; Self</code></pre>
+<p>A pair with a key and a value, both cut to fit and NUL-terminated.</p>
+<h3 id="kveditoropts-no-toggles"><code>KvEditorOpts::no_toggles</code></h3>
+<pre class="code"><code>pub fn no_toggles(mut self, no_toggles: bool) -&gt; Self</code></pre>
+<p>No checkboxes: every pair counts as on.</p>
+<h3 id="kveditoropts-no-secrets"><code>KvEditorOpts::no_secrets</code></h3>
+<pre class="code"><code>pub fn no_secrets(mut self, no_secrets: bool) -&gt; Self</code></pre>
+<p>No eye button on secret rows.</p>
+<h3 id="ui-kv-editor"><code>Ui::kv_editor</code></h3>
+<pre class="code"><code>pub fn kv_editor( &amp;mut self, id: &amp;str, pairs: &amp;mut [KvPair], count: &amp;mut i32, opts: KvEditorOpts, ) -&gt; bool</code></pre>
+<p>A key-value editor with a row per pair, an add row and a remove button. <code>count</code> is how many pairs are in use; returns true when anything changed. <code>pairs.len()</code> is the capacity.</p>
 <h3 id="inspectoropts-label-width"><code>InspectorOpts::label_width</code></h3>
 <pre class="code"><code>pub fn label_width(mut self, label_width: f32) -&gt; Self</code></pre>
 <p>The label column in points; CUI defaults to 38% of the width.</p>
