@@ -1,4 +1,7 @@
-use rui::{BoxOpts, Context, FilterField, GridColumn, GridOpts, GridState, TextAlign, TextBuffer};
+use rui::{
+    BoxOpts, Context, FilterField, GridColumn, GridOpts, GridState, MenuItemOpts, Size, TextAlign,
+    TextBuffer, TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
+};
 
 const NAMES: [&str; 4] = ["index.rs", "table.rs", "nav.rs", "lib.rs"];
 
@@ -86,6 +89,114 @@ fn p5_filter_bar_renders() {
     assert!(!changed, "no input must not change a filter");
     assert_eq!(selected, [0, 0]);
     assert_eq!(search.as_str(), "");
+}
+
+#[test]
+fn p5_tree_table_renders_and_copies_events() {
+    let mut ctx = Context::headless(600, 320);
+    ctx.set_reduced_motion(true);
+
+    // 0 src -> 1 nav.rs, 2 table.rs; 1 nav.rs -> 3 dockspace.rs
+    let mut nodes = [TreeNode::new(); 4];
+    nodes[0].first_child = 1;
+    nodes[0] = nodes[0].open(true);
+    nodes[1].parent = 0;
+    nodes[1].first_child = 3;
+    nodes[1].next_sibling = 2;
+    nodes[1] = nodes[1].open(true);
+    nodes[2].parent = 0;
+    nodes[3].parent = 1;
+
+    let mut state = TreeTableState::new();
+    let mut menu_node = -1;
+    let mut events = TreeEvents::default();
+    let columns = [
+        GridColumn::new("Name").width(260.0),
+        GridColumn::new("Lines").width(80.0).align(TextAlign::End),
+    ];
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            events = ui.tree_table(
+                "files",
+                &columns,
+                &mut nodes,
+                &mut state,
+                TreeTableOpts::new().height(Size::Px(220.0)).guides(true),
+                |ui, node, _depth| {
+                    ui.tree_table_name(
+                        ["src", "nav.rs", "table.rs", "dock.rs"][node as usize],
+                        None,
+                    );
+                    ui.grid_cell_text("10");
+                },
+            );
+            assert!(
+                !ui.tree_table_menu("files", &mut menu_node, |ui| {
+                    ui.menu_item("Rename", MenuItemOpts::new());
+                }),
+                "no input must not open the menu"
+            );
+        });
+    }
+
+    assert_eq!(events.activated, -1);
+    assert_eq!(events.expanded, -1);
+    assert_eq!(events.collapsed, -1);
+    assert!(events.load.is_empty() && events.dropped.is_empty());
+    assert!(!events.selection_changed);
+    assert_eq!(state.cursor, -1);
+    assert!(nodes[0].is_open() && nodes[1].is_open());
+
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+fn p5_tree_menu_stays_closed_without_input() {
+    let mut ctx = Context::headless(400, 240);
+    let mut nodes = [TreeNode::new().open(true), TreeNode::new()];
+    nodes[0].first_child = 1;
+    nodes[1].parent = 0;
+    let mut state = TreeTableState::new();
+    let mut node = -1;
+    let columns = [GridColumn::new("Name")];
+
+    ctx.frame(1.0 / 60.0, |ui| {
+        ui.tree_table(
+            "t",
+            &columns,
+            &mut nodes,
+            &mut state,
+            TreeTableOpts::new(),
+            |ui, _, _| ui.tree_table_name("row", None),
+        );
+        let open = ui.tree_table_menu("t", &mut node, |ui| {
+            ui.menu_item("Delete", MenuItemOpts::new());
+        });
+        assert!(!open);
+    });
+}
+
+#[test]
+fn p5_tree_cell_toggles_only_with_input() {
+    let mut ctx = Context::headless(400, 240);
+    let mut open = true;
+    let mut leaf_open = false;
+    let mut toggled = false;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            toggled |= ui.tree_cell("src", 0, true, Some(&mut open), None);
+            let leaf = ui.tree_cell("lib.rs", 1, false, None, None);
+            assert!(!leaf);
+            toggled |= ui.tree_cell("src", 0, true, Some(&mut leaf_open), None);
+        });
+    }
+
+    assert!(!toggled, "no input must not toggle");
+    assert!(open, "the open flag is left alone");
+    assert!(!leaf_open);
 }
 
 #[test]

@@ -972,6 +972,9 @@
 <h3 id="ui-tree-node"><code>Ui::tree_node</code></h3>
 <pre class="code"><code>pub fn tree_node&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, label: &amp;str, open: &amp;mut bool, opts: TreeOpts, f: F, )</code></pre>
 <p>A tree node whose children are built while <code>open</code> is true.</p>
+<h3 id="ui-tree-cell"><code>Ui::tree_cell</code></h3>
+<pre class="code"><code>pub fn tree_cell( &amp;mut self, label: &amp;str, depth: i32, has_children: bool, open: Option&lt;&amp;mut bool&gt;, icon: Option&lt;&amp;str&gt;, ) -&gt; bool</code></pre>
+<p>One tree row without a table: indentation, chevron, icon and label. Returns true when <code>open</code> was toggled. Pass a null <code>open</code> for a leaf row.</p>
 <h3 id="ui-tree-clicked"><code>Ui::tree_clicked</code></h3>
 <pre class="code"><code>pub fn tree_clicked(&amp;self) -&gt; bool</code></pre>
 <p>Whether the node created by the last <code>tree_node</code> was clicked.</p>
@@ -1276,6 +1279,39 @@
 <h3 id="filterfield-options"><code>FilterField::options</code></h3>
 <pre class="code"><code>pub fn options(mut self, options: &amp;[&amp;str]) -&gt; Self</code></pre>
 <p>The values behind the chip; at most 32, one bit each.</p>
+<h3 id="treenode-new"><code>TreeNode::new</code></h3>
+<pre class="code"><code>pub fn new() -&gt; Self</code></pre>
+<p>A node with no parent, no children and no next sibling.</p>
+<h3 id="treenode-open"><code>TreeNode::open</code></h3>
+<pre class="code"><code>pub fn open(mut self, open: bool) -&gt; Self</code></pre>
+<p>Expanded; the table toggles it when the chevron is clicked.</p>
+<h3 id="treenode-selected"><code>TreeNode::selected</code></h3>
+<pre class="code"><code>pub fn selected(mut self, selected: bool) -&gt; Self</code></pre>
+<p>The table sets and clears this as the selection moves.</p>
+<h3 id="treenode-loading"><code>TreeNode::loading</code></h3>
+<pre class="code"><code>pub fn loading(mut self, loading: bool) -&gt; Self</code></pre>
+<p>Children are pending: an open node shows a spinner row until cleared.</p>
+<h3 id="treetableopts-row-height"><code>TreeTableOpts::row_height</code></h3>
+<pre class="code"><code>pub fn row_height(mut self, row_height: f32) -&gt; Self</code></pre>
+<p>Row height in points; CUI defaults to 32.</p>
+<h3 id="treetableopts-root"><code>TreeTableOpts::root</code></h3>
+<pre class="code"><code>pub fn root(mut self, root: i32) -&gt; Self</code></pre>
+<p>The first top-level node; CUI defaults to <code>0</code>.</p>
+<h3 id="treetableopts-guides"><code>TreeTableOpts::guides</code></h3>
+<pre class="code"><code>pub fn guides(mut self, guides: bool) -&gt; Self</code></pre>
+<p>Quiet vertical lines for each indentation level.</p>
+<h3 id="treetableopts-draggable"><code>TreeTableOpts::draggable</code></h3>
+<pre class="code"><code>pub fn draggable(mut self, draggable: bool) -&gt; Self</code></pre>
+<p>Rows drag to move nodes; the drop arrives in <code>TreeEvents</code>.</p>
+<h3 id="ui-tree-table"><code>Ui::tree_table</code></h3>
+<pre class="code"><code>pub fn tree_table&lt;F: FnMut(&amp;mut Ui, i32, i32)&gt;( &amp;mut self, id: &amp;str, columns: &amp;[GridColumn], nodes: &amp;mut [TreeNode], state: &amp;mut TreeTableState, opts: TreeTableOpts, mut f: F, ) -&gt; TreeEvents</code></pre>
+<p>A scrollable table whose first column is a tree. The closure runs once per visible node with its index and depth; start each row with <code>tree_table_name</code>, then add <code>grid_cell*</code> cells. Returns what happened.  <code>cui_tree_table_opts</code> also has type-ahead <code>label</code> and a <code>can_drop</code> veto callback; both are C function pointers and are not exposed yet.</p>
+<h3 id="ui-tree-table-name"><code>Ui::tree_table_name</code></h3>
+<pre class="code"><code>pub fn tree_table_name(&amp;mut self, label: &amp;str, icon: Option&lt;&amp;str&gt;)</code></pre>
+<p>The first cell of the current tree row: indentation, chevron, icon and name.</p>
+<h3 id="ui-tree-table-menu"><code>Ui::tree_table_menu</code></h3>
+<pre class="code"><code>pub fn tree_table_menu&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, id: &amp;str, node: &amp;mut i32, f: F) -&gt; bool</code></pre>
+<p>The context menu of a <code>tree_table</code>, after it ended. Returns true when the menu was open; <code>node</code> is the node it was opened for.</p>
 <h3 id="ui-data-grid"><code>Ui::data_grid</code></h3>
 <pre class="code"><code>pub fn data_grid&lt;F: FnMut(&amp;mut Ui, i32, bool)&gt;( &amp;mut self, id: &amp;str, columns: &amp;[GridColumn], rows: i32, state: &amp;mut GridState, opts: GridOpts, mut f: F, )</code></pre>
 <p>A scrollable data grid with resizable columns. The closure runs once per visible row with its index and whether it was clicked; build the row&#x27;s cells with <code>grid_cell</code>, <code>grid_cell_text</code> or <code>grid_cell_edit</code>.</p>

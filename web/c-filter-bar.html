@@ -42,12 +42,7 @@
         FilterField::new(&quot;Status&quot;).options(&amp;[&quot;Open&quot;, &quot;Merged&quot;, &quot;Closed&quot;]),
         FilterField::new(&quot;Owner&quot;).options(&amp;[&quot;Ada&quot;, &quot;Grace&quot;, &quot;Alan&quot;]),
     ];
-    ui.filter_bar(
-        &quot;filters&quot;,
-        &amp;fields,
-        &amp;mut state.filters,
-        &amp;mut state.search,
-    );</code></pre>
+    ui.filter_bar(&quot;filters&quot;, &amp;fields, &amp;mut state.filters, &amp;mut state.search);</code></pre>
 <p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
 <p><a href="reference.html#ui-filter-bar">All methods on <code>Ui</code></a></p>
 </div>

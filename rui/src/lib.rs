@@ -68,7 +68,10 @@ pub use overlay::{
 };
 pub use runtime::Cursor;
 pub use strings::Strings;
-pub use table::{FilterField, GridColumn, GridOpts, GridSort, GridState};
+pub use table::{
+    DropWhere, FilterField, GridColumn, GridOpts, GridSort, GridState, TreeEvents, TreeNode,
+    TreeTableOpts, TreeTableState,
+};
 pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use ui::{
     BoxOpts, ButtonOpts, ButtonVariant, ConfirmOpts, ControlSize, HoldOpts, Id, Rect, Size,

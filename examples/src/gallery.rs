@@ -18,7 +18,8 @@ use rui::{
     ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts,
     Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts,
     TagStatus, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
-    TocItem, ToggleGroupOpts, Tone, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
+    TocItem, ToggleGroupOpts, Tone, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui,
+    UserMenuOpts, VeilOpts, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -392,6 +393,18 @@ const DEMOS: &[Demo] = &[
         w: 560,
     },
     Demo {
+        id: "tree-table",
+        title: "Tree table",
+        group: "Data",
+        w: 620,
+    },
+    Demo {
+        id: "tree-cell",
+        title: "Tree cell",
+        group: "Data",
+        w: 420,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -531,6 +544,10 @@ struct State {
     grid: GridState,
     filters: [u32; 2],
     search: TextBuffer,
+    tree: TreeTableState,
+    tree_nodes: Vec<TreeNode>,
+    tree_menu: i32,
+    folders: [bool; 2],
 }
 
 impl State {
@@ -611,6 +628,23 @@ impl State {
             grid: GridState::new(5),
             filters: [1u32, 0u32],
             search: TextBuffer::new(""),
+            tree: TreeTableState::new(),
+            tree_nodes: {
+                let mut nodes = vec![TreeNode::new(); 5];
+                nodes[0].first_child = 1;
+                nodes[0] = nodes[0].open(true);
+                nodes[1].parent = 0;
+                nodes[1].first_child = 3;
+                nodes[1].next_sibling = 2;
+                nodes[1] = nodes[1].open(true);
+                nodes[2].parent = 0;
+                nodes[2].next_sibling = 4;
+                nodes[3].parent = 1;
+                nodes[4].parent = 0;
+                nodes
+            },
+            tree_menu: -1,
+            folders: [true, false],
         }
     }
 }
@@ -1259,6 +1293,53 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 FilterField::new("Owner").options(&["Ada", "Grace", "Alan"]),
             ];
             ui.filter_bar("filters", &fields, &mut state.filters, &mut state.search);
+        }
+        "tree-table" => {
+            let names = ["src", "nav.rs", "table.rs", "dock.rs", "lib.rs"];
+            let lines = ["", "604", "860", "210", "96"];
+            let events = ui.tree_table(
+                "tree",
+                &[
+                    GridColumn::new("Name").width(280.0),
+                    GridColumn::new("Lines").width(90.0).align(TextAlign::End),
+                ],
+                &mut state.tree_nodes,
+                &mut state.tree,
+                TreeTableOpts::new()
+                    .height(Size::Px(260.0))
+                    .guides(true)
+                    .draggable(true),
+                |ui, node, _depth| {
+                    ui.tree_table_name(names[node as usize], None);
+                    ui.grid_cell_text(lines[node as usize]);
+                },
+            );
+            let mut menu_node = state.tree_menu;
+            ui.tree_table_menu("tree", &mut menu_node, |ui| {
+                ui.menu_item("Rename", MenuItemOpts::new());
+                ui.menu_item("Duplicate", MenuItemOpts::new());
+                ui.menu_separator();
+                ui.menu_item("Delete", MenuItemOpts::new().danger(true));
+            });
+            state.tree_menu = menu_node;
+            if events.activated >= 0 {
+                ui.text(&format!("Activated: {}", names[events.activated as usize]));
+            }
+            if !events.dropped.is_empty() {
+                ui.text(&format!("Dropped {} node(s)", events.dropped.len()));
+            }
+        }
+        "tree-cell" => {
+            ui.tree_cell("src", 0, true, Some(&mut state.folders[0]), None);
+            if state.folders[0] {
+                ui.tree_cell("nav.rs", 1, false, None, None);
+                ui.tree_cell("table.rs", 1, false, None, None);
+            }
+            ui.tree_cell("tests", 0, true, Some(&mut state.folders[1]), None);
+            if state.folders[1] {
+                ui.tree_cell("p5.rs", 1, false, None, None);
+            }
+            ui.tree_cell("README.md", 0, false, None, None);
         }
         "list" => {
             ui.list_item(

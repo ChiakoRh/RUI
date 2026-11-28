@@ -149,6 +149,32 @@ impl<'a> Ui<'a> {
         f(self);
     }
 
+    /// One tree row without a table: indentation, chevron, icon and label.
+    /// Returns true when `open` was toggled. Pass a null `open` for a leaf row.
+    pub fn tree_cell(
+        &mut self,
+        label: &str,
+        depth: i32,
+        has_children: bool,
+        open: Option<&mut bool>,
+        icon: Option<&str>,
+    ) -> bool {
+        let label = self.arena.cstr(label);
+        let icon = self.opt_str(icon);
+        let mut value = open.as_deref().copied().unwrap_or(false);
+        let ptr = if open.is_some() {
+            &mut value
+        } else {
+            std::ptr::null_mut()
+        };
+        let toggled =
+            unsafe { sys::cui_tree_cell(self.raw, label, depth, has_children, ptr, icon) };
+        if let Some(open) = open {
+            *open = value;
+        }
+        toggled
+    }
+
     /// Whether the node created by the last `tree_node` was clicked.
     pub fn tree_clicked(&self) -> bool {
         unsafe { sys::cui_tree_clicked(self.raw) }

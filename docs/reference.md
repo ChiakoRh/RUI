@@ -1883,6 +1883,12 @@ pub fn tree_node<F: FnOnce(&mut Ui)>( &mut self, label: &str, open: &mut bool, o
 ```
 A tree node whose children are built while `open` is true.
 
+### `Ui::tree_cell`
+```rust
+pub fn tree_cell( &mut self, label: &str, depth: i32, has_children: bool, open: Option<&mut bool>, icon: Option<&str>, ) -> bool
+```
+One tree row without a table: indentation, chevron, icon and label. Returns true when `open` was toggled. Pass a null `open` for a leaf row.
+
 ### `Ui::tree_clicked`
 ```rust
 pub fn tree_clicked(&self) -> bool
@@ -2490,6 +2496,72 @@ With `selectable`: rows still select, but no checkbox column.
 pub fn options(mut self, options: &[&str]) -> Self
 ```
 The values behind the chip; at most 32, one bit each.
+
+### `TreeNode::new`
+```rust
+pub fn new() -> Self
+```
+A node with no parent, no children and no next sibling.
+
+### `TreeNode::open`
+```rust
+pub fn open(mut self, open: bool) -> Self
+```
+Expanded; the table toggles it when the chevron is clicked.
+
+### `TreeNode::selected`
+```rust
+pub fn selected(mut self, selected: bool) -> Self
+```
+The table sets and clears this as the selection moves.
+
+### `TreeNode::loading`
+```rust
+pub fn loading(mut self, loading: bool) -> Self
+```
+Children are pending: an open node shows a spinner row until cleared.
+
+### `TreeTableOpts::row_height`
+```rust
+pub fn row_height(mut self, row_height: f32) -> Self
+```
+Row height in points; CUI defaults to 32.
+
+### `TreeTableOpts::root`
+```rust
+pub fn root(mut self, root: i32) -> Self
+```
+The first top-level node; CUI defaults to `0`.
+
+### `TreeTableOpts::guides`
+```rust
+pub fn guides(mut self, guides: bool) -> Self
+```
+Quiet vertical lines for each indentation level.
+
+### `TreeTableOpts::draggable`
+```rust
+pub fn draggable(mut self, draggable: bool) -> Self
+```
+Rows drag to move nodes; the drop arrives in `TreeEvents`.
+
+### `Ui::tree_table`
+```rust
+pub fn tree_table<F: FnMut(&mut Ui, i32, i32)>( &mut self, id: &str, columns: &[GridColumn], nodes: &mut [TreeNode], state: &mut TreeTableState, opts: TreeTableOpts, mut f: F, ) -> TreeEvents
+```
+A scrollable table whose first column is a tree. The closure runs once per visible node with its index and depth; start each row with `tree_table_name`, then add `grid_cell*` cells. Returns what happened.  `cui_tree_table_opts` also has type-ahead `label` and a `can_drop` veto callback; both are C function pointers and are not exposed yet.
+
+### `Ui::tree_table_name`
+```rust
+pub fn tree_table_name(&mut self, label: &str, icon: Option<&str>)
+```
+The first cell of the current tree row: indentation, chevron, icon and name.
+
+### `Ui::tree_table_menu`
+```rust
+pub fn tree_table_menu<F: FnOnce(&mut Ui)>(&mut self, id: &str, node: &mut i32, f: F) -> bool
+```
+The context menu of a `tree_table`, after it ended. Returns true when the menu was open; `node` is the node it was opened for.
 
 ### `Ui::data_grid`
 ```rust

@@ -168,6 +168,273 @@ impl FilterField {
     }
 }
 
+/// A row of a `tree_table`: one node of a flat array linked by index. Mirrors
+/// `cui_tree_node`; `-1` means none.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TreeNode {
+    pub parent: i32,
+    pub first_child: i32,
+    pub next_sibling: i32,
+    pub flags: u32,
+}
+
+impl TreeNode {
+    /// A node with no parent, no children and no next sibling.
+    pub fn new() -> Self {
+        Self {
+            parent: -1,
+            first_child: -1,
+            next_sibling: -1,
+            flags: 0,
+        }
+    }
+
+    fn flag(mut self, bit: u32, on: bool) -> Self {
+        if on {
+            self.flags |= bit;
+        } else {
+            self.flags &= !bit;
+        }
+        self
+    }
+
+    /// Expanded; the table toggles it when the chevron is clicked.
+    pub fn open(self, open: bool) -> Self {
+        self.flag(1 << 1, open)
+    }
+
+    /// The table sets and clears this as the selection moves.
+    pub fn selected(self, selected: bool) -> Self {
+        self.flag(1 << 2, selected)
+    }
+
+    /// Children are pending: an open node shows a spinner row until cleared.
+    pub fn loading(self, loading: bool) -> Self {
+        self.flag(1 << 3, loading)
+    }
+
+    pub fn is_open(self) -> bool {
+        self.flags & (1 << 1) != 0
+    }
+
+    pub fn is_selected(self) -> bool {
+        self.flags & (1 << 2) != 0
+    }
+
+    pub fn is_loading(self) -> bool {
+        self.flags & (1 << 3) != 0
+    }
+}
+
+/// Where a dropped node goes, next to `TreeEvents::drop_target`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DropWhere {
+    Before,
+    Inside,
+    #[default]
+    After,
+}
+
+/// What happened in a `tree_table` this frame. The C pointers are copied, so
+/// the event outlives the frame.
+#[derive(Clone, Debug, Default)]
+pub struct TreeEvents {
+    /// The node chosen with Enter or a double click, else `-1`.
+    pub activated: i32,
+    pub expanded: i32,
+    pub collapsed: i32,
+    /// Nodes whose children must be loaded now; each already carries `loading`.
+    pub load: Vec<i32>,
+    pub selection_changed: bool,
+    /// Re-sort every sibling list.
+    pub sort_changed: bool,
+    /// Nodes dropped this frame, in tree order.
+    pub dropped: Vec<i32>,
+    pub drop_target: i32,
+    pub drop_where: DropWhere,
+}
+
+/// Options for `tree_table`. Mirrors `cui_tree_table_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct TreeTableOpts {
+    width: Size,
+    height: Size,
+    row_height: f32,
+    root: i32,
+    guides: bool,
+    draggable: bool,
+}
+
+impl TreeTableOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    pub fn height(mut self, height: Size) -> Self {
+        self.height = height;
+        self
+    }
+
+    /// Row height in points; CUI defaults to 32.
+    pub fn row_height(mut self, row_height: f32) -> Self {
+        self.row_height = row_height;
+        self
+    }
+
+    /// The first top-level node; CUI defaults to `0`.
+    pub fn root(mut self, root: i32) -> Self {
+        self.root = root;
+        self
+    }
+
+    /// Quiet vertical lines for each indentation level.
+    pub fn guides(mut self, guides: bool) -> Self {
+        self.guides = guides;
+        self
+    }
+
+    /// Rows drag to move nodes; the drop arrives in `TreeEvents`.
+    pub fn draggable(mut self, draggable: bool) -> Self {
+        self.draggable = draggable;
+        self
+    }
+}
+
+/// What the tree remembers between frames.
+#[derive(Clone, Debug, Default)]
+pub struct TreeTableState {
+    /// The keyboard node, `-1` for none.
+    pub cursor: i32,
+    pub sort: GridSort,
+}
+
+impl TreeTableState {
+    pub fn new() -> Self {
+        Self {
+            cursor: -1,
+            ..Self::default()
+        }
+    }
+}
+
+impl Ui<'_> {
+    /// A scrollable table whose first column is a tree. The closure runs once
+    /// per visible node with its index and depth; start each row with
+    /// `tree_table_name`, then add `grid_cell*` cells. Returns what happened.
+    ///
+    /// `cui_tree_table_opts` also has type-ahead `label` and a `can_drop` veto
+    /// callback; both are C function pointers and are not exposed yet.
+    pub fn tree_table<F: FnMut(&mut Ui, i32, i32)>(
+        &mut self,
+        id: &str,
+        columns: &[GridColumn],
+        nodes: &mut [TreeNode],
+        state: &mut TreeTableState,
+        opts: TreeTableOpts,
+        mut f: F,
+    ) -> TreeEvents {
+        let columns: Vec<sys::cui_grid_column> = columns
+            .iter()
+            .map(|column| sys::cui_grid_column {
+                title: self.arena.cstr(&column.title),
+                width: column.width,
+                align: column.align.raw(),
+                sortable: column.sortable,
+                fixed: column.fixed,
+                priority: column.priority,
+            })
+            .collect();
+        let mut raw: sys::cui_tree_table_opts = unsafe { mem::zeroed() };
+        raw.width = opts.width.raw();
+        raw.height = opts.height.raw();
+        raw.row_height = opts.row_height;
+        raw.root = opts.root;
+        raw.guides = opts.guides;
+        raw.draggable = opts.draggable;
+        raw.cursor = &mut state.cursor;
+        let mut sort = sys::cui_table_sort {
+            column: state.sort.column,
+            descending: state.sort.descending,
+        };
+        if columns.iter().any(|column| column.sortable) {
+            raw.sort = &mut sort;
+        }
+        let id = self.arena.cstr(id);
+        unsafe {
+            sys::cui_tree_table_begin_ex(
+                self.raw,
+                id,
+                columns.as_ptr(),
+                columns.len() as i32,
+                nodes.as_mut_ptr().cast(),
+                nodes.len() as i32,
+                &raw,
+            )
+        };
+        loop {
+            let node = unsafe { sys::cui_tree_table_row(self.raw) };
+            if node < 0 {
+                break;
+            }
+            let depth = unsafe { sys::cui_tree_table_depth(self.raw) };
+            f(self, node, depth);
+        }
+        let events = unsafe { sys::cui_tree_table_end(self.raw) };
+        state.sort = GridSort {
+            column: sort.column,
+            descending: sort.descending,
+        };
+        let copy = |ptr: *const i32, count: i32| -> Vec<i32> {
+            if ptr.is_null() || count <= 0 {
+                Vec::new()
+            } else {
+                unsafe { std::slice::from_raw_parts(ptr, count as usize) }.to_vec()
+            }
+        };
+        TreeEvents {
+            activated: events.activated,
+            expanded: events.expanded,
+            collapsed: events.collapsed,
+            load: copy(events.load, events.load_count),
+            selection_changed: events.selection_changed,
+            sort_changed: events.sort_changed,
+            dropped: copy(events.dropped, events.drop_count),
+            drop_target: events.drop_target,
+            drop_where: match events.drop_where {
+                0 => DropWhere::Before,
+                1 => DropWhere::Inside,
+                _ => DropWhere::After,
+            },
+        }
+    }
+
+    /// The first cell of the current tree row: indentation, chevron, icon and
+    /// name.
+    pub fn tree_table_name(&mut self, label: &str, icon: Option<&str>) {
+        let label = self.arena.cstr(label);
+        let icon = self.opt_str(icon);
+        unsafe { sys::cui_tree_table_name(self.raw, label, icon) };
+    }
+
+    /// The context menu of a `tree_table`, after it ended. Returns true when
+    /// the menu was open; `node` is the node it was opened for.
+    pub fn tree_table_menu<F: FnOnce(&mut Ui)>(&mut self, id: &str, node: &mut i32, f: F) -> bool {
+        let id = self.arena.cstr(id);
+        if !unsafe { sys::cui_tree_table_menu_begin(self.raw, id, node) } {
+            return false;
+        }
+        let _guard = EndGuard(sys::cui_tree_table_menu_end, self.raw);
+        f(self);
+        true
+    }
+}
+
 impl Ui<'_> {
     /// A scrollable data grid with resizable columns. The closure runs once per
     /// visible row with its index and whether it was clicked; build the row's
