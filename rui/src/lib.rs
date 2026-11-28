@@ -18,6 +18,7 @@ mod nav;
 mod overlay;
 mod runtime;
 mod strings;
+mod table;
 mod theme;
 mod ui;
 mod viz;
@@ -67,6 +68,7 @@ pub use overlay::{
 };
 pub use runtime::Cursor;
 pub use strings::Strings;
+pub use table::{FilterField, GridColumn, GridOpts, GridSort, GridState};
 pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use ui::{
     BoxOpts, ButtonOpts, ButtonVariant, ConfirmOpts, ControlSize, HoldOpts, Id, Rect, Size,

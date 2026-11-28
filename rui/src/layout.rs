@@ -258,7 +258,7 @@ pub enum TextAlign {
 }
 
 impl TextAlign {
-    fn raw(self) -> sys::cui_text_align {
+    pub(crate) fn raw(self) -> sys::cui_text_align {
         match self {
             TextAlign::Start => sys::cui_text_align_CUI_TEXT_START,
             TextAlign::Center => sys::cui_text_align_CUI_TEXT_CENTER,

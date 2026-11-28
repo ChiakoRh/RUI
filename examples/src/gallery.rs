@@ -11,14 +11,14 @@ use rui::{
     ButtonVariant, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
     Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
-    ExpandableTextOpts, FunnelOpts, HeatmapOpts, HistogramOpts, HoldOpts, InlineEditOpts,
-    InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods,
-    MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts,
-    ScrollOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts,
-    SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
-    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TextBuffer, Texture, ThemeMode,
-    TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreemapOpts, Ui,
-    UserMenuOpts, VeilOpts, VizItem, WheelOpts,
+    ExpandableTextOpts, FilterField, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
+    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts, PropOpts,
+    RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series,
+    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts,
+    Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts,
+    TagStatus, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
+    TocItem, ToggleGroupOpts, Tone, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -380,6 +380,18 @@ const DEMOS: &[Demo] = &[
         w: 760,
     },
     Demo {
+        id: "data-grid",
+        title: "Data grid",
+        group: "Data",
+        w: 640,
+    },
+    Demo {
+        id: "filter-bar",
+        title: "Filter bar",
+        group: "Data",
+        w: 560,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -516,6 +528,9 @@ struct State {
     slide: i32,
     deck: i32,
     panels: [bool; 3],
+    grid: GridState,
+    filters: [u32; 2],
+    search: TextBuffer,
 }
 
 impl State {
@@ -593,6 +608,9 @@ impl State {
             slide: 0,
             deck: 0,
             panels: [true, true, true],
+            grid: GridState::new(5),
+            filters: [1u32, 0u32],
+            search: TextBuffer::new(""),
         }
     }
 }
@@ -1201,6 +1219,46 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                     }
                 },
             );
+        }
+        "data-grid" => {
+            let files = [
+                ("index.rs", "412", "today"),
+                ("table.rs", "318", "yesterday"),
+                ("nav.rs", "604", "2 days ago"),
+                ("lib.rs", "96", "2 days ago"),
+                ("gallery.rs", "1240", "3 days ago"),
+            ];
+            let columns = [
+                GridColumn::new("File").width(240.0).sortable(true),
+                GridColumn::new("Lines")
+                    .width(90.0)
+                    .align(TextAlign::End)
+                    .sortable(true),
+                GridColumn::new("Edited"),
+            ];
+            ui.data_grid(
+                "files",
+                &columns,
+                files.len() as i32,
+                &mut state.grid,
+                GridOpts::new()
+                    .striped(true)
+                    .selectable(true)
+                    .height(Size::Px(240.0)),
+                |ui, row, _| {
+                    let (name, lines, edited) = files[row as usize];
+                    ui.grid_cell_text(name);
+                    ui.grid_cell_text(lines);
+                    ui.grid_cell_text(edited);
+                },
+            );
+        }
+        "filter-bar" => {
+            let fields = [
+                FilterField::new("Status").options(&["Open", "Merged", "Closed"]),
+                FilterField::new("Owner").options(&["Ada", "Grace", "Alan"]),
+            ];
+            ui.filter_bar("filters", &fields, &mut state.filters, &mut state.search);
         }
         "list" => {
             ui.list_item(

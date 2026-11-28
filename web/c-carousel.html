@@ -50,7 +50,7 @@
             {
                 ui.carousel_slide(|ui| {
                     ui.column(BoxOpts::new().pad(20.0).gap(6.0), |ui| {
-                        ui.heading(*title, 3);
+                        ui.heading(title, 3);
                         ui.text(&amp;format!(&quot;Slide {} of 3&quot;, index + 1));
                     });
                 });

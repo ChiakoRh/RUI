@@ -1945,7 +1945,7 @@ Marks a heading as a `toc` destination.
 
 ### `Ui::user_menu`
 ```rust
-pub fn user_menu<F: FnOnce(&mut Ui)>( &mut self, name: &str, opts: UserMenuOpts, f: F, ) -> bool
+pub fn user_menu<F: FnOnce(&mut Ui)>(&mut self, name: &str, opts: UserMenuOpts, f: F) -> bool
 ```
 An avatar, a name and a line of detail that opens a menu; put menu items inside. Returns true while the menu is open.
 
@@ -2434,6 +2434,98 @@ Replaces the words CUI prints. They stay alive until the next call.
 pub fn strings(&self) -> Option<Strings>
 ```
 The strings CUI is using, or `None` when the host never set any.
+
+## `rui::table`
+
+### `GridColumn::width`
+```rust
+pub fn width(mut self, width: f32) -> Self
+```
+Initial width in points; CUI defaults to 150.
+
+### `GridColumn::sortable`
+```rust
+pub fn sortable(mut self, sortable: bool) -> Self
+```
+A click on the header updates `GridState::sort`.
+
+### `GridColumn::fixed`
+```rust
+pub fn fixed(mut self, fixed: bool) -> Self
+```
+The column cannot be resized.
+
+### `GridColumn::priority`
+```rust
+pub fn priority(mut self, priority: i32) -> Self
+```
+`0` is always shown; when the grid is too narrow, the highest number hides first.
+
+### `GridState::new`
+```rust
+pub fn new(rows: usize) -> Self
+```
+A state with `rows` unselected rows and no cursor.
+
+### `GridOpts::row_height`
+```rust
+pub fn row_height(mut self, row_height: f32) -> Self
+```
+Row height in points; CUI defaults to 40.
+
+### `GridOpts::selectable`
+```rust
+pub fn selectable(mut self, selectable: bool) -> Self
+```
+Rows carry a checkbox and take `GridState::selected`.
+
+### `GridOpts::hide_checkboxes`
+```rust
+pub fn hide_checkboxes(mut self, hide_checkboxes: bool) -> Self
+```
+With `selectable`: rows still select, but no checkbox column.
+
+### `FilterField::options`
+```rust
+pub fn options(mut self, options: &[&str]) -> Self
+```
+The values behind the chip; at most 32, one bit each.
+
+### `Ui::data_grid`
+```rust
+pub fn data_grid<F: FnMut(&mut Ui, i32, bool)>( &mut self, id: &str, columns: &[GridColumn], rows: i32, state: &mut GridState, opts: GridOpts, mut f: F, )
+```
+A scrollable data grid with resizable columns. The closure runs once per visible row with its index and whether it was clicked; build the row's cells with `grid_cell`, `grid_cell_text` or `grid_cell_edit`.
+
+### `Ui::grid_cell`
+```rust
+pub fn grid_cell<F: FnOnce(&mut Ui)>(&mut self, f: F)
+```
+The next cell of the current row; build any component inside.
+
+### `Ui::grid_cell_text`
+```rust
+pub fn grid_cell_text(&mut self, text: &str)
+```
+The next cell of the current row, filled with text.
+
+### `Ui::grid_cell_edit`
+```rust
+pub fn grid_cell_edit(&mut self, buffer: &mut TextBuffer) -> bool
+```
+The next cell as text you can edit in place; returns true when committed. Esc restores `buffer`.
+
+### `Ui::grid_edit`
+```rust
+pub fn grid_edit(&mut self, buffer: &mut TextBuffer) -> bool
+```
+Editable text inside the current cell, after an avatar for example.
+
+### `Ui::filter_bar`
+```rust
+pub fn filter_bar( &mut self, id: &str, fields: &[FilterField], selected: &mut [u32], search: &mut TextBuffer, ) -> bool
+```
+A row of filter chips with a search field; returns true when anything changed. `selected` holds one 32-bit mask per field.
 
 ## `rui::theme`
 

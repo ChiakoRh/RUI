@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121212">
+<title>Data grid - RUI</title>
+<meta name="description" content="A scrollable data grid with resizable columns. The closure runs once per visible row with its index and whether it was clicked; build the row&#x27;s cells with `grid_cell`,.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cui/tokens.css">
+<link rel="stylesheet" href="cui/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
+      <span>RUI</span>
+    </a>
+    <nav class="nav-links">
+      <a href="components.html">Components</a>
+      <a href="guide-getting-started.html">Guide</a>
+      <a href="reference.html">Reference</a>
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap prose">
+<p class="crumb"><a href="components.html">Components</a> / Data</p>
+<h1>Data grid</h1>
+<p>A scrollable data grid with resizable columns. The closure runs once per visible row with its index and whether it was clicked; build the row&#x27;s cells with `grid_cell`, `grid_cell_text` or `grid_cell_edit`.</p>
+<p class="tags"><span class="tag">table</span><span class="tag">columns</span></p>
+<figure class="shot"><img src="images/data-grid.png" alt="Data grid rendered by RUI"><figcaption>Rendered headlessly by <code>gallery data-grid</code> at 2x.</figcaption></figure>
+<h2>Signature</h2>
+<pre class="code"><code>pub fn data_grid&lt;F: FnMut(&amp;mut Ui, i32, bool)&gt;( &amp;mut self, id: &amp;str, columns: &amp;[GridColumn], rows: i32, state: &amp;mut GridState, opts: GridOpts, mut f: F, )</code></pre>
+<h2>Example</h2>
+<pre class="code"><code>    let files = [
+        (&quot;index.rs&quot;, &quot;412&quot;, &quot;today&quot;),
+        (&quot;table.rs&quot;, &quot;318&quot;, &quot;yesterday&quot;),
+        (&quot;nav.rs&quot;, &quot;604&quot;, &quot;2 days ago&quot;),
+        (&quot;lib.rs&quot;, &quot;96&quot;, &quot;2 days ago&quot;),
+        (&quot;gallery.rs&quot;, &quot;1240&quot;, &quot;3 days ago&quot;),
+    ];
+    let columns = [
+        GridColumn::new(&quot;File&quot;).width(240.0).sortable(true),
+        GridColumn::new(&quot;Lines&quot;)
+            .width(90.0)
+            .align(TextAlign::End)
+            .sortable(true),
+        GridColumn::new(&quot;Edited&quot;),
+    ];
+    ui.data_grid(
+        &quot;files&quot;,
+        &amp;columns,
+        files.len() as i32,
+        &amp;mut state.grid,
+        GridOpts::new()
+            .striped(true)
+            .selectable(true)
+            .height(Size::Px(240.0)),
+        |ui, row, _| {
+            let (name, lines, edited) = files[row as usize];
+            ui.grid_cell_text(name);
+            ui.grid_cell_text(lines);
+            ui.grid_cell_text(edited);
+        },
+    );</code></pre>
+<p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
+<p><a href="reference.html#ui-data-grid">All methods on <code>Ui</code></a></p>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
+    by yappologistic, pinned at 6864776.</p>
+    <p class="text-3 small">
+      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="reference.html">Reference</a> &middot;
+      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

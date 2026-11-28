@@ -47,7 +47,7 @@
             for (depth, title) in titles.iter().enumerate() {
                 ui.card_stack_item(depth as i32, |ui| {
                     ui.column(BoxOpts::new().pad(16.0).gap(6.0), |ui| {
-                        ui.heading(*title, 3);
+                        ui.heading(title, 3);
                         ui.text(&quot;Flick the top card away.&quot;);
                     });
                 });

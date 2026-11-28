@@ -1003,7 +1003,7 @@
 <pre class="code"><code>pub fn toc_anchor(&amp;mut self, anchor: &amp;str)</code></pre>
 <p>Marks a heading as a <code>toc</code> destination.</p>
 <h3 id="ui-user-menu"><code>Ui::user_menu</code></h3>
-<pre class="code"><code>pub fn user_menu&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, name: &amp;str, opts: UserMenuOpts, f: F, ) -&gt; bool</code></pre>
+<pre class="code"><code>pub fn user_menu&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, name: &amp;str, opts: UserMenuOpts, f: F) -&gt; bool</code></pre>
 <p>An avatar, a name and a line of detail that opens a menu; put menu items inside. Returns true while the menu is open.</p>
 <h3 id="ui-dockspace"><code>Ui::dockspace</code></h3>
 <pre class="code"><code>pub fn dockspace&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, id: &amp;str, opts: DockspaceOpts, f: F)</code></pre>
@@ -1248,6 +1248,52 @@
 <h3 id="context-strings"><code>Context::strings</code></h3>
 <pre class="code"><code>pub fn strings(&amp;self) -&gt; Option&lt;Strings&gt;</code></pre>
 <p>The strings CUI is using, or <code>None</code> when the host never set any.</p>
+<h2 id="rui-table"><code>rui::table</code></h2>
+<h3 id="gridcolumn-width"><code>GridColumn::width</code></h3>
+<pre class="code"><code>pub fn width(mut self, width: f32) -&gt; Self</code></pre>
+<p>Initial width in points; CUI defaults to 150.</p>
+<h3 id="gridcolumn-sortable"><code>GridColumn::sortable</code></h3>
+<pre class="code"><code>pub fn sortable(mut self, sortable: bool) -&gt; Self</code></pre>
+<p>A click on the header updates <code>GridState::sort</code>.</p>
+<h3 id="gridcolumn-fixed"><code>GridColumn::fixed</code></h3>
+<pre class="code"><code>pub fn fixed(mut self, fixed: bool) -&gt; Self</code></pre>
+<p>The column cannot be resized.</p>
+<h3 id="gridcolumn-priority"><code>GridColumn::priority</code></h3>
+<pre class="code"><code>pub fn priority(mut self, priority: i32) -&gt; Self</code></pre>
+<p><code>0</code> is always shown; when the grid is too narrow, the highest number hides first.</p>
+<h3 id="gridstate-new"><code>GridState::new</code></h3>
+<pre class="code"><code>pub fn new(rows: usize) -&gt; Self</code></pre>
+<p>A state with <code>rows</code> unselected rows and no cursor.</p>
+<h3 id="gridopts-row-height"><code>GridOpts::row_height</code></h3>
+<pre class="code"><code>pub fn row_height(mut self, row_height: f32) -&gt; Self</code></pre>
+<p>Row height in points; CUI defaults to 40.</p>
+<h3 id="gridopts-selectable"><code>GridOpts::selectable</code></h3>
+<pre class="code"><code>pub fn selectable(mut self, selectable: bool) -&gt; Self</code></pre>
+<p>Rows carry a checkbox and take <code>GridState::selected</code>.</p>
+<h3 id="gridopts-hide-checkboxes"><code>GridOpts::hide_checkboxes</code></h3>
+<pre class="code"><code>pub fn hide_checkboxes(mut self, hide_checkboxes: bool) -&gt; Self</code></pre>
+<p>With <code>selectable</code>: rows still select, but no checkbox column.</p>
+<h3 id="filterfield-options"><code>FilterField::options</code></h3>
+<pre class="code"><code>pub fn options(mut self, options: &amp;[&amp;str]) -&gt; Self</code></pre>
+<p>The values behind the chip; at most 32, one bit each.</p>
+<h3 id="ui-data-grid"><code>Ui::data_grid</code></h3>
+<pre class="code"><code>pub fn data_grid&lt;F: FnMut(&amp;mut Ui, i32, bool)&gt;( &amp;mut self, id: &amp;str, columns: &amp;[GridColumn], rows: i32, state: &amp;mut GridState, opts: GridOpts, mut f: F, )</code></pre>
+<p>A scrollable data grid with resizable columns. The closure runs once per visible row with its index and whether it was clicked; build the row&#x27;s cells with <code>grid_cell</code>, <code>grid_cell_text</code> or <code>grid_cell_edit</code>.</p>
+<h3 id="ui-grid-cell"><code>Ui::grid_cell</code></h3>
+<pre class="code"><code>pub fn grid_cell&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, f: F)</code></pre>
+<p>The next cell of the current row; build any component inside.</p>
+<h3 id="ui-grid-cell-text"><code>Ui::grid_cell_text</code></h3>
+<pre class="code"><code>pub fn grid_cell_text(&amp;mut self, text: &amp;str)</code></pre>
+<p>The next cell of the current row, filled with text.</p>
+<h3 id="ui-grid-cell-edit"><code>Ui::grid_cell_edit</code></h3>
+<pre class="code"><code>pub fn grid_cell_edit(&amp;mut self, buffer: &amp;mut TextBuffer) -&gt; bool</code></pre>
+<p>The next cell as text you can edit in place; returns true when committed. Esc restores <code>buffer</code>.</p>
+<h3 id="ui-grid-edit"><code>Ui::grid_edit</code></h3>
+<pre class="code"><code>pub fn grid_edit(&amp;mut self, buffer: &amp;mut TextBuffer) -&gt; bool</code></pre>
+<p>Editable text inside the current cell, after an avatar for example.</p>
+<h3 id="ui-filter-bar"><code>Ui::filter_bar</code></h3>
+<pre class="code"><code>pub fn filter_bar( &amp;mut self, id: &amp;str, fields: &amp;[FilterField], selected: &amp;mut [u32], search: &amp;mut TextBuffer, ) -&gt; bool</code></pre>
+<p>A row of filter chips with a search field; returns true when anything changed. <code>selected</code> holds one 32-bit mask per field.</p>
 <h2 id="rui-theme"><code>rui::theme</code></h2>
 <h3 id="accent-name"><code>Accent::name</code></h3>
 <pre class="code"><code>pub fn name(self) -&gt; &amp;&#x27;static str</code></pre>

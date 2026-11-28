@@ -36,7 +36,7 @@
 <p class="tags"><span class="tag">account</span><span class="tag">avatar</span></p>
 <figure class="shot"><img src="images/user-menu.png" alt="User menu rendered by RUI"><figcaption>Rendered headlessly by <code>gallery user-menu</code> at 2x.</figcaption></figure>
 <h2>Signature</h2>
-<pre class="code"><code>pub fn user_menu&lt;F: FnOnce(&amp;mut Ui)&gt;( &amp;mut self, name: &amp;str, opts: UserMenuOpts, f: F, ) -&gt; bool</code></pre>
+<pre class="code"><code>pub fn user_menu&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, name: &amp;str, opts: UserMenuOpts, f: F) -&gt; bool</code></pre>
 <h2>Example</h2>
 <pre class="code"><code>    ui.user_menu(
         &quot;Ada Lovelace&quot;,
