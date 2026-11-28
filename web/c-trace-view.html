@@ -47,7 +47,10 @@
         TraceOpts::new()
             .height(160.0)
             .markers(vec![TraceMarker::new(&quot;deploy&quot;, 0.55).tone(Tone::Info)])
-            .links(vec![TraceLink::new(1, 3), TraceLink::new(2, 4).dashed(true)]),
+            .links(vec![
+                TraceLink::new(1, 3),
+                TraceLink::new(2, 4).dashed(true),
+            ]),
     );</code></pre>
 <p>Every option type has <code>Default</code>, so <code>Default::default()</code> means CUI's defaults.</p>
 <p><a href="reference.html#ui-trace-view">All methods on <code>Ui</code></a></p>

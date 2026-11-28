@@ -274,6 +274,15 @@
 <pre class="code"><code>pub fn meter(&amp;mut self, label: &amp;str, used: f32, total: f32, unit: &amp;str)</code></pre>
 <p>A usage bar: <code>used</code> of <code>total</code>, with a unit.</p>
 <h2 id="rui-content"><code>rui::content</code></h2>
+<h3 id="diffrowkind-diff-compute"><code>DiffRowKind::diff_compute</code></h3>
+<pre class="code"><code>pub fn diff_compute( old: &amp;str, new: &amp;str, ignore_eol: bool, hunks: &amp;mut [DiffHunk], ) -&gt; (usize, DiffStats)</code></pre>
+<p>The diff without a view: up to <code>hunks.len()</code> change blocks, the count CUI reported and the totals.</p>
+<h3 id="diffrowkind-diff-words"><code>DiffRowKind::diff_words</code></h3>
+<pre class="code"><code>pub fn diff_words(old: &amp;str, new: &amp;str) -&gt; Option&lt;(Vec&lt;DiffRange&gt;, Vec&lt;DiffRange&gt;)&gt;</code></pre>
+<p>The changed word ranges of one line, as <code>(old, new)</code> byte ranges. <code>None</code> when the lines have too little in common for marks to help, or one is over 2000 bytes.</p>
+<h3 id="ui-diff-view-rows"><code>Ui::diff_view_rows</code></h3>
+<pre class="code"><code>pub fn diff_view_rows(&amp;mut self, id: &amp;str, first: usize, rows: &amp;mut [DiffRow]) -&gt; usize</code></pre>
+<p>The rows a <code>diff_view</code> shows after folding. Call it in the same id scope as the view; returns how many rows there are, <code>0</code> before the view&#x27;s first frame.</p>
 <h3 id="codeopts-lang"><code>CodeOpts::lang</code></h3>
 <pre class="code"><code>pub fn lang(mut self, lang: impl Into&lt;String&gt;) -&gt; Self</code></pre>
 <p><code>&quot;rust&quot;</code>, <code>&quot;c&quot;</code>, <code>&quot;js&quot;</code>, <code>&quot;json&quot;</code>, <code>&quot;shell&quot;</code>, <code>&quot;sql&quot;</code>, <code>&quot;text&quot;</code>, and so on.</p>

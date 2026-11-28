@@ -6,6 +6,191 @@ use rui_sys as sys;
 use crate::canvas::Color;
 use crate::ui::{Size, Ui};
 
+/// One kind of row in a `diff_view`, after folding. Mirrors `cui_diff_row_kind`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DiffRowKind {
+    #[default]
+    Same,
+    Removed,
+    Added,
+    /// Split mode: a removed line beside the added line that replaced it.
+    Changed,
+    /// Hidden unchanged lines.
+    Fold,
+}
+
+impl DiffRowKind {
+    fn from_raw(kind: sys::cui_diff_row_kind) -> Self {
+        match kind {
+            sys::cui_diff_row_kind_CUI_DIFF_ROW_REMOVED => DiffRowKind::Removed,
+            sys::cui_diff_row_kind_CUI_DIFF_ROW_ADDED => DiffRowKind::Added,
+            sys::cui_diff_row_kind_CUI_DIFF_ROW_CHANGED => DiffRowKind::Changed,
+            sys::cui_diff_row_kind_CUI_DIFF_ROW_FOLD => DiffRowKind::Fold,
+            _ => DiffRowKind::Same,
+        }
+    }
+}
+
+/// One row of a `diff_view`. Mirrors `cui_diff_row`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DiffRow {
+    pub kind: DiffRowKind,
+    /// Zero based, `-1` for none.
+    pub old_line: i32,
+    pub new_line: i32,
+    /// The change the row belongs to, or `-1`.
+    pub change: i32,
+    /// Fold rows: the lines hidden.
+    pub hidden: i32,
+}
+
+/// One change block of `diff_compute`. Mirrors `cui_diff_hunk`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DiffHunk {
+    pub old_start: i32,
+    pub old_count: i32,
+    pub new_start: i32,
+    pub new_count: i32,
+}
+
+/// The totals of `diff_compute`. Mirrors `cui_diff_stats`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DiffStats {
+    pub added: i32,
+    pub removed: i32,
+    pub hunks: i32,
+    pub old_lines: i32,
+    pub new_lines: i32,
+    /// The search hit its limit: correct, maybe not the shortest.
+    pub approximate: bool,
+}
+
+/// A byte range of a line marked by `diff_words`. Mirrors `cui_diff_range`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DiffRange {
+    pub start: i32,
+    /// A length of `-1` reads up to the terminator.
+    pub length: i32,
+}
+
+/// The diff without a view: up to `hunks.len()` change blocks, the count CUI
+/// reported and the totals.
+pub fn diff_compute(
+    old: &str,
+    new: &str,
+    ignore_eol: bool,
+    hunks: &mut [DiffHunk],
+) -> (usize, DiffStats) {
+    let flags = if ignore_eol {
+        sys::CUI_DIFF_IGNORE_EOL as u32
+    } else {
+        0
+    };
+    let mut raw_hunks: Vec<sys::cui_diff_hunk> = vec![unsafe { mem::zeroed() }; hunks.len()];
+    let mut stats: sys::cui_diff_stats = unsafe { mem::zeroed() };
+    let count = unsafe {
+        sys::cui_diff_compute(
+            old.as_ptr().cast(),
+            old.len(),
+            new.as_ptr().cast(),
+            new.len(),
+            flags,
+            raw_hunks.as_mut_ptr(),
+            raw_hunks.len() as i32,
+            &mut stats,
+        )
+    };
+    let count = count.max(0) as usize;
+    for (hunk, raw) in hunks.iter_mut().zip(&raw_hunks) {
+        *hunk = DiffHunk {
+            old_start: raw.old_start,
+            old_count: raw.old_count,
+            new_start: raw.new_start,
+            new_count: raw.new_count,
+        };
+    }
+    (
+        count.min(hunks.len()),
+        DiffStats {
+            added: stats.added,
+            removed: stats.removed,
+            hunks: stats.hunks,
+            old_lines: stats.old_lines,
+            new_lines: stats.new_lines,
+            approximate: stats.approximate,
+        },
+    )
+}
+
+/// The changed word ranges of one line, as `(old, new)` byte ranges. `None`
+/// when the lines have too little in common for marks to help, or one is over
+/// 2000 bytes.
+pub fn diff_words(old: &str, new: &str) -> Option<(Vec<DiffRange>, Vec<DiffRange>)> {
+    // CUI writes at most one range per two bytes; one per byte is safe.
+    let cap = old.len().max(new.len()) + 8;
+    let mut old_ranges = vec![unsafe { mem::zeroed::<sys::cui_diff_range>() }; cap];
+    let mut new_ranges = vec![unsafe { mem::zeroed::<sys::cui_diff_range>() }; cap];
+    let mut old_count = 0i32;
+    let mut new_count = 0i32;
+    let useful = unsafe {
+        sys::cui_diff_words(
+            old.as_ptr().cast(),
+            old.len() as i32,
+            new.as_ptr().cast(),
+            new.len() as i32,
+            old_ranges.as_mut_ptr(),
+            &mut old_count,
+            new_ranges.as_mut_ptr(),
+            &mut new_count,
+            cap as i32,
+        )
+    };
+    if !useful {
+        return None;
+    }
+    let take = |ranges: &[sys::cui_diff_range], count: i32| {
+        ranges
+            .iter()
+            .take(count.max(0) as usize)
+            .map(|range| DiffRange {
+                start: range.start,
+                length: range.length,
+            })
+            .collect()
+    };
+    Some((take(&old_ranges, old_count), take(&new_ranges, new_count)))
+}
+
+impl Ui<'_> {
+    /// The rows a `diff_view` shows after folding. Call it in the same id scope
+    /// as the view; returns how many rows there are, `0` before the view's
+    /// first frame.
+    pub fn diff_view_rows(&mut self, id: &str, first: usize, rows: &mut [DiffRow]) -> usize {
+        let mut raw: Vec<sys::cui_diff_row> = vec![unsafe { mem::zeroed() }; rows.len()];
+        let id = self.arena.cstr(id);
+        let count = unsafe {
+            sys::cui_diff_view_rows(
+                self.raw,
+                id,
+                raw.as_mut_ptr(),
+                first as i32,
+                raw.len() as i32,
+            )
+        };
+        let count = count.max(0) as usize;
+        for (row, raw) in rows.iter_mut().zip(&raw) {
+            *row = DiffRow {
+                kind: DiffRowKind::from_raw(raw.kind),
+                old_line: raw.old_line,
+                new_line: raw.new_line,
+                change: raw.change,
+                hidden: raw.hidden,
+            };
+        }
+        count
+    }
+}
+
 /// Options for `code_block`. Mirrors `cui_code_opts`.
 #[derive(Clone, Debug, Default)]
 pub struct CodeOpts {

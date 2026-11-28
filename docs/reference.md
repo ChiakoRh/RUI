@@ -487,6 +487,24 @@ A usage bar: `used` of `total`, with a unit.
 
 ## `rui::content`
 
+### `DiffRowKind::diff_compute`
+```rust
+pub fn diff_compute( old: &str, new: &str, ignore_eol: bool, hunks: &mut [DiffHunk], ) -> (usize, DiffStats)
+```
+The diff without a view: up to `hunks.len()` change blocks, the count CUI reported and the totals.
+
+### `DiffRowKind::diff_words`
+```rust
+pub fn diff_words(old: &str, new: &str) -> Option<(Vec<DiffRange>, Vec<DiffRange>)>
+```
+The changed word ranges of one line, as `(old, new)` byte ranges. `None` when the lines have too little in common for marks to help, or one is over 2000 bytes.
+
+### `Ui::diff_view_rows`
+```rust
+pub fn diff_view_rows(&mut self, id: &str, first: usize, rows: &mut [DiffRow]) -> usize
+```
+The rows a `diff_view` shows after folding. Call it in the same id scope as the view; returns how many rows there are, `0` before the view's first frame.
+
 ### `CodeOpts::lang`
 ```rust
 pub fn lang(mut self, lang: impl Into<String>) -> Self

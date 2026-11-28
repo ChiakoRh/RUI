@@ -1,8 +1,9 @@
 use rui::{
-    http_reason, url_params, url_set_params, BoxOpts, Context, CoverageFile, CoverageOpts,
-    FlameOpts, FlameSpan, FlameView, HexRange, HexSelection, HexViewOpts, HttpMethod, KvPair, Log,
-    LogLevel, LogViewOpts, NetRequest, RequestBarOpts, Terminal, TerminalOpts, TextBuffer, Tone,
-    TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
+    diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Context,
+    CoverageFile, CoverageOpts, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FlameOpts,
+    FlameSpan, FlameView, HexRange, HexSelection, HexViewOpts, HttpMethod, KvPair, Log, LogLevel,
+    LogViewOpts, NetRequest, RequestBarOpts, Terminal, TerminalOpts, TextBuffer, Tone, TraceLink,
+    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
 };
 
 #[test]
@@ -307,6 +308,61 @@ fn p6_coverage_sums_the_line_percent() {
     });
 
     assert!((lines - 83.33).abs() < 0.5, "lines was {lines}");
+}
+
+#[test]
+fn p6_diff_compute_finds_one_hunk() {
+    let old = "a\nb\nc\n";
+    let new = "a\nB\nc\n";
+    let mut hunks = [DiffHunk::default(); 4];
+    let (count, stats) = diff_compute(old, new, false, &mut hunks);
+    assert_eq!(count, 1);
+    assert_eq!(stats.hunks, 1);
+    assert_eq!((stats.added, stats.removed), (1, 1));
+    assert_eq!(stats.old_lines, 3);
+    assert_eq!((hunks[0].old_start, hunks[0].new_start), (1, 1));
+
+    // A trailing "\r" is not a change when line endings are ignored.
+    let (count, _) = diff_compute("a\n", "a\r\n", true, &mut hunks);
+    assert_eq!(count, 0);
+}
+
+#[test]
+fn p6_diff_words_marks_the_changed_word() {
+    let (old, new) = diff_words("let value = 1;", "let value = 2;").expect("marks");
+    assert_eq!((old.len(), new.len()), (1, 1));
+    let text = |line: &str, range: DiffRange| {
+        let start = range.start as usize;
+        let len = range.length as usize;
+        line[start..start + len].to_string()
+    };
+    assert_eq!(text("let value = 1;", old[0]), "1");
+    assert_eq!(text("let value = 2;", new[0]), "2");
+    assert!(diff_words("completely", "different").is_none());
+}
+
+#[test]
+fn p6_diff_view_rows_list_the_changes() {
+    let mut ctx = Context::headless(600, 320);
+    let mut current = -1i32;
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            ui.diff_view("d", "a\nb\nc\n", "a\nB\nc\n", &mut current, DiffOpts::new());
+        });
+    }
+
+    let mut rows = [DiffRow::default(); 32];
+    ctx.frame(1.0 / 60.0, |ui| {
+        let count = ui.diff_view_rows("d", 0, &mut rows);
+        assert!(count > 0, "the view has rows");
+        assert!(
+            rows[..count].iter().any(|row| matches!(
+                row.kind,
+                DiffRowKind::Changed | DiffRowKind::Removed | DiffRowKind::Added
+            )),
+            "the changed line is listed"
+        );
+    });
 }
 
 #[test]
