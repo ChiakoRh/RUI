@@ -1,4 +1,5 @@
 /target
+/.cargo
 **/*.png
 !assets/**/*.png
 !docs/**/*.png

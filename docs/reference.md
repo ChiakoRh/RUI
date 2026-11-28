@@ -887,6 +887,102 @@ pub fn dialog_footer<F: FnOnce(&mut Ui)>(&mut self, f: F)
 ```
 A right-aligned row for dialog actions.
 
+### `CounterOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+A `printf` format for the value; the default is `"%.0f"`.
+
+### `CounterOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Type size in points; `0.0` is 32.
+
+### `CounterOpts::font`
+```rust
+pub fn font(mut self, font: FontRole) -> Self
+```
+CUI reads `0` as the display face, so `FontRole::Body` draws display too.
+
+### `CounterOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+Digit color; unset uses the theme foreground.
+
+### `CounterOpts::group_thousands`
+```rust
+pub fn group_thousands(mut self, group: bool) -> Self
+```
+Commas between thousands: `48210` shows as `48,210`.
+
+### `TickerOpts::speed`
+```rust
+pub fn speed(mut self, speed: f32) -> Self
+```
+Points per second; `0.0` is 40.
+
+### `ResultCardOpts::caption`
+```rust
+pub fn caption(mut self, caption: impl Into<String>) -> Self
+```
+The line under the title; it wraps.
+
+### `ResultCardOpts::badge`
+```rust
+pub fn badge(mut self, badge: impl Into<String>) -> Self
+```
+The status chip, such as `"Done in 4.2 s"`.
+
+### `ResultCardOpts::badge_tone`
+```rust
+pub fn badge_tone(mut self, tone: Tone) -> Self
+```
+The chip's dot color.
+
+### `ResultCardOpts::image_size`
+```rust
+pub fn image_size(mut self, width: i32, height: i32) -> Self
+```
+The picture's size in pixels, so it is cropped instead of stretched.
+
+### `ResultCardOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+Default fills, up to 320 points wide.
+
+### `ResultCardOpts::aspect`
+```rust
+pub fn aspect(mut self, aspect: f32) -> Self
+```
+Height over width; `0.0` is 1.25.
+
+### `Ui::counter`
+```rust
+pub fn counter(&mut self, id: &str, value: f64, opts: CounterOpts)
+```
+A number whose digits roll to their new value.
+
+### `Ui::ticker`
+```rust
+pub fn ticker(&mut self, id: &str, items: &[TickerItem], opts: TickerOpts)
+```
+Items that scroll by continuously, pausing on hover.
+
+### `Ui::reactions`
+```rust
+pub fn reactions(&mut self, id: &str, items: &mut [Reaction]) -> i32
+```
+Icon pills with counts; returns the index that changed, or `-1`.
+
+### `Ui::result_card`
+```rust
+pub fn result_card( &mut self, id: &str, image: Texture, title: &str, opts: ResultCardOpts, ) -> bool
+```
+A card around a rendered picture, for export and generation results; a click or Enter returns true.
+
 ## `rui::font`
 
 ### `Ui::load_font_file`
@@ -1683,6 +1779,12 @@ pub fn next_wakeup(&self) -> f32
 ```
 Seconds until the next timer wants a frame.
 
+### `Ui::shortcut_label`
+```rust
+pub fn shortcut_label(&mut self, combo: KeyCombo) -> String
+```
+The combination as CUI prints it, such as `"Ctrl Shift K"`.
+
 ### `Ui::key_action_down`
 ```rust
 pub fn key_action_down(&self, key: Key) -> bool
@@ -1767,6 +1869,48 @@ pub fn border(mut self, width: f32, color: Color) -> Self
 ```
 A one-pixel border in `color` when `width` is above zero.
 
+### `ButtonOpts::icon`
+```rust
+pub fn icon(mut self, icon: impl Into<String>) -> Self
+```
+A leading icon, such as `icons::PLUS`.
+
+### `ButtonOpts::icon_right`
+```rust
+pub fn icon_right(mut self, icon: impl Into<String>) -> Self
+```
+A trailing icon.
+
+### `ButtonOpts::loading`
+```rust
+pub fn loading(mut self, loading: bool) -> Self
+```
+A spinner in place of the label; clicks are ignored while it spins.
+
+### `ButtonOpts::selected`
+```rust
+pub fn selected(mut self, selected: bool) -> Self
+```
+The toggled look, for a button that stays on.
+
+### `ButtonOpts::tooltip`
+```rust
+pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self
+```
+A name for an icon-only button, shown on hover.
+
+### `ButtonOpts::shortcut`
+```rust
+pub fn shortcut(mut self, shortcut: impl Into<String>) -> Self
+```
+The chord shown inside the tooltip, such as `"Ctrl S"`.
+
+### `ButtonOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+Text and icon color; unset uses the theme.
+
 ### `Ui::secondary`
 ```rust
 pub fn secondary(&mut self, text: &str)
@@ -1820,6 +1964,18 @@ Fixed space between two widgets.
 pub fn button(&mut self, label: &str, opts: ButtonOpts) -> bool
 ```
 A button; returns true on the frame it is clicked.
+
+### `Ui::icon_button`
+```rust
+pub fn icon_button(&mut self, icon: &str, opts: ButtonOpts) -> bool
+```
+A square button with only an icon; give it a tooltip so it has a name.
+
+### `Ui::flyout_mark`
+```rust
+pub fn flyout_mark(&mut self)
+```
+The corner mark on the previous component that says it opens a flyout.
 
 ### `Ui::switch`
 ```rust

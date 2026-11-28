@@ -38,13 +38,16 @@ pub use data::{
     AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SpinnerOpts, SpinnerStyle,
     TimelineOpts,
 };
-pub use feedback::{BadgeOpts, DialogOpts, ProgressOpts, ToastOpts, Tone};
+pub use feedback::{
+    BadgeOpts, CounterOpts, DialogOpts, ProgressOpts, Reaction, ResultCardOpts, TickerItem,
+    TickerOpts, ToastOpts, Tone,
+};
 pub use font::{Font, FontRole, TextMetrics};
 pub use forms::{
     CheckOpts, Date, DateOpts, HistogramOpts, InputOpts, InputResult, NumberOpts, SelectOpts,
     SliderOpts, TextBuffer,
 };
-pub use input::{Key, Mods};
+pub use input::{Key, KeyCombo, Mods};
 pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
     TabsVariant, TextAlign,

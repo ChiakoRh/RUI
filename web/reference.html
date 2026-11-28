@@ -474,6 +474,54 @@
 <h3 id="ui-dialog-footer"><code>Ui::dialog_footer</code></h3>
 <pre class="code"><code>pub fn dialog_footer&lt;F: FnOnce(&amp;mut Ui)&gt;(&amp;mut self, f: F)</code></pre>
 <p>A right-aligned row for dialog actions.</p>
+<h3 id="counteropts-format"><code>CounterOpts::format</code></h3>
+<pre class="code"><code>pub fn format(mut self, format: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A <code>printf</code> format for the value; the default is <code>&quot;%.0f&quot;</code>.</p>
+<h3 id="counteropts-size"><code>CounterOpts::size</code></h3>
+<pre class="code"><code>pub fn size(mut self, size: f32) -&gt; Self</code></pre>
+<p>Type size in points; <code>0.0</code> is 32.</p>
+<h3 id="counteropts-font"><code>CounterOpts::font</code></h3>
+<pre class="code"><code>pub fn font(mut self, font: FontRole) -&gt; Self</code></pre>
+<p>CUI reads <code>0</code> as the display face, so <code>FontRole::Body</code> draws display too.</p>
+<h3 id="counteropts-color"><code>CounterOpts::color</code></h3>
+<pre class="code"><code>pub fn color(mut self, color: Color) -&gt; Self</code></pre>
+<p>Digit color; unset uses the theme foreground.</p>
+<h3 id="counteropts-group-thousands"><code>CounterOpts::group_thousands</code></h3>
+<pre class="code"><code>pub fn group_thousands(mut self, group: bool) -&gt; Self</code></pre>
+<p>Commas between thousands: <code>48210</code> shows as <code>48,210</code>.</p>
+<h3 id="tickeropts-speed"><code>TickerOpts::speed</code></h3>
+<pre class="code"><code>pub fn speed(mut self, speed: f32) -&gt; Self</code></pre>
+<p>Points per second; <code>0.0</code> is 40.</p>
+<h3 id="resultcardopts-caption"><code>ResultCardOpts::caption</code></h3>
+<pre class="code"><code>pub fn caption(mut self, caption: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The line under the title; it wraps.</p>
+<h3 id="resultcardopts-badge"><code>ResultCardOpts::badge</code></h3>
+<pre class="code"><code>pub fn badge(mut self, badge: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The status chip, such as <code>&quot;Done in 4.2 s&quot;</code>.</p>
+<h3 id="resultcardopts-badge-tone"><code>ResultCardOpts::badge_tone</code></h3>
+<pre class="code"><code>pub fn badge_tone(mut self, tone: Tone) -&gt; Self</code></pre>
+<p>The chip&#x27;s dot color.</p>
+<h3 id="resultcardopts-image-size"><code>ResultCardOpts::image_size</code></h3>
+<pre class="code"><code>pub fn image_size(mut self, width: i32, height: i32) -&gt; Self</code></pre>
+<p>The picture&#x27;s size in pixels, so it is cropped instead of stretched.</p>
+<h3 id="resultcardopts-width"><code>ResultCardOpts::width</code></h3>
+<pre class="code"><code>pub fn width(mut self, width: Size) -&gt; Self</code></pre>
+<p>Default fills, up to 320 points wide.</p>
+<h3 id="resultcardopts-aspect"><code>ResultCardOpts::aspect</code></h3>
+<pre class="code"><code>pub fn aspect(mut self, aspect: f32) -&gt; Self</code></pre>
+<p>Height over width; <code>0.0</code> is 1.25.</p>
+<h3 id="ui-counter"><code>Ui::counter</code></h3>
+<pre class="code"><code>pub fn counter(&amp;mut self, id: &amp;str, value: f64, opts: CounterOpts)</code></pre>
+<p>A number whose digits roll to their new value.</p>
+<h3 id="ui-ticker"><code>Ui::ticker</code></h3>
+<pre class="code"><code>pub fn ticker(&amp;mut self, id: &amp;str, items: &amp;[TickerItem], opts: TickerOpts)</code></pre>
+<p>Items that scroll by continuously, pausing on hover.</p>
+<h3 id="ui-reactions"><code>Ui::reactions</code></h3>
+<pre class="code"><code>pub fn reactions(&amp;mut self, id: &amp;str, items: &amp;mut [Reaction]) -&gt; i32</code></pre>
+<p>Icon pills with counts; returns the index that changed, or <code>-1</code>.</p>
+<h3 id="ui-result-card"><code>Ui::result_card</code></h3>
+<pre class="code"><code>pub fn result_card( &amp;mut self, id: &amp;str, image: Texture, title: &amp;str, opts: ResultCardOpts, ) -&gt; bool</code></pre>
+<p>A card around a rendered picture, for export and generation results; a click or Enter returns true.</p>
 <h2 id="rui-font"><code>rui::font</code></h2>
 <h3 id="ui-load-font-file"><code>Ui::load_font_file</code></h3>
 <pre class="code"><code>pub fn load_font_file(&amp;mut self, path: &amp;str) -&gt; Font</code></pre>
@@ -872,6 +920,9 @@
 <h3 id="ui-next-wakeup"><code>Ui::next_wakeup</code></h3>
 <pre class="code"><code>pub fn next_wakeup(&amp;self) -&gt; f32</code></pre>
 <p>Seconds until the next timer wants a frame.</p>
+<h3 id="ui-shortcut-label"><code>Ui::shortcut_label</code></h3>
+<pre class="code"><code>pub fn shortcut_label(&amp;mut self, combo: KeyCombo) -&gt; String</code></pre>
+<p>The combination as CUI prints it, such as <code>&quot;Ctrl Shift K&quot;</code>.</p>
 <h3 id="ui-key-action-down"><code>Ui::key_action_down</code></h3>
 <pre class="code"><code>pub fn key_action_down(&amp;self, key: Key) -&gt; bool</code></pre>
 <p>Held state eligible for default actions.</p>
@@ -914,6 +965,27 @@
 <h3 id="boxopts-border"><code>BoxOpts::border</code></h3>
 <pre class="code"><code>pub fn border(mut self, width: f32, color: Color) -&gt; Self</code></pre>
 <p>A one-pixel border in <code>color</code> when <code>width</code> is above zero.</p>
+<h3 id="buttonopts-icon"><code>ButtonOpts::icon</code></h3>
+<pre class="code"><code>pub fn icon(mut self, icon: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A leading icon, such as <code>icons::PLUS</code>.</p>
+<h3 id="buttonopts-icon-right"><code>ButtonOpts::icon_right</code></h3>
+<pre class="code"><code>pub fn icon_right(mut self, icon: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A trailing icon.</p>
+<h3 id="buttonopts-loading"><code>ButtonOpts::loading</code></h3>
+<pre class="code"><code>pub fn loading(mut self, loading: bool) -&gt; Self</code></pre>
+<p>A spinner in place of the label; clicks are ignored while it spins.</p>
+<h3 id="buttonopts-selected"><code>ButtonOpts::selected</code></h3>
+<pre class="code"><code>pub fn selected(mut self, selected: bool) -&gt; Self</code></pre>
+<p>The toggled look, for a button that stays on.</p>
+<h3 id="buttonopts-tooltip"><code>ButtonOpts::tooltip</code></h3>
+<pre class="code"><code>pub fn tooltip(mut self, tooltip: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>A name for an icon-only button, shown on hover.</p>
+<h3 id="buttonopts-shortcut"><code>ButtonOpts::shortcut</code></h3>
+<pre class="code"><code>pub fn shortcut(mut self, shortcut: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The chord shown inside the tooltip, such as <code>&quot;Ctrl S&quot;</code>.</p>
+<h3 id="buttonopts-color"><code>ButtonOpts::color</code></h3>
+<pre class="code"><code>pub fn color(mut self, color: Color) -&gt; Self</code></pre>
+<p>Text and icon color; unset uses the theme.</p>
 <h3 id="ui-secondary"><code>Ui::secondary</code></h3>
 <pre class="code"><code>pub fn secondary(&amp;mut self, text: &amp;str)</code></pre>
 <p>Body text in the secondary color.</p>
@@ -941,6 +1013,12 @@
 <h3 id="ui-button"><code>Ui::button</code></h3>
 <pre class="code"><code>pub fn button(&amp;mut self, label: &amp;str, opts: ButtonOpts) -&gt; bool</code></pre>
 <p>A button; returns true on the frame it is clicked.</p>
+<h3 id="ui-icon-button"><code>Ui::icon_button</code></h3>
+<pre class="code"><code>pub fn icon_button(&amp;mut self, icon: &amp;str, opts: ButtonOpts) -&gt; bool</code></pre>
+<p>A square button with only an icon; give it a tooltip so it has a name.</p>
+<h3 id="ui-flyout-mark"><code>Ui::flyout_mark</code></h3>
+<pre class="code"><code>pub fn flyout_mark(&amp;mut self)</code></pre>
+<p>The corner mark on the previous component that says it opens a flyout.</p>
 <h3 id="ui-switch"><code>Ui::switch</code></h3>
 <pre class="code"><code>pub fn switch(&amp;mut self, label: &amp;str, value: &amp;mut bool) -&gt; bool</code></pre>
 <p>A switch with a label; returns true when it is toggled.</p>

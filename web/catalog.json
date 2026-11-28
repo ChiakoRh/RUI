@@ -1,7 +1,13 @@
 [
   { "id": "button", "title": "Button", "group": "Actions", "fn": "button", "tags": ["control", "click"] },
+  { "id": "icon-button", "title": "Icon button", "group": "Actions", "fn": "icon_button", "tags": ["icon", "tooltip"] },
+  { "id": "flyout-mark", "title": "Flyout mark", "group": "Actions", "fn": "flyout_mark", "tags": ["decoration", "menu"] },
   { "id": "badge", "title": "Badge", "group": "Display", "fn": "badge", "tags": ["label", "tone"] },
+  { "id": "counter", "title": "Counter", "group": "Display", "fn": "counter", "tags": ["number", "odometer"] },
+  { "id": "ticker", "title": "Ticker", "group": "Display", "fn": "ticker", "tags": ["scroll", "market"] },
+  { "id": "shortcut-label", "title": "Shortcut label", "group": "Display", "fn": "shortcut_label", "tags": ["keys", "chord"] },
   { "id": "alert", "title": "Alert", "group": "Feedback", "fn": "alert", "tags": ["message", "tone"] },
+  { "id": "reactions", "title": "Reactions", "group": "Feedback", "fn": "reactions", "tags": ["count", "toggle"] },
   { "id": "switch", "title": "Switch", "group": "Forms", "fn": "switch", "tags": ["toggle", "boolean"] },
   { "id": "checkbox", "title": "Checkbox", "group": "Forms", "fn": "checkbox", "tags": ["boolean", "description"] },
   { "id": "radio", "title": "Radio", "group": "Forms", "fn": "radio", "tags": ["choice", "group"] },
@@ -24,5 +30,6 @@
   { "id": "markdown", "title": "Markdown", "group": "Content", "fn": "markdown", "tags": ["text", "render"] },
   { "id": "code", "title": "Code block", "group": "Content", "fn": "code_block", "tags": ["text", "syntax"] },
   { "id": "diff", "title": "Diff", "group": "Content", "fn": "diff_view", "tags": ["text", "compare"] },
+  { "id": "result-card", "title": "Result card", "group": "Content", "fn": "result_card", "tags": ["image", "export"] },
   { "id": "theme", "title": "Theme", "group": "Foundations", "fn": "set_theme", "tags": ["tokens", "accent"] }
 ]

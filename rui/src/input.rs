@@ -128,3 +128,23 @@ impl std::ops::BitOr for Mods {
         Mods(self.0 | rhs.0)
     }
 }
+
+/// A key with its modifiers, as CUI's `cui_key_combo`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct KeyCombo {
+    pub mods: Mods,
+    pub key: Key,
+}
+
+impl KeyCombo {
+    pub fn new(mods: Mods, key: Key) -> Self {
+        Self { mods, key }
+    }
+
+    pub(crate) fn raw(self) -> sys::cui_key_combo {
+        sys::cui_key_combo {
+            mods: self.mods.bits(),
+            key: self.key.raw(),
+        }
+    }
+}

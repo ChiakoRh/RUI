@@ -7,10 +7,12 @@
 //! ```
 
 use rui::{
-    Accent, AlertOpts, AvatarOpts, BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, ChartOpts,
-    CheckOpts, CodeOpts, Color, Context, DiffOpts, FunnelOpts, HeatmapOpts, HistogramOpts,
-    InputOpts, ListItemOpts, MarkdownOpts, MetricOpts, ProgressOpts, SelectOpts, Series, Size,
-    SliderOpts, SpinnerOpts, TabsOpts, TextBuffer, ThemeMode, Tone, TreemapOpts, Ui, VizItem,
+    icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, ChartOpts,
+    CheckOpts, CodeOpts, Color, Context, CounterOpts, DiffOpts, FunnelOpts, HeatmapOpts,
+    HistogramOpts, InputOpts, Key, KeyCombo, ListItemOpts, MarkdownOpts, MetricOpts, Mods,
+    ProgressOpts, Reaction, ResultCardOpts, SelectOpts, Series, Size, SliderOpts, SpinnerOpts,
+    TabsOpts, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, Tone, TreemapOpts, Ui,
+    VizItem,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -30,9 +32,45 @@ const DEMOS: &[Demo] = &[
         w: 420,
     },
     Demo {
+        id: "icon-button",
+        title: "Icon button",
+        group: "Actions",
+        w: 320,
+    },
+    Demo {
+        id: "flyout-mark",
+        title: "Flyout mark",
+        group: "Actions",
+        w: 300,
+    },
+    Demo {
         id: "badge",
         title: "Badge",
         group: "Display",
+        w: 380,
+    },
+    Demo {
+        id: "counter",
+        title: "Counter",
+        group: "Display",
+        w: 420,
+    },
+    Demo {
+        id: "ticker",
+        title: "Ticker",
+        group: "Display",
+        w: 520,
+    },
+    Demo {
+        id: "shortcut-label",
+        title: "Shortcut label",
+        group: "Display",
+        w: 360,
+    },
+    Demo {
+        id: "reactions",
+        title: "Reactions",
+        group: "Feedback",
         w: 380,
     },
     Demo {
@@ -174,6 +212,12 @@ const DEMOS: &[Demo] = &[
         w: 520,
     },
     Demo {
+        id: "result-card",
+        title: "Result card",
+        group: "Content",
+        w: 340,
+    },
+    Demo {
         id: "theme",
         title: "Theme",
         group: "Foundations",
@@ -196,6 +240,8 @@ struct State {
     series: [f32; 24],
     other: [f32; 24],
     cells: [f32; 84],
+    reactions: [Reaction; 3],
+    image: Option<Texture>,
 }
 
 impl State {
@@ -223,6 +269,24 @@ impl State {
                 10.0, 11.0, 13.0, 14.0, 13.0, 15.0, 16.0, 17.0,
             ],
             cells: [0.0; 84],
+            reactions: [
+                Reaction {
+                    icon: icons::HEART.into(),
+                    count: 12,
+                    active: true,
+                },
+                Reaction {
+                    icon: icons::THUMBS_UP.into(),
+                    count: 4,
+                    active: false,
+                },
+                Reaction {
+                    icon: icons::SPARKLES.into(),
+                    count: 2,
+                    active: false,
+                },
+            ],
+            image: None,
         }
     }
 }
@@ -236,6 +300,96 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 ui.button("Ghost", ButtonOpts::new());
                 ui.button("Disabled", ButtonOpts::new().disabled(true));
             });
+        }
+        "icon-button" => {
+            ui.row(BoxOpts::new().gap(6.0), |ui| {
+                ui.icon_button(icons::PLUS, ButtonOpts::new().tooltip("Add"));
+                ui.icon_button(
+                    icons::SETTINGS,
+                    ButtonOpts::new().variant(ButtonVariant::Outline),
+                );
+                ui.icon_button(
+                    icons::TRASH_2,
+                    ButtonOpts::new().variant(ButtonVariant::Secondary),
+                );
+                ui.icon_button(
+                    icons::PLAY,
+                    ButtonOpts::new()
+                        .variant(ButtonVariant::Primary)
+                        .selected(true),
+                );
+            });
+        }
+        "flyout-mark" => {
+            ui.row(BoxOpts::new().gap(6.0), |ui| {
+                ui.button("Export", ButtonOpts::new().variant(ButtonVariant::Outline));
+                ui.flyout_mark();
+                ui.button("Share", ButtonOpts::new());
+                ui.flyout_mark();
+            });
+        }
+        "counter" => {
+            ui.counter("c", 48210.0, CounterOpts::new().group_thousands(true));
+            ui.gap(4.0);
+            ui.counter(
+                "c2",
+                1234.5,
+                CounterOpts::new()
+                    .format("%.1f")
+                    .size(22.0)
+                    .group_thousands(true),
+            );
+        }
+        "ticker" => {
+            let items = [
+                TickerItem::new("BTC").value("64,120").delta(2.4),
+                TickerItem::new("ETH").value("3,180").delta(-1.2),
+                TickerItem::new("LATENCY")
+                    .value("41 ms")
+                    .delta(-6.0)
+                    .lower_is_better(true),
+            ];
+            ui.ticker("t", &items, TickerOpts::new().height(44.0));
+        }
+        "shortcut-label" => {
+            let combos = [
+                KeyCombo::new(Mods::CTRL, Key::S),
+                KeyCombo::new(Mods::CTRL | Mods::SHIFT, Key::K),
+                KeyCombo::new(Mods::ALT, Key::Enter),
+            ];
+            ui.row(BoxOpts::new().gap(8.0), |ui| {
+                for combo in combos {
+                    let label = ui.shortcut_label(combo);
+                    ui.kbd(&label);
+                }
+            });
+        }
+        "reactions" => {
+            ui.reactions("reactions", &mut state.reactions);
+        }
+        "result-card" => {
+            let image = *state.image.get_or_insert_with(|| {
+                let mut rgba = Vec::with_capacity(96 * 96 * 4);
+                for y in 0..96 {
+                    for x in 0..96 {
+                        rgba.extend_from_slice(&[
+                            (30 + x * 2) as u8,
+                            (40 + y * 2) as u8,
+                            (90 + (x + y) / 2) as u8,
+                            255,
+                        ]);
+                    }
+                }
+                ui.image_create(96, 96, &rgba)
+            });
+            ui.result_card(
+                "res",
+                image,
+                "Cover render",
+                ResultCardOpts::new()
+                    .caption("A generated frame, cropped to the card")
+                    .badge("Done in 4.2 s"),
+            );
         }
         "badge" => {
             ui.row(BoxOpts::new().gap(8.0), |ui| {

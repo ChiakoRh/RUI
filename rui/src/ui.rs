@@ -135,12 +135,20 @@ impl ControlSize {
 /// Options for `button`. Mirrors `cui_button_opts`.
 pub struct ButtonOpts {
     pub(crate) raw: sys::cui_button_opts,
+    icon: Option<String>,
+    icon_right: Option<String>,
+    tooltip: Option<String>,
+    shortcut: Option<String>,
 }
 
 impl Default for ButtonOpts {
     fn default() -> Self {
         Self {
             raw: unsafe { mem::zeroed() },
+            icon: None,
+            icon_right: None,
+            tooltip: None,
+            shortcut: None,
         }
     }
 }
@@ -181,6 +189,53 @@ impl ButtonOpts {
 
     pub fn full_width(mut self, full_width: bool) -> Self {
         self.raw.full_width = full_width;
+        self
+    }
+
+    /// A leading icon, such as `icons::PLUS`.
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// A trailing icon.
+    pub fn icon_right(mut self, icon: impl Into<String>) -> Self {
+        self.icon_right = Some(icon.into());
+        self
+    }
+
+    /// A spinner in place of the label; clicks are ignored while it spins.
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.raw.loading = loading;
+        self
+    }
+
+    /// The toggled look, for a button that stays on.
+    pub fn selected(mut self, selected: bool) -> Self {
+        self.raw.selected = selected;
+        self
+    }
+
+    /// A name for an icon-only button, shown on hover.
+    pub fn tooltip(mut self, tooltip: impl Into<String>) -> Self {
+        self.tooltip = Some(tooltip.into());
+        self
+    }
+
+    /// The chord shown inside the tooltip, such as `"Ctrl S"`.
+    pub fn shortcut(mut self, shortcut: impl Into<String>) -> Self {
+        self.shortcut = Some(shortcut.into());
+        self
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.raw.width = width.raw();
+        self
+    }
+
+    /// Text and icon color; unset uses the theme.
+    pub fn color(mut self, color: Color) -> Self {
+        self.raw.color = color.0;
         self
     }
 }
@@ -353,8 +408,21 @@ impl<'a> Ui<'a> {
 
     /// A button; returns true on the frame it is clicked.
     pub fn button(&mut self, label: &str, opts: ButtonOpts) -> bool {
+        let raw = self.fill_button_opts(&opts);
         let ptr = self.arena.cstr(label);
-        unsafe { sys::cui_button_ex(self.raw, ptr, &opts.raw) }
+        unsafe { sys::cui_button_ex(self.raw, ptr, &raw) }
+    }
+
+    /// A square button with only an icon; give it a tooltip so it has a name.
+    pub fn icon_button(&mut self, icon: &str, opts: ButtonOpts) -> bool {
+        let raw = self.fill_button_opts(&opts);
+        let ptr = self.arena.cstr(icon);
+        unsafe { sys::cui_icon_button_ex(self.raw, ptr, &raw) }
+    }
+
+    /// The corner mark on the previous component that says it opens a flyout.
+    pub fn flyout_mark(&mut self) {
+        unsafe { sys::cui_flyout_mark(self.raw) };
     }
 
     /// A switch with a label; returns true when it is toggled.
@@ -396,6 +464,16 @@ impl<'a> Ui<'a> {
     pub(crate) fn cstr_array(&mut self, items: &[&str]) -> crate::arena::CStrArray {
         let pointers = items.iter().map(|item| self.arena.cstr(item)).collect();
         self.arena.array(pointers)
+    }
+
+    /// Copies the option struct and points its strings into the frame arena.
+    fn fill_button_opts(&mut self, opts: &ButtonOpts) -> sys::cui_button_opts {
+        let mut raw = opts.raw;
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.icon_right = self.opt_str(opts.icon_right.as_deref());
+        raw.tooltip = self.opt_str(opts.tooltip.as_deref());
+        raw.shortcut = self.opt_str(opts.shortcut.as_deref());
+        raw
     }
 }
 

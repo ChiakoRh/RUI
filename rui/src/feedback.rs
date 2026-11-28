@@ -2,6 +2,9 @@ use std::mem;
 
 use rui_sys as sys;
 
+use crate::canvas::Color;
+use crate::font::FontRole;
+use crate::media::Texture;
 use crate::ui::{ControlSize, Size, Ui};
 
 /// Semantic color, as CUI's `cui_tone`.
@@ -318,5 +321,271 @@ struct FooterGuard(*mut sys::cui_ctx);
 impl Drop for FooterGuard {
     fn drop(&mut self) {
         unsafe { sys::cui_dialog_footer_end(self.0) };
+    }
+}
+
+/// Options for `counter`. Mirrors `cui_counter_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct CounterOpts {
+    format: Option<String>,
+    size: f32,
+    font: Option<FontRole>,
+    color: Option<Color>,
+    group_thousands: bool,
+}
+
+impl CounterOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// A `printf` format for the value; the default is `"%.0f"`.
+    pub fn format(mut self, format: impl Into<String>) -> Self {
+        self.format = Some(format.into());
+        self
+    }
+
+    /// Type size in points; `0.0` is 32.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// CUI reads `0` as the display face, so `FontRole::Body` draws display too.
+    pub fn font(mut self, font: FontRole) -> Self {
+        self.font = Some(font);
+        self
+    }
+
+    /// Digit color; unset uses the theme foreground.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    /// Commas between thousands: `48210` shows as `48,210`.
+    pub fn group_thousands(mut self, group: bool) -> Self {
+        self.group_thousands = group;
+        self
+    }
+}
+
+/// One row of `ticker`. Mirrors `cui_ticker_item`.
+#[derive(Clone, Debug, Default)]
+pub struct TickerItem {
+    pub label: String,
+    /// Text after the label in medium weight, such as a price.
+    pub value: Option<String>,
+    /// Percent change, drawn with a trend arrow; `0.0` hides it.
+    pub delta: f32,
+    /// A fall in `delta` is good news: it shows green instead of red.
+    pub lower_is_better: bool,
+}
+
+impl TickerItem {
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            ..Self::default()
+        }
+    }
+
+    pub fn value(mut self, value: impl Into<String>) -> Self {
+        self.value = Some(value.into());
+        self
+    }
+
+    pub fn delta(mut self, delta: f32) -> Self {
+        self.delta = delta;
+        self
+    }
+
+    pub fn lower_is_better(mut self, lower_is_better: bool) -> Self {
+        self.lower_is_better = lower_is_better;
+        self
+    }
+}
+
+/// Options for `ticker`. Mirrors `cui_ticker_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct TickerOpts {
+    speed: f32,
+    height: f32,
+}
+
+impl TickerOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Points per second; `0.0` is 40.
+    pub fn speed(mut self, speed: f32) -> Self {
+        self.speed = speed;
+        self
+    }
+
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height;
+        self
+    }
+}
+
+/// One pill of `reactions`. Mirrors `cui_reaction`.
+#[derive(Clone, Debug, Default)]
+pub struct Reaction {
+    pub icon: String,
+    /// The count beside the icon; a click adds or takes away one.
+    pub count: i32,
+    /// The user has reacted: the pill is highlighted and a click flips it.
+    pub active: bool,
+}
+
+impl Reaction {
+    pub fn new(icon: impl Into<String>, count: i32) -> Self {
+        Self {
+            icon: icon.into(),
+            count,
+            active: false,
+        }
+    }
+}
+
+/// Options for `result_card`. Mirrors `cui_result_card_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct ResultCardOpts {
+    caption: Option<String>,
+    badge: Option<String>,
+    badge_tone: Tone,
+    image_w: i32,
+    image_h: i32,
+    width: Size,
+    aspect: f32,
+}
+
+impl ResultCardOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The line under the title; it wraps.
+    pub fn caption(mut self, caption: impl Into<String>) -> Self {
+        self.caption = Some(caption.into());
+        self
+    }
+
+    /// The status chip, such as `"Done in 4.2 s"`.
+    pub fn badge(mut self, badge: impl Into<String>) -> Self {
+        self.badge = Some(badge.into());
+        self
+    }
+
+    /// The chip's dot color.
+    pub fn badge_tone(mut self, tone: Tone) -> Self {
+        self.badge_tone = tone;
+        self
+    }
+
+    /// The picture's size in pixels, so it is cropped instead of stretched.
+    pub fn image_size(mut self, width: i32, height: i32) -> Self {
+        self.image_w = width;
+        self.image_h = height;
+        self
+    }
+
+    /// Default fills, up to 320 points wide.
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Height over width; `0.0` is 1.25.
+    pub fn aspect(mut self, aspect: f32) -> Self {
+        self.aspect = aspect;
+        self
+    }
+}
+
+impl<'a> Ui<'a> {
+    /// A number whose digits roll to their new value.
+    pub fn counter(&mut self, id: &str, value: f64, opts: CounterOpts) {
+        let mut raw: sys::cui_counter_opts = unsafe { mem::zeroed() };
+        raw.format = self.opt_str(opts.format.as_deref());
+        raw.size = opts.size;
+        raw.font = opts.font.map_or(0, |font| font.raw());
+        if let Some(color) = opts.color {
+            raw.color = color.0;
+        }
+        raw.group_thousands = opts.group_thousands;
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_counter_ex(self.raw, id, value, &raw) };
+    }
+
+    /// Items that scroll by continuously, pausing on hover.
+    pub fn ticker(&mut self, id: &str, items: &[TickerItem], opts: TickerOpts) {
+        let raw_items: Vec<sys::cui_ticker_item> = items
+            .iter()
+            .map(|item| sys::cui_ticker_item {
+                label: self.arena.cstr(&item.label),
+                value: self.opt_str(item.value.as_deref()),
+                delta: item.delta,
+                lower_is_better: item.lower_is_better,
+            })
+            .collect();
+        let mut raw: sys::cui_ticker_opts = unsafe { mem::zeroed() };
+        raw.speed = opts.speed;
+        raw.height = opts.height;
+        let id = self.arena.cstr(id);
+        unsafe {
+            sys::cui_ticker_ex(
+                self.raw,
+                id,
+                raw_items.as_ptr(),
+                raw_items.len() as i32,
+                &raw,
+            )
+        };
+    }
+
+    /// Icon pills with counts; returns the index that changed, or `-1`.
+    pub fn reactions(&mut self, id: &str, items: &mut [Reaction]) -> i32 {
+        let mut raw: Vec<sys::cui_reaction> = items
+            .iter()
+            .map(|item| sys::cui_reaction {
+                icon: self.arena.cstr(&item.icon),
+                count: item.count,
+                active: item.active,
+            })
+            .collect();
+        let id = self.arena.cstr(id);
+        let changed =
+            unsafe { sys::cui_reactions(self.raw, id, raw.as_mut_ptr(), raw.len() as i32) };
+        // CUI edited the array; copy the counts back to the caller.
+        for (item, updated) in items.iter_mut().zip(raw) {
+            item.count = updated.count;
+            item.active = updated.active;
+        }
+        changed
+    }
+
+    /// A card around a rendered picture, for export and generation results; a
+    /// click or Enter returns true.
+    pub fn result_card(
+        &mut self,
+        id: &str,
+        image: Texture,
+        title: &str,
+        opts: ResultCardOpts,
+    ) -> bool {
+        let mut raw: sys::cui_result_card_opts = unsafe { mem::zeroed() };
+        raw.caption = self.opt_str(opts.caption.as_deref());
+        raw.badge = self.opt_str(opts.badge.as_deref());
+        raw.badge_tone = opts.badge_tone.raw();
+        raw.image_w = opts.image_w;
+        raw.image_h = opts.image_h;
+        raw.width = opts.width.raw();
+        raw.aspect = opts.aspect;
+        let id = self.arena.cstr(id);
+        let title = self.arena.cstr(title);
+        unsafe { sys::cui_result_card_ex(self.raw, id, image.0, title, &raw) }
     }
 }

@@ -8,7 +8,7 @@ use rui_sys as sys;
 
 use crate::canvas::{corners, Color};
 use crate::font::FontRole;
-use crate::input::{Key, Mods};
+use crate::input::{Key, KeyCombo, Mods};
 use crate::media::Texture;
 use crate::ui::{Id, Rect, Ui};
 
@@ -432,6 +432,18 @@ impl<'a> Ui<'a> {
 
     pub fn key_pressed(&self, key: Key) -> bool {
         unsafe { sys::cui_key_pressed(self.raw, key.raw()) }
+    }
+
+    /// The combination as CUI prints it, such as `"Ctrl Shift K"`.
+    pub fn shortcut_label(&mut self, combo: KeyCombo) -> String {
+        let ptr = unsafe { sys::cui_shortcut_label(self.raw, combo.raw()) };
+        if ptr.is_null() {
+            return String::new();
+        }
+        // CUI formats it into frame memory, so copy it out now.
+        unsafe { std::ffi::CStr::from_ptr(ptr) }
+            .to_string_lossy()
+            .into_owned()
     }
 
     pub fn key_down(&self, key: Key) -> bool {
