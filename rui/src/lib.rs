@@ -7,6 +7,7 @@ mod charts;
 mod chrome;
 mod content;
 mod data;
+mod devtools;
 mod feedback;
 mod font;
 mod forms;
@@ -38,6 +39,10 @@ pub use content::{
 pub use data::{
     AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SkeletonGroupOpts, SpinnerOpts,
     SpinnerStyle, TimelineOpts,
+};
+pub use devtools::{
+    HexRange, HexResult, HexSelection, HexViewOpts, Log, LogLevel, LogViewOpts, Terminal,
+    TerminalOpts, TerminalResult,
 };
 pub use feedback::{
     BadgeOpts, BannerOpts, CheckStep, ChecklistOpts, CountdownOpts, CounterOpts, DialogOpts,

@@ -849,6 +849,164 @@ pub fn gap(mut self, gap: f32) -> Self
 ```
 Between the blocks built inside; CUI defaults to 8.
 
+## `rui::devtools`
+
+### `Terminal::new`
+```rust
+pub fn new(text_cap: usize, line_cap: usize) -> Self
+```
+A terminal with `text_cap` bytes of scrollback across `line_cap` lines.
+
+### `Terminal::write`
+```rust
+pub fn write(&mut self, data: &str)
+```
+Add output. ANSI color sequences are understood; `\n` starts a line.
+
+### `Terminal::writeln`
+```rust
+pub fn writeln(&mut self, data: &str)
+```
+Add one line, with the newline.
+
+### `TerminalOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points, default 320; a negative value fills the space.
+
+### `TerminalOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Font size in points, default 13.
+
+### `TerminalOpts::prompt`
+```rust
+pub fn prompt(mut self, prompt: impl Into<String>) -> Self
+```
+The input prompt, default `"$ "`.
+
+### `TerminalOpts::no_input`
+```rust
+pub fn no_input(mut self, no_input: bool) -> Self
+```
+Output only, no input line.
+
+### `Ui::terminal`
+```rust
+pub fn terminal( &mut self, id: &str, terminal: &mut Terminal, opts: TerminalOpts, ) -> TerminalResult
+```
+A terminal: scrollback, selection, history and an input line. Write with `Terminal::write` between frames. `cui_terminal_printf` is variadic: format in Rust and call `Terminal::write`.
+
+### `Log::new`
+```rust
+pub fn new(text_cap: usize, line_cap: usize) -> Self
+```
+A log with `text_cap` bytes of text across `line_cap` lines; the oldest lines are dropped when either is full.
+
+### `Log::set_time`
+```rust
+pub fn set_time(&mut self, seconds: f64)
+```
+The timestamp given to lines appended from now on.
+
+### `Log::append`
+```rust
+pub fn append(&mut self, level: LogLevel, text: &str)
+```
+One line, stamped with the current time. `cui_log_append` is variadic: format in Rust and call this.
+
+### `Log::len`
+```rust
+pub fn len(&self) -> usize
+```
+How many lines are in the buffer now.
+
+### `Log::get`
+```rust
+pub fn get(&self, i: usize) -> Option<(LogLevel, &str)>
+```
+Line `i`, `0` being the oldest.
+
+### `LogViewOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points, default 320; a negative value fills the space.
+
+### `LogViewOpts::timestamps`
+```rust
+pub fn timestamps(mut self, timestamps: bool) -> Self
+```
+Show each line's time as `HH:MM:SS.mmm`.
+
+### `LogViewOpts::no_toolbar`
+```rust
+pub fn no_toolbar(mut self, no_toolbar: bool) -> Self
+```
+Just the lines, without the filter and search toolbar.
+
+### `LogViewOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Font size in points, default 12.
+
+### `Ui::log_view`
+```rust
+pub fn log_view(&mut self, id: &str, log: &mut Log, opts: LogViewOpts)
+```
+A log console with level filters, search, follow and copy. Append with `Log::append`.
+
+### `HexRange::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+The tooltip shown when a byte of the range is hovered.
+
+### `HexViewOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points, default the rows up to 320; negative fills the space.
+
+### `HexViewOpts::base`
+```rust
+pub fn base(mut self, base: u64) -> Self
+```
+The address shown for byte `0`.
+
+### `HexViewOpts::bytes_per_row`
+```rust
+pub fn bytes_per_row(mut self, bytes_per_row: i32) -> Self
+```
+8, 16 (default) or 32.
+
+### `HexViewOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Font size in points, default 12.
+
+### `Ui::hex_view`
+```rust
+pub fn hex_view( &mut self, id: &str, data: &[u8], selection: &mut HexSelection, opts: HexViewOpts, ranges: &[HexRange], ) -> HexResult
+```
+A read-only hex dump with selection, copy and highlighted ranges.
+
+### `Ui::hex_view_edit`
+```rust
+pub fn hex_view_edit( &mut self, id: &str, data: &mut [u8], selection: &mut HexSelection, opts: HexViewOpts, ranges: &[HexRange], ) -> HexResult
+```
+An editable hex dump: typing hex digits overwrites bytes in place.
+
+### `Ui::hex_view_goto`
+```rust
+pub fn hex_view_goto(&mut self, id: &str, offset: usize)
+```
+Move the cursor of a `hex_view` to `offset` on its next frame.
+
 ## `rui::feedback`
 
 ### `ProgressOpts::height`

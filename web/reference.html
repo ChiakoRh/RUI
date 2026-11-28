@@ -455,6 +455,85 @@
 <h3 id="skeletongroupopts-gap"><code>SkeletonGroupOpts::gap</code></h3>
 <pre class="code"><code>pub fn gap(mut self, gap: f32) -&gt; Self</code></pre>
 <p>Between the blocks built inside; CUI defaults to 8.</p>
+<h2 id="rui-devtools"><code>rui::devtools</code></h2>
+<h3 id="terminal-new"><code>Terminal::new</code></h3>
+<pre class="code"><code>pub fn new(text_cap: usize, line_cap: usize) -&gt; Self</code></pre>
+<p>A terminal with <code>text_cap</code> bytes of scrollback across <code>line_cap</code> lines.</p>
+<h3 id="terminal-write"><code>Terminal::write</code></h3>
+<pre class="code"><code>pub fn write(&amp;mut self, data: &amp;str)</code></pre>
+<p>Add output. ANSI color sequences are understood; <code>\n</code> starts a line.</p>
+<h3 id="terminal-writeln"><code>Terminal::writeln</code></h3>
+<pre class="code"><code>pub fn writeln(&amp;mut self, data: &amp;str)</code></pre>
+<p>Add one line, with the newline.</p>
+<h3 id="terminalopts-height"><code>TerminalOpts::height</code></h3>
+<pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>
+<p>Height in points, default 320; a negative value fills the space.</p>
+<h3 id="terminalopts-size"><code>TerminalOpts::size</code></h3>
+<pre class="code"><code>pub fn size(mut self, size: f32) -&gt; Self</code></pre>
+<p>Font size in points, default 13.</p>
+<h3 id="terminalopts-prompt"><code>TerminalOpts::prompt</code></h3>
+<pre class="code"><code>pub fn prompt(mut self, prompt: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The input prompt, default <code>&quot;$ &quot;</code>.</p>
+<h3 id="terminalopts-no-input"><code>TerminalOpts::no_input</code></h3>
+<pre class="code"><code>pub fn no_input(mut self, no_input: bool) -&gt; Self</code></pre>
+<p>Output only, no input line.</p>
+<h3 id="ui-terminal"><code>Ui::terminal</code></h3>
+<pre class="code"><code>pub fn terminal( &amp;mut self, id: &amp;str, terminal: &amp;mut Terminal, opts: TerminalOpts, ) -&gt; TerminalResult</code></pre>
+<p>A terminal: scrollback, selection, history and an input line. Write with <code>Terminal::write</code> between frames. <code>cui_terminal_printf</code> is variadic: format in Rust and call <code>Terminal::write</code>.</p>
+<h3 id="log-new"><code>Log::new</code></h3>
+<pre class="code"><code>pub fn new(text_cap: usize, line_cap: usize) -&gt; Self</code></pre>
+<p>A log with <code>text_cap</code> bytes of text across <code>line_cap</code> lines; the oldest lines are dropped when either is full.</p>
+<h3 id="log-set-time"><code>Log::set_time</code></h3>
+<pre class="code"><code>pub fn set_time(&amp;mut self, seconds: f64)</code></pre>
+<p>The timestamp given to lines appended from now on.</p>
+<h3 id="log-append"><code>Log::append</code></h3>
+<pre class="code"><code>pub fn append(&amp;mut self, level: LogLevel, text: &amp;str)</code></pre>
+<p>One line, stamped with the current time. <code>cui_log_append</code> is variadic: format in Rust and call this.</p>
+<h3 id="log-len"><code>Log::len</code></h3>
+<pre class="code"><code>pub fn len(&amp;self) -&gt; usize</code></pre>
+<p>How many lines are in the buffer now.</p>
+<h3 id="log-get"><code>Log::get</code></h3>
+<pre class="code"><code>pub fn get(&amp;self, i: usize) -&gt; Option&lt;(LogLevel, &amp;str)&gt;</code></pre>
+<p>Line <code>i</code>, <code>0</code> being the oldest.</p>
+<h3 id="logviewopts-height"><code>LogViewOpts::height</code></h3>
+<pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>
+<p>Height in points, default 320; a negative value fills the space.</p>
+<h3 id="logviewopts-timestamps"><code>LogViewOpts::timestamps</code></h3>
+<pre class="code"><code>pub fn timestamps(mut self, timestamps: bool) -&gt; Self</code></pre>
+<p>Show each line&#x27;s time as <code>HH:MM:SS.mmm</code>.</p>
+<h3 id="logviewopts-no-toolbar"><code>LogViewOpts::no_toolbar</code></h3>
+<pre class="code"><code>pub fn no_toolbar(mut self, no_toolbar: bool) -&gt; Self</code></pre>
+<p>Just the lines, without the filter and search toolbar.</p>
+<h3 id="logviewopts-size"><code>LogViewOpts::size</code></h3>
+<pre class="code"><code>pub fn size(mut self, size: f32) -&gt; Self</code></pre>
+<p>Font size in points, default 12.</p>
+<h3 id="ui-log-view"><code>Ui::log_view</code></h3>
+<pre class="code"><code>pub fn log_view(&amp;mut self, id: &amp;str, log: &amp;mut Log, opts: LogViewOpts)</code></pre>
+<p>A log console with level filters, search, follow and copy. Append with <code>Log::append</code>.</p>
+<h3 id="hexrange-label"><code>HexRange::label</code></h3>
+<pre class="code"><code>pub fn label(mut self, label: impl Into&lt;String&gt;) -&gt; Self</code></pre>
+<p>The tooltip shown when a byte of the range is hovered.</p>
+<h3 id="hexviewopts-height"><code>HexViewOpts::height</code></h3>
+<pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>
+<p>Height in points, default the rows up to 320; negative fills the space.</p>
+<h3 id="hexviewopts-base"><code>HexViewOpts::base</code></h3>
+<pre class="code"><code>pub fn base(mut self, base: u64) -&gt; Self</code></pre>
+<p>The address shown for byte <code>0</code>.</p>
+<h3 id="hexviewopts-bytes-per-row"><code>HexViewOpts::bytes_per_row</code></h3>
+<pre class="code"><code>pub fn bytes_per_row(mut self, bytes_per_row: i32) -&gt; Self</code></pre>
+<p>8, 16 (default) or 32.</p>
+<h3 id="hexviewopts-size"><code>HexViewOpts::size</code></h3>
+<pre class="code"><code>pub fn size(mut self, size: f32) -&gt; Self</code></pre>
+<p>Font size in points, default 12.</p>
+<h3 id="ui-hex-view"><code>Ui::hex_view</code></h3>
+<pre class="code"><code>pub fn hex_view( &amp;mut self, id: &amp;str, data: &amp;[u8], selection: &amp;mut HexSelection, opts: HexViewOpts, ranges: &amp;[HexRange], ) -&gt; HexResult</code></pre>
+<p>A read-only hex dump with selection, copy and highlighted ranges.</p>
+<h3 id="ui-hex-view-edit"><code>Ui::hex_view_edit</code></h3>
+<pre class="code"><code>pub fn hex_view_edit( &amp;mut self, id: &amp;str, data: &amp;mut [u8], selection: &amp;mut HexSelection, opts: HexViewOpts, ranges: &amp;[HexRange], ) -&gt; HexResult</code></pre>
+<p>An editable hex dump: typing hex digits overwrites bytes in place.</p>
+<h3 id="ui-hex-view-goto"><code>Ui::hex_view_goto</code></h3>
+<pre class="code"><code>pub fn hex_view_goto(&amp;mut self, id: &amp;str, offset: usize)</code></pre>
+<p>Move the cursor of a <code>hex_view</code> to <code>offset</code> on its next frame.</p>
 <h2 id="rui-feedback"><code>rui::feedback</code></h2>
 <h3 id="progressopts-height"><code>ProgressOpts::height</code></h3>
 <pre class="code"><code>pub fn height(mut self, height: f32) -&gt; Self</code></pre>

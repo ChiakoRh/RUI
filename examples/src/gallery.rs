@@ -12,14 +12,15 @@ use rui::{
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
     Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
     ExpandableTextOpts, FilterField, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HistogramOpts, HoldOpts, InlineEditOpts, InputOpts, InspectorOpts, Key, KeyCombo, KvEditorOpts,
-    KvPair, ListItemOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
-    ProgressOpts, PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts,
-    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, InlineEditOpts, InputOpts,
+    InspectorOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts,
+    MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, ProgressOpts,
+    PropOpts, RadioCardsOpts, Reaction, ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts,
+    Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
     SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
-    TabsOpts, TagOpts, TagStatus, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem,
-    TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode, TreeTableOpts, TreeTableState,
-    TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
+    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
+    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TreeNode,
+    TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -417,6 +418,24 @@ const DEMOS: &[Demo] = &[
         w: 560,
     },
     Demo {
+        id: "terminal",
+        title: "Terminal",
+        group: "Dev tools",
+        w: 640,
+    },
+    Demo {
+        id: "log-view",
+        title: "Log view",
+        group: "Dev tools",
+        w: 620,
+    },
+    Demo {
+        id: "hex-view",
+        title: "Hex view",
+        group: "Dev tools",
+        w: 620,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -570,6 +589,10 @@ struct State {
     mode: i32,
     headers: [KvPair; 4],
     header_count: i32,
+    term: Terminal,
+    log: Log,
+    hex: HexSelection,
+    bytes: Vec<u8>,
 }
 
 impl State {
@@ -682,6 +705,32 @@ impl State {
                 KvPair::default(),
             ],
             header_count: 2,
+            term: {
+                let mut term = Terminal::new(8192, 128);
+                term.writeln("$ cargo test");
+                term.writeln("   Compiling rui v0.1.0");
+                term.writeln("    Finished in 2.4s");
+                term.write("\x1b[32mok\x1b[0m 33 test binaries passed\n");
+                term
+            },
+            log: {
+                let mut log = Log::new(16384, 256);
+                log.set_time(1.5);
+                log.append(LogLevel::Info, "dev server listening on :3000");
+                log.set_time(2.25);
+                log.append(LogLevel::Debug, "hot reload: 3 modules");
+                log.set_time(4.0);
+                log.append(LogLevel::Warn, "slow query took 812 ms");
+                log.set_time(6.75);
+                log.append(LogLevel::Error, "connection reset by peer");
+                log
+            },
+            hex: HexSelection::default(),
+            bytes: {
+                let mut bytes: Vec<u8> = (0..=127u8).collect();
+                bytes[..8].copy_from_slice(b"\x89PNG\r\n\x1a\n");
+                bytes
+            },
         }
     }
 }
@@ -1425,6 +1474,42 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 KvEditorOpts::new()
                     .key_placeholder("Header")
                     .value_placeholder("Value"),
+            );
+        }
+        "terminal" => {
+            let result = ui.terminal(
+                "term",
+                &mut state.term,
+                TerminalOpts::new().height(300.0).prompt("$ "),
+            );
+            if let Some(command) = result.command {
+                state.term.writeln(&format!("ran {command}"));
+            }
+            if result.interrupt {
+                state.term.writeln("^C");
+            }
+        }
+        "log-view" => {
+            ui.log_view(
+                "log",
+                &mut state.log,
+                LogViewOpts::new().height(280.0).timestamps(true),
+            );
+        }
+        "hex-view" => {
+            let ranges = [
+                HexRange::new(0, 4).label("PNG signature"),
+                HexRange::new(4, 12).tone(Tone::Info).label("IHDR header"),
+                HexRange::new(16, 8)
+                    .tone(Tone::Danger)
+                    .label("width and height"),
+            ];
+            ui.hex_view(
+                "hex",
+                &state.bytes,
+                &mut state.hex,
+                HexViewOpts::new().height(260.0).base(0x1000),
+                &ranges,
             );
         }
         "list" => {
