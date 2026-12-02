@@ -6,11 +6,9 @@ pointer and the keyboard, and draws it.
 
 ## Install
 
-Ryuko is not on crates.io yet, so depend on the repository:
-
 ```toml
 [dependencies]
-ryuko = { git = "https://github.com/ChiakoRh/Ryuko" }
+ryuko = "0.1"
 ```
 
 - Rust 1.75 or newer.

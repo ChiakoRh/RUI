@@ -412,6 +412,11 @@ def copy_images(cat: dict) -> int:
     for extra in SHOTS.glob("ryuko-*.png"):
         shutil.copy2(extra, WEB / "images" / extra.name)
         copied += 1
+    # the hero art: dither.js turns it into dots in the browser, as CUI does
+    art = ROOT / "assets" / "ryuko-matoi.jpg"
+    if art.exists():
+        shutil.copy2(art, WEB / "images" / art.name)
+        copied += 1
     (WEB / "img").mkdir(exist_ok=True)
     for name in ("ryuko-mark.svg", "ryuko-kana.svg"):
         src = ROOT / "assets" / name

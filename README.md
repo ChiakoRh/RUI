@@ -105,8 +105,8 @@ painting, and it adds no second renderer. Everything CUI can do is one layer awa
 and everything Ryuko exposes is the same component with a Rust signature.
 
 It is not a stable API yet: the version is `0.1`, and option structs follow CUI's
-own `*_opts` structs, so they move when the vendored version moves. It is not on
-crates.io; depend on the repository for now. And it is not a replacement for a
+own `*_opts` structs, so they move when the vendored version moves. It is not a
+replacement for a
 retained-mode toolkit such as GTK or Qt: CUI has no accessibility tree, and Ryuko
 does not add one.
 

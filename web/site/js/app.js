@@ -584,10 +584,8 @@ const FACTS = [
   ['Strings live until the frame ends', 'The `Ui` owns every `CString` it converts, so a temporary can never reach CUI. Container closures end themselves, even on a panic.'],
   ['CUI, unchanged', 'The engine is vendored at a pinned commit and never patched: same components, themes, renderers and platform backends.'],
 ];
-const ART = 'images/ryuko-chrome.png';
+const ART = 'images/ryuko-matoi.jpg';
 
-// the Ryuko mark: a dithered grid, drawn as SVG
-const C_LOGO = `<img class="c-logo" src="img/ryuko-mark.svg" alt="">`;
 // the landing page: the showcase, the bento and the playground are all demos
 // drawn by Ryuko itself and saved as images
 const STRIP = [['88', 'components'], ['~250 KB', 'a complete app'], ['< 0.25 ms', 'per frame'], ['Win · Mac · Linux', 'one C99 engine'], ['0', 'unsafe in the API']];
@@ -750,8 +748,7 @@ function viewHome() {
   const page = h('div', { class: 'page home' },
     h('div', { class: 'hero' },
       h('h1', { class: 'hero-title', 'aria-label': 'A safe Rust API for CUI' },
-        ...['A', 'safe', 'Rust', 'API', 'for'].map((w) => h('span', { class: 'hw' }, w)),
-        h('span', { class: 'hw hw-logo', html: C_LOGO })),
+        ...['A', 'safe', 'Rust', 'API', 'for', 'CUI'].map((w) => h('span', { class: 'hw' }, w))),
       h('p', { class: 'lede' }, 'Ryuko wraps CUI, an immediate-mode UI library in C99 that draws every component itself. The C engine is vendored and untouched; Rust gets typed option builders, container closures and an API with no unsafe in it.'),
       h('div', { class: 'hero-actions' },
         h('a', { class: 'btn primary', href: '#/guide/getting-started', html: 'Get started' + I.arrow }),
@@ -786,14 +783,14 @@ function viewHome() {
           h('span', { class: 'gc-text' }, text),
           h('span', { class: 'gc-go', html: 'Read' + I.arrow })))))),
     h('section', { class: 'home-cta' },
-      ditherArt({ src: ART, focusY: 0.95, gamma: 1.15, reveal: 'view', loop: true, reduced: motionOff }),
+      ditherArt({ src: ART, focusY: 0.34, gamma: 0.55, reveal: 'view', loop: true, reduced: motionOff }),
       h('div', { class: 'home-cta-body' },
         h('h2', {}, 'Start with one window'),
         h('p', {}, 'Add the crate, open a window and draw your first components in a few minutes.'),
         h('div', { class: 'hero-actions' },
           h('a', { class: 'btn primary', href: '#/guide/getting-started', html: 'Get started' + I.arrow }),
           h('a', { class: 'btn', href: 'https://github.com/ChiakoRh/Ryuko', target: '_blank', rel: 'noreferrer' }, 'Source on GitHub')))),
-    h('p', { class: 'art-credit' }, 'Drawn by Ryuko in a headless context: no window, no screenshot tool.'));
+    h('p', { class: 'art-credit' }, 'The hero art is a photograph run through an ordered dither in the browser, the same treatment CUI gives its own.'));
   const shell = h('div', { class: 'home-shell' },
     h('div', { class: 'home-art' }, ditherArt({ src: ART, focusY: 0.3, gamma: 1.25, loop: true, reduced: motionOff })),
     page);

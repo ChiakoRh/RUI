@@ -1068,6 +1068,4 @@ body.reduce-motion .rel-card:hover .rel-go { transform: none; }
 /* Ryuko: the katakana wordmark beside the name, and our own mark in the hero */
 .brand-kana { display: flex; align-items: center; color: var(--text-3); }
 .brand-kana-svg { display: block; height: 13px; width: auto; }
-.c-logo { filter: none; }
-html[data-theme="dark"] .c-logo { filter: invert(1); }
 @media (max-width: 620px) { .brand-kana { display: none; } }
