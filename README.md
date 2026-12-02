@@ -217,9 +217,9 @@ cargo test --workspace
 
 ## Credits
 
-CUI is MIT, by [yappologistic](https://github.com/yappologistic). The docs site is
-CUI's own site with the content swapped, so its layout, stylesheet, fonts and
-motion are theirs too. Fonts are
+CUI is MIT, by [yappologistic](https://github.com/yappologistic). The docs site's
+design is based on CUI's own site, so its stylesheet, fonts and motion are
+theirs too. Fonts are
 [Inter](https://rsms.me/inter/) and [Geist](https://vercel.com/font) (SIL Open Font
 License), icons are [Lucide](https://lucide.dev) (ISC), and font rasterization,
 image decoding and PNG output come from [stb](https://github.com/nothings/stb)
