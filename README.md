@@ -14,6 +14,7 @@
   <img src="assets/ryuko-kana-light.svg" height="26" alt="リュウコ">
 </picture>
 
+[![crates.io](https://img.shields.io/crates/v/ryuko.svg?style=flat-square&labelColor=24292f&color=57606a)](https://crates.io/crates/ryuko)
 [![License: MIT](https://img.shields.io/badge/license-MIT-57606a.svg?style=flat-square&labelColor=24292f&color=57606a)](LICENSE)
 
 [Examples](#examples) ·
