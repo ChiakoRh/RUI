@@ -422,7 +422,7 @@ def copy_images(cat: dict) -> int:
         src = ROOT / "assets" / name
         if src.exists():
             shutil.copy2(src, WEB / "img" / name)
-    icon = ROOT / "assets" / "ryuko-favicon.svg"
+    icon = ROOT / "assets" / "favicon.svg"
     if icon.exists():
         shutil.copy2(icon, WEB / "img" / "favicon.svg")
         shutil.copy2(icon, WEB / "images" / "favicon.svg")
