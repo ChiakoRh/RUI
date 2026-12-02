@@ -9,7 +9,10 @@
 
 **A safe Rust API for CUI, an immediate-mode UI library written in C.**
 
-<sub>りゅうこ · リュウコ</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ryuko-kana-dark.svg">
+  <img src="assets/ryuko-kana-light.svg" height="26" alt="リュウコ">
+</picture>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-57606a.svg?style=flat-square&labelColor=24292f&color=57606a)](LICENSE)
 

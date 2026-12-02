@@ -50,26 +50,29 @@ def main(argv: list[str]) -> int:
 
     demos = [demo for demo in catalog() if not only or demo["id"] in only]
     for demo in demos:
-        png = SHOTS / f"{demo['id']}.png"
-        if not check_only:
-            run = subprocess.run(
-                [
-                    "cargo", "run", "-q", "-p", "ryuko-examples", "--bin", "gallery",
-                    "--", demo["id"], str(png), "--scale", "2",
-                ],
-                cwd=ROOT,
-            )
-            if run.returncode != 0:
-                print(f"FAIL {demo['id']}: exit {run.returncode}")
+        # the site shows each demo in both themes: light, then the -dark pair
+        for theme in ("light", "dark"):
+            suffix = "-dark" if theme == "dark" else ""
+            png = SHOTS / f"{demo['id']}{suffix}.png"
+            if not check_only:
+                run = subprocess.run(
+                    [
+                        "cargo", "run", "-q", "-p", "ryuko-examples", "--bin", "gallery",
+                        "--", demo["id"], str(png), "--scale", "2", "--theme", theme,
+                    ],
+                    cwd=ROOT,
+                )
+                if run.returncode != 0:
+                    print(f"FAIL {demo['id']} ({theme}): exit {run.returncode}")
+                    missing.append(png)
+                    continue
+            if not png.exists():
+                print(f"MISSING {png.relative_to(ROOT)}")
                 missing.append(png)
-                continue
-        if not png.exists():
-            print(f"MISSING {png.relative_to(ROOT)}")
-            missing.append(png)
-        else:
-            print(f"ok {png.relative_to(ROOT)}  {png.stat().st_size} bytes")
+            else:
+                print(f"ok {png.relative_to(ROOT)}  {png.stat().st_size} bytes")
 
-    total = len(BINS) + len(demos)
+    total = len(BINS) + len(demos) * 2
     if missing:
         print(f"\n{len(missing)} of {total} screenshot(s) missing")
         return 1

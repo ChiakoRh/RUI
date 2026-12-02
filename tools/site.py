@@ -1,87 +1,31 @@
 #!/usr/bin/env python3
-"""Write the component, guide and reference pages.
+"""Build the site: one catalog blob for the SPA, the shell page, and the images.
 
-    python tools/site.py                # write web/*.html
-    python tools/site.py --check        # fail if a page is out of date
-    python tools/site.py --base URL     # also write sitemap.xml and robots.txt
+    python tools/site.py
 
-The catalog in `web/catalog.json` says which widgets have a demo; `docs/reference.md`
-supplies the signature and the doc comment, so nothing is written twice.
+`web/site/catalog.js` is the single list the page reads: components, their demos,
+the generated function reference and the guides. `web/site/index.html` is the shell
+around it. The design is CUI's own docs site; the content is Ryuko's.
 """
 
-import html
 import json
 import re
+import shutil
+import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEB = ROOT / "web"
-IMAGES = WEB / "images"
+WEB = ROOT / "web" / "site"
+CATALOG = ROOT / "web" / "catalog.json"
 DOCS = ROOT / "docs"
 SHOTS = ROOT / "assets" / "screenshots"
-LOGOS = ["favicon.svg", "ryuko-mark-dark.svg", "ryuko-mark-light.svg"]
-
-esc = html.escape
-
-SHELL = """<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#121212">
-<title>{title}</title>
-<meta name="description" content="{desc}">
-<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="cui/tokens.css">
-<link rel="stylesheet" href="cui/components.css">
-<link rel="stylesheet" href="site.css">
-</head>
-<body>
-
-<header class="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="index.html">
-      <img src="images/ryuko-mark-dark.svg" width="22" height="22" alt="">
-      <span>Ryuko</span>
-    </a>
-    <nav class="nav-links">
-      <a href="components.html">Components</a>
-      <a href="guide-getting-started.html">Guide</a>
-      <a href="reference.html">Reference</a>
-      <a href="https://github.com/ChiakoRh/Ryuko">GitHub</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-<div class="wrap prose">
-{body}
-</div>
-</main>
-
-<footer class="footer">
-  <div class="wrap footer-inner">
-    <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
-    by yappologistic, pinned at 6864776.</p>
-    <p class="text-3 small">
-      <a href="https://github.com/ChiakoRh/Ryuko/blob/main/README.md">README</a> &middot;
-      <a href="reference.html">Reference</a> &middot;
-      <a href="https://github.com/ChiakoRh/Ryuko">GitHub</a>
-    </p>
-  </div>
-</footer>
-
-</body>
-</html>
-"""
+GALLERY = ROOT / "examples" / "src" / "gallery.rs"
+GITHUB = "https://github.com/ChiakoRh/Ryuko"
 
 
-def page(title: str, desc: str, body: str) -> str:
-    desc = " ".join(desc.split())
-    if len(desc) > 180:
-        desc = desc[:177].rsplit(" ", 1)[0] + "."
-    return SHELL.format(title=esc(title), desc=esc(desc), body=body)
+def esc(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
 def anchor(title: str) -> str:
@@ -94,7 +38,7 @@ def link(target: str) -> str:
         return target.replace(".md", ".html")
     path = target[3:]
     kind = "blob" if "." in path.rsplit("/", 1)[-1] else "tree"
-    return f"https://github.com/ChiakoRh/Ryuko/{kind}/main/{path}"
+    return f"{GITHUB}/{kind}/main/{path}"
 
 
 def inline(text: str) -> str:
@@ -159,193 +103,346 @@ def markdown(text: str) -> str:
     return "\n".join(out)
 
 
-def reference() -> dict[str, tuple[str, str]]:
-    """`Ui::button` -> (signature, doc) for every entry in docs/reference.md."""
+def plain(html: str) -> str:
+    """Summary text: the HTML the docs carry, without the tags."""
+    text = re.sub(r"<[^>]+>", "", html)
+    return " ".join(text.split())
+
+
+def reference() -> tuple[dict[str, tuple[str, str, int]], list[dict]]:
+    """Every `Ui::button` entry, and the sections the reference page shows."""
     text = (DOCS / "reference.md").read_text(encoding="utf-8")
-    found = re.findall(
-        r"### `([^`]+)`\n```rust\n(.*?)\n```\n(.*?)(?=\n### `|\n## |\Z)", text, re.S
-    )
-    return {name: (sig, " ".join(doc.split())) for name, sig, doc in found}
+    lines = text.splitlines()
+    sections: list[dict] = []
+    found: dict[str, tuple[str, str, int]] = {}
+    cur: dict | None = None
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("## "):
+            title = line[3:].strip().strip("`")
+            cur = {"title": title, "header": "ryuko/src", "guide": None, "id": anchor(title), "fns": []}
+            sections.append(cur)
+            i += 1
+        elif line.startswith("### ") and cur is not None:
+            name = line[4:].strip().strip("`")
+            i += 1
+            sig = ""
+            if i < len(lines) and lines[i].startswith("```"):
+                i += 1
+                body = []
+                while i < len(lines) and not lines[i].startswith("```"):
+                    body.append(lines[i])
+                    i += 1
+                sig = "\n".join(body)
+                i += 1
+            doc = []
+            while i < len(lines) and not lines[i].startswith(("### ", "## ")):
+                doc.append(lines[i])
+                i += 1
+            doc_html = inline(" ".join(d.strip() for d in doc if d.strip()))
+            cur["fns"].append({"name": name, "sig": sig, "doc": doc_html, "line": i, "opts": None, "page": None})
+            found[name] = (sig, doc_html, i)
+        else:
+            i += 1
+    return found, sections
 
 
-def catalog() -> list[dict]:
-    return json.loads((WEB / "catalog.json").read_text(encoding="utf-8"))
+def png_size(path: Path) -> tuple[int, int]:
+    try:
+        head = path.read_bytes()[:24]
+    except OSError:
+        return (0, 0)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return (0, 0)
+    return struct.unpack(">II", head[16:24])
 
 
-def copy_images(demos: list[dict]) -> tuple[int, list[str]]:
-    """Puts every image the site uses inside web/, so the folder deploys alone."""
-    IMAGES.mkdir(exist_ok=True)
-    sources = [SHOTS / f"{demo['id']}.png" for demo in demos]
-    sources += sorted(SHOTS.glob("ryuko-*.png"))
-    sources += [ROOT / "assets" / name for name in LOGOS]
-    copied, stale = 0, []
-    for source in sources:
-        target = IMAGES / source.name
-        data = source.read_bytes()
-        if not target.exists() or target.read_bytes() != data:
-            stale.append(target.name)
-            if "--check" not in sys.argv:
-                target.write_bytes(data)
-                copied += 1
-    return copied, stale
-
-
-def components_page(demos: list[dict], ref: dict) -> str:
-    groups: dict[str, list[dict]] = {}
-    for demo in demos:
-        groups.setdefault(demo["group"], []).append(demo)
-
-    body = [
-        "<h1>Components</h1>",
-        '<p class="lead">Every widget below is drawn by CUI and wrapped by Ryuko. '
-        "Each image is a real frame from the <code>gallery</code> binary, not a mockup.</p>",
-    ]
-    for group, items in groups.items():
-        body.append(f"<h2>{esc(group)}</h2>")
-        body.append('<div class="cards">')
-        for item in items:
-            sig, doc = ref.get(f"Ui::{item['fn']}", ("", ""))
-            summary = doc.split(".")[0] if doc else item["title"]
-            body.append(
-                f'<a href="c-{item["id"]}.html">'
-                f'<img src="images/{item["id"]}.png" alt="{esc(item["title"])}" loading="lazy">'
-                f"<span>{esc(item['title'])}</span>"
-                f"<small>{esc(summary)}</small></a>"
-            )
-        body.append("</div>")
-    return page(
-        "Components - Ryuko",
-        "Every CUI widget Ryuko wraps, with a real rendered frame for each.",
-        "\n".join(body),
-    )
-
-
-def widget_page(demo: dict, ref: dict) -> str:
-    sig, doc = ref.get(f"Ui::{demo['fn']}", ("", ""))
-    tags = "".join(f'<span class="tag">{esc(tag)}</span>' for tag in demo["tags"])
-    link = anchor("Ui::" + demo["fn"])
-    body = [
-        f'<p class="crumb"><a href="components.html">Components</a> / {esc(demo["group"])}</p>',
-        f"<h1>{esc(demo['title'])}</h1>",
-        f"<p>{esc(doc or demo['title'])}</p>",
-        f'<p class="tags">{tags}</p>',
-        f'<figure class="shot"><img src="images/{demo["id"]}.png" '
-        f'alt="{esc(demo["title"])} rendered by Ryuko">'
-        f"<figcaption>Rendered headlessly by <code>gallery {demo['id']}</code> at 2x.</figcaption></figure>",
-        "<h2>Signature</h2>",
-        f'<pre class="code"><code>{esc(sig)}</code></pre>',
-        "<h2>Example</h2>",
-        f'<pre class="code"><code>{esc(example(demo))}</code></pre>',
-        "<p>Every option type has <code>Default</code>, so "
-        "<code>Default::default()</code> means CUI's defaults.</p>",
-        f'<p><a href="reference.html#{link}">All methods on <code>Ui</code></a></p>',
-    ]
-    return page(
-        f"{demo['title']} - Ryuko",
-        doc or f"{demo['title']}, a CUI widget wrapped by Ryuko.",
-        "\n".join(body),
-    )
-
-
-def example(demo: dict) -> str:
-    """The call the gallery makes, so the page shows the code that drew it."""
-    gallery = (ROOT / "examples" / "src" / "gallery.rs").read_text(encoding="utf-8")
-    start = gallery.find(f'"{demo["id"]}" =>')
-    if start < 0:
-        return f"ui.{demo['fn']}(..);"
-    # Every arm starts at eight spaces; the next one ends this block.
-    rest = gallery[start + 1 :]
-    match = re.search(r"\n {8}(?:\"|_)", rest)
-    block = rest[: match.start()] if match else rest
-    lines = block.splitlines()[1:]
-    lines = [line for line in lines if line.strip()]
-    if lines:
-        indent = min(len(line) - len(line.lstrip()) for line in lines)
-        lines = [line[indent:] for line in lines]
-    # Drop the arm's closing brace, which belongs to the match.
-    while lines and lines[-1].strip() in ("}", "};"):
-        lines.pop()
-    return "\n".join(lines)
-
-
-def guide_pages() -> list[tuple[str, str]]:
-    pages = []
-    for path in sorted(DOCS.glob("*.md")):
-        if path.stem == "reference":
+def gallery_arms() -> dict[str, tuple[int, str]]:
+    """Each demo's Rust arm in `examples/src/gallery.rs`: (line, code)."""
+    text = GALLERY.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    arms: dict[str, tuple[int, str]] = {}
+    for i, line in enumerate(lines):
+        m = re.match(r'\s*"([a-z0-9-]+)" => \{', line)
+        if not m:
             continue
-        name = f"guide-{path.stem}.html"
+        depth = 0
+        quote = ""
+        escaped = False
+        end = i
+        for j in range(i, len(lines)):
+            row = lines[j]
+            k = 0
+            while k < len(row):
+                ch = row[k]
+                if quote:
+                    if escaped:
+                        escaped = False
+                    elif ch == "\\":
+                        escaped = True
+                    elif ch == quote:
+                        quote = ""
+                    k += 1
+                    continue
+                if ch == "/" and k + 1 < len(row) and row[k + 1] == "/":
+                    break
+                if ch in "\"'":
+                    quote = ch
+                elif ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = j
+                        break
+                k += 1
+            if end == j and depth == 0:
+                break
+        body = lines[i : end + 1]
+        body[0] = re.sub(r'^\s*"[a-z0-9-]+" => ', "", body[0])
+        code = "\n".join("    " + row[4:] if row.startswith("    ") else row for row in body)
+        arms[m.group(1)] = (i + 1, code)
+    return arms
+
+
+def guides() -> list[dict]:
+    out = []
+    for path in sorted(DOCS.glob("*.md")):
+        if path.name == "reference.md":
+            continue
         text = path.read_text(encoding="utf-8")
-        title = text.splitlines()[0].lstrip("# ").strip()
-        pages.append((name, page(f"{title} - Ryuko", title, markdown(text))))
-    reference_text = (DOCS / "reference.md").read_text(encoding="utf-8")
-    pages.append(
-        (
-            "reference.html",
-            page(
-                "Function reference - Ryuko",
-                "Every public Ryuko method, generated from its doc comment.",
-                markdown(reference_text),
-            ),
+        title = next((l[2:].strip() for l in text.splitlines() if l.startswith("# ")), path.stem)
+        parts = re.split(r"^## ", text, flags=re.M)
+        intro = parts[0].split("\n", 1)[1].strip() if "\n" in parts[0] else ""
+        sections = []
+        for part in parts[1:]:
+            head, _, body = part.partition("\n")
+            sections.append({"title": head.strip(), "id": anchor(head), "line": 0, "html": markdown(body)})
+        out.append(
+            {
+                "id": path.stem,
+                "title": title,
+                "file": f"docs/{path.name}",
+                "intro": markdown(intro),
+                "lede": plain(markdown(intro)),
+                "sections": sections,
+            }
         )
-    )
-    return pages
+    return out
 
 
-def sitemap(pages: list[str], base: str) -> tuple[str, str]:
-    base = base.rstrip("/") + "/"
-    urls = "".join(f"<url><loc>{esc(base + name)}</loc></url>" for name in pages)
-    xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f"{urls}</urlset>\n"
-    )
-    robots = f"User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n"
-    return xml, robots
+def build_catalog() -> dict:
+    demos = json.loads(CATALOG.read_text(encoding="utf-8"))
+    ref, ref_sections = reference()
+    arms = gallery_arms()
+
+    groups: dict[str, list[str]] = {}
+    for demo in demos:
+        groups.setdefault(demo["group"], []).append(demo["id"])
+
+    items: dict[str, dict] = {}
+    scenes: dict[str, dict] = {}
+    shots: list[str] = []
+    for demo in demos:
+        did = demo["id"]
+        name = f"Ui::{demo['fn']}"
+        sig, doc, _ = ref.get(name, ("", "", 0))
+        summary = plain(doc).split(". ")[0].strip()
+        if summary and not summary.endswith("."):
+            summary += "."
+        if not summary:
+            summary = f"{demo['title']}, drawn by CUI."
+        line, code = arms.get(did, (1, ""))
+        light = SHOTS / f"{did}.png"
+        dark = SHOTS / f"{did}-dark.png"
+        w, h = png_size(light if light.exists() else dark)
+        scenes[did] = {
+            "file": "examples/src/gallery.rs",
+            "line": line,
+            "source": code,
+            "w": max(1, w // 2),
+            "h": max(1, h // 2),
+            "dark_only": False,
+        }
+        # both themes are pre-rendered, so the card can swap without a reload
+        for suffix in ("", "-dark"):
+            if (SHOTS / f"{did}{suffix}.png").exists():
+                shots.append(f"components/{did}{suffix}")
+        related = [other for other in groups[demo["group"]] if other != did][:4]
+        html = ""
+        if sig:
+            html = f'<pre class="code"><code>{esc(sig)}</code></pre><p>{doc}</p>'
+        items[did] = {
+            "id": did,
+            "title": demo["title"],
+            "category": anchor(demo["group"]),
+            "summary": summary,
+            "doc": {"file": "examples/src/gallery.rs", "line": line, "group": None},
+            "html": html,
+            "scenes": [did],
+            "images": [],
+            "apis": [name],
+            "options": [],
+            "types": [],
+            "keyboard": [],
+            "related": related,
+        }
+
+    categories = [
+        {"id": anchor(group), "title": group, "items": ids} for group, ids in groups.items()
+    ]
+
+    showcase_ids = [i for i in ("data-grid", "command-palette", "node-editor", "inspector", "line-chart", "terminal") if i in items]
+    showcase = [
+        {"id": i, "title": items[i]["title"], "summary": items[i]["summary"], "scenes": [i]}
+        for i in showcase_ids
+    ]
+
+    return {
+        "version": "0.1.0",
+        "reference": ref_sections,
+        "categories": categories,
+        "items": items,
+        "showcase": showcase,
+        "accents": [],
+        "apps": [],
+        "scenes": scenes,
+        "unlisted": [],
+        "guides": guides(),
+        "changelog": {"lede": "", "releases": []},
+        "shots": shots,
+    }
+
+
+SHELL = """<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryuko: a safe Rust API for CUI</title>
+<meta name="description" content="Ryuko wraps CUI, a native UI library in C99, in a safe Rust API: {count} components with typed option builders, no unsafe in the public surface, and the C engine vendored untouched.">
+<link rel="canonical" href="https://chiakorh.github.io/Ryuko/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ryuko">
+<meta property="og:title" content="Ryuko: a safe Rust API for CUI">
+<meta property="og:description" content="A safe Rust API over CUI, a native UI library in C99. {count} components, typed options, no unsafe in the public surface.">
+<meta property="og:url" content="https://chiakorh.github.io/Ryuko/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="responsive.css">
+<script>
+  document.documentElement.classList.add('js');
+  try {{
+    const s = JSON.parse(localStorage.getItem('cui-web-settings') || '{{}}');
+    const m = s.theme || 'system';
+    const dark = m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }} catch (e) {{}}
+</script>
+<script src="catalog.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    {mark}
+    <span class="brand-name">Ryuko</span>
+    <span class="brand-kana">{kana}</span>
+  </a>
+  <nav class="topnav" id="topnav">
+    <a href="#/" data-nav="home">Overview</a>
+    <a href="#/guide/getting-started" data-nav="guide">Guide</a>
+    <a href="#/components" data-nav="components">Components</a>
+    <a href="#/showcase" data-nav="showcase">Showcase</a>
+    <a href="#/reference" data-nav="reference">Reference</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="search-trigger" id="search-open" aria-label="Search">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Search…</span><kbd>Ctrl K</kbd>
+  </button>
+  <a class="icon-btn" href="https://github.com/ChiakoRh/Ryuko" target="_blank" rel="noreferrer" aria-label="Source code" title="Source code">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+  </a>
+  <button class="icon-btn" id="theme-toggle" aria-label="Switch theme"></button>
+  <button class="icon-btn" id="settings-open" aria-label="Settings" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+  </button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="filter-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="filter" id="filter" type="search" placeholder="Filter" aria-label="Filter the sidebar" autocomplete="off">
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+  </aside>
+  <main class="main" id="main"><div class="page static">
+    <h1>Ryuko: a safe Rust API for CUI</h1>
+    <p>{count} components from CUI, wrapped in Rust with typed option builders and container closures. The C engine is vendored untouched, so the same code draws on Windows, macOS and Linux. This site needs JavaScript for its pages; the text of every page is here without it:</p>
+    <ul>
+      <li><a href="{github}/blob/main/docs/getting-started.md">Getting started</a></li>
+      <li><a href="{github}/blob/main/docs/reference.md">Function reference</a></li>
+      <li><a href="{github}">Source on GitHub</a></li>
+    </ul>
+  </div></main>
+</div>
+<div class="toast-host" id="toasts" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/responsive.js"></script>
+</body>
+</html>
+"""
+
+
+def copy_images(cat: dict) -> int:
+    """Every image the site uses lives under web/, so the folder deploys alone."""
+    out = WEB / "images" / "components"
+    out.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for name in cat["scenes"]:
+        for suffix in ("", "-dark"):
+            src = SHOTS / f"{name}{suffix}.png"
+            if src.exists():
+                shutil.copy2(src, out / f"{name}{suffix}.png")
+                copied += 1
+    for extra in SHOTS.glob("ryuko-*.png"):
+        shutil.copy2(extra, WEB / "images" / extra.name)
+        copied += 1
+    (WEB / "img").mkdir(exist_ok=True)
+    for name in ("ryuko-mark.svg", "ryuko-kana.svg"):
+        src = ROOT / "assets" / name
+        if src.exists():
+            shutil.copy2(src, WEB / "img" / name)
+    return copied
 
 
 def main(argv: list[str]) -> int:
-    base = ""
-    if "--base" in argv:
-        base = argv[argv.index("--base") + 1]
+    cat = build_catalog()
+    blob = json.dumps(cat, ensure_ascii=False, separators=(",", ":"))
+    (WEB / "catalog.js").write_text(
+        "// generated by tools/site.py, do not edit\nwindow.RYUKO_CATALOG = " + blob + ";\n",
+        encoding="utf-8",
+    )
 
-    demos = catalog()
-    ref = reference()
-    copied, stale_images = copy_images(demos)
-    files: list[tuple[str, str]] = [("components.html", components_page(demos, ref))]
-    files += [(f"c-{demo['id']}.html", widget_page(demo, ref)) for demo in demos]
-    files += guide_pages()
+    mark = (ROOT / "assets" / "ryuko-mark.svg").read_text(encoding="utf-8").strip()
+    mark = mark.replace("<svg ", '<svg class="brand-mark" aria-hidden="true" focusable="false" ', 1)
+    kana = (ROOT / "assets" / "ryuko-kana.svg").read_text(encoding="utf-8").strip()
+    kana = kana.replace("<svg ", '<svg class="brand-kana-svg" aria-hidden="true" focusable="false" ', 1)
 
-    stale = list(stale_images)
-    for name, text in files:
-        path = WEB / name
-        if "--check" in argv:
-            current = path.read_text(encoding="utf-8") if path.exists() else ""
-            if current != text:
-                stale.append(name)
-        else:
-            path.write_text(text, encoding="utf-8", newline="\n")
+    count = len(cat["items"])
+    (WEB / "index.html").write_text(
+        SHELL.format(count=count, mark=mark, kana=kana, github=GITHUB),
+        encoding="utf-8",
+    )
 
-    if base:
-        xml, robots = sitemap([name for name, _ in files], base)
-        if "--check" in argv:
-            for name, text in (("sitemap.xml", xml), ("robots.txt", robots)):
-                current = (WEB / name).read_text(encoding="utf-8") if (WEB / name).exists() else ""
-                if current != text:
-                    stale.append(name)
-        else:
-            (WEB / "sitemap.xml").write_text(xml, encoding="utf-8", newline="\n")
-            (WEB / "robots.txt").write_text(robots, encoding="utf-8", newline="\n")
-
-    if "--check" in argv:
-        if stale:
-            print(f"{len(stale)} page(s) out of date; run tools/site.py")
-            for name in stale[:10]:
-                print(f"  {name}")
-            return 1
-        print("site is up to date")
-        return 0
-
-    print(f"wrote {len(files)} page(s) and {copied} image(s) to web/")
+    copied = copy_images(cat)
+    print(f"catalog: {count} components, {len(cat['guides'])} guide(s), "
+          f"{sum(len(s['fns']) for s in cat['reference'])} functions")
+    print(f"images: {copied} copied")
     return 0
 
 
