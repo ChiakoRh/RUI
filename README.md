@@ -177,8 +177,9 @@ cargo run -p ryuko-examples --bin hello
 ```
 
 - Rust 1.75 or newer.
-- `bindgen` runs during the build and needs LLVM/libclang. On Windows, set
-  `LIBCLANG_PATH` to the LLVM `bin` directory if it is not found.
+- No LLVM: the CUI bindings are generated ahead of time and committed, so the
+  build only runs `cc`. After `upstream/cui` moves, regenerate them with
+  `cargo run -p ryuko-sys --example regen-bindings`.
 - Windows (MSVC) is tested. Linux (X11) and macOS (Cocoa) build paths are present
   but untested here.
 - The first build compiles CUI and takes about 45 seconds; later builds are

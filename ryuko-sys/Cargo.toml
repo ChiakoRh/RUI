@@ -20,5 +20,7 @@ text-shaping = []
 name = "ryuko_sys"
 
 [build-dependencies]
-bindgen = "0.73"
 cc = "1"
+
+[dev-dependencies]
+bindgen = "0.73"

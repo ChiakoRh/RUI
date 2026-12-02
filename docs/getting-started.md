@@ -14,8 +14,7 @@ ryuko = { git = "https://github.com/ChiakoRh/Ryuko" }
 ```
 
 - Rust 1.75 or newer.
-- `bindgen` runs at build time and needs LLVM/libclang. On Windows, set
-  `LIBCLANG_PATH` to the LLVM `bin` directory if the build cannot find it.
+- No LLVM: the bindings are committed, so the build only needs a C compiler.
 - The first build compiles CUI and takes about 45 seconds.
 
 ## A window

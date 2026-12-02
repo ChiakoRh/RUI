@@ -113,8 +113,6 @@ fn main() {
     build_app_layer(&mut build, &cui, &target, is_windows, is_apple, is_linux);
 
     build.compile("cui");
-
-    generate_bindings(&cui);
 }
 
 fn build_app_layer(
@@ -150,28 +148,4 @@ fn build_app_layer(
     } else {
         panic!("ryuko-sys: unsupported target '{target}' (supported: Windows, Linux, macOS)");
     }
-}
-
-fn generate_bindings(cui: &Path) {
-    let include = cui.join("include");
-    let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("bindings.rs");
-
-    let bindings = bindgen::Builder::default()
-        .header(include.join("cui/cui.h").to_string_lossy())
-        .header(include.join("cui/cui_app.h").to_string_lossy())
-        .header(include.join("cui/cui_render.h").to_string_lossy())
-        .clang_arg(format!("-I{}", include.display()))
-        .allowlist_function("cui_.*")
-        .allowlist_type("cui_.*")
-        .allowlist_var("CUI_.*")
-        .allowlist_var("cui_.*")
-        .generate_comments(false)
-        .layout_tests(true)
-        .derive_default(false)
-        .generate()
-        .expect("ryuko-sys: bindgen could not parse the CUI headers");
-
-    bindings
-        .write_to_file(out)
-        .expect("ryuko-sys: could not write bindings.rs");
 }
