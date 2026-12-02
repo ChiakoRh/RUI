@@ -645,7 +645,7 @@ function bentoTile([scene, item, icon, title, text, size]) {
     h('div', { class: 'tile-head' },
       h('span', { class: 'tile-icon', html: I[icon] }),
       h('div', { class: 'tile-text' }, h('h3', {}, title), h('p', {}, text)),
-      it ? h('a', { class: 'demo-link', href: `#/c/${item}`, 'aria-label': `Open ${title}`, html: 'Docs' + I.arrow }) : null),
+      it ? h('a', { class: 'demo-link', href: `#/c/${item}`, 'aria-label': `Open docs: ${title}`, html: 'Docs' + I.arrow }) : null),
     previewBlock({ module: 'scenes', content: scene, bare: true, item: it?.title, codeSource: sc.source, codeFile: sc.file, codeLine: sc.line }));
 }
 
