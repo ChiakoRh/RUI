@@ -276,6 +276,7 @@ pub struct Column {
     width: Size,
     align: TextAlign,
     sortable: bool,
+    descending_first: bool,
 }
 
 impl Column {
@@ -285,6 +286,7 @@ impl Column {
             width: Size::Fill,
             align: TextAlign::Start,
             sortable: false,
+            descending_first: false,
         }
     }
 
@@ -300,6 +302,13 @@ impl Column {
 
     pub fn sortable(mut self, sortable: bool) -> Self {
         self.sortable = sortable;
+        self
+    }
+
+    /// The first click on this header sorts high to low: counts, sizes and
+    /// dates are read that way.
+    pub fn descending_first(mut self, descending_first: bool) -> Self {
+        self.descending_first = descending_first;
         self
     }
 }
@@ -563,6 +572,7 @@ impl<'a> Ui<'a> {
                 width: column.width.raw(),
                 align: column.align.raw(),
                 sortable: column.sortable,
+                descending_first: column.descending_first,
             });
         }
 

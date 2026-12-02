@@ -18,6 +18,7 @@ pub struct GridColumn {
     sortable: bool,
     fixed: bool,
     priority: i32,
+    descending_first: bool,
 }
 
 impl GridColumn {
@@ -42,6 +43,12 @@ impl GridColumn {
     /// A click on the header updates `GridState::sort`.
     pub fn sortable(mut self, sortable: bool) -> Self {
         self.sortable = sortable;
+        self
+    }
+
+    /// The first click on this header sorts high to low.
+    pub fn descending_first(mut self, descending_first: bool) -> Self {
+        self.descending_first = descending_first;
         self
     }
 
@@ -348,6 +355,7 @@ impl Ui<'_> {
                 sortable: column.sortable,
                 fixed: column.fixed,
                 priority: column.priority,
+                descending_first: column.descending_first,
             })
             .collect();
         let mut raw: sys::cui_tree_table_opts = unsafe { mem::zeroed() };
@@ -461,6 +469,7 @@ impl Ui<'_> {
                 sortable: column.sortable,
                 fixed: column.fixed,
                 priority: column.priority,
+                descending_first: column.descending_first,
             })
             .collect();
         let mut raw: sys::cui_grid_opts = unsafe { mem::zeroed() };
