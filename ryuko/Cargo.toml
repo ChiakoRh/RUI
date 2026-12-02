@@ -1,0 +1,14 @@
+[package]
+name = "ryuko"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Safe, idiomatic Rust API over the CUI immediate-mode UI library"
+repository = "https://github.com/ChiakoRh/Ryuko"
+readme = "../README.md"
+keywords = ["gui", "ui", "immediate-mode", "cui", "widgets"]
+categories = ["gui"]
+
+[dependencies]
+ryuko-sys.workspace = true

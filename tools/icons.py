@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate rui/src/icons.rs from CUI's cui_icons.h.
+"""Regenerate ryuko/src/icons.rs from CUI's cui_icons.h.
 
     python tools/icons.py           # rewrite the file
     python tools/icons.py --check   # fail if the file is out of date
@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADER = ROOT / "rui-sys" / "upstream" / "cui" / "include" / "cui" / "cui_icons.h"
-OUT = ROOT / "rui" / "src" / "icons.rs"
+HEADER = ROOT / "ryuko-sys" / "upstream" / "cui" / "include" / "cui" / "cui_icons.h"
+OUT = ROOT / "ryuko" / "src" / "icons.rs"
 
 DEFINE = re.compile(r'^#define CUI_ICON_([A-Z0-9_]+)\s+"((?:\\x[0-9a-fA-F]{2})+)')
 

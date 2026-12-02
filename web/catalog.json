@@ -69,6 +69,7 @@
   { "id": "trace-view", "title": "Trace view", "group": "Profilers", "fn": "trace_view", "tags": ["tracing", "lanes"] },
   { "id": "waterfall", "title": "Network waterfall", "group": "Profilers", "fn": "waterfall", "tags": ["network", "timing"] },
   { "id": "coverage", "title": "Coverage", "group": "Profilers", "fn": "coverage", "tags": ["tests", "report"] },
+  { "id": "node-editor", "title": "Node editor", "group": "Profilers", "fn": "node_editor", "tags": ["graph", "nodes", "canvas"] },
   { "id": "list", "title": "List", "group": "Data", "fn": "list_item", "tags": ["rows", "selection"] },
   { "id": "metric", "title": "Metric", "group": "Data", "fn": "metric", "tags": ["number", "delta"] },
   { "id": "line-chart", "title": "Line chart", "group": "Charts", "fn": "line_chart", "tags": ["series", "time"] },

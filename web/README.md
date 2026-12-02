@@ -1,6 +1,6 @@
 # Web
 
-A static landing page for RUI, in the same visual language as CUI.
+A static landing page for Ryuko, in the same visual language as CUI.
 
 ```
 web/

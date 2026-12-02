@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""How much of CUI's public API RUI reaches.
+"""How much of CUI's public API Ryuko reaches.
 
     python tools/coverage.py            # totals
-    python tools/coverage.py --missing  # also list the functions RUI never calls
+    python tools/coverage.py --missing  # also list the functions Ryuko never calls
 """
 
 import re
@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADER = ROOT / "rui-sys" / "upstream" / "cui" / "include" / "cui" / "cui.h"
-SRC = ROOT / "rui" / "src"
+HEADER = ROOT / "ryuko-sys" / "upstream" / "cui" / "include" / "cui" / "cui.h"
+SRC = ROOT / "ryuko" / "src"
 
 # CUI_API <type> name(  -- the return type may hold stars and qualifiers.
 DECL = re.compile(r"^CUI_API\s+.*?\b(cui_[a-z0-9_]+)\s*\(", re.MULTILINE)
@@ -29,7 +29,7 @@ def main(argv: list[str]) -> int:
     pct = 100.0 * len(wrapped) / len(declared) if declared else 0.0
 
     print(f"declared in cui.h: {len(declared)}")
-    print(f"reached by rui:    {len(wrapped)}  ({pct:.1f}%)")
+    print(f"reached by ryuko:    {len(wrapped)}  ({pct:.1f}%)")
     print(f"never called:      {len(missing)}")
 
     if "--missing" in argv:

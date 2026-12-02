@@ -1,0 +1,24 @@
+[package]
+name = "ryuko-sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Raw FFI bindings and the native CUI build for Ryuko"
+repository = "https://github.com/ChiakoRh/Ryuko"
+readme = "../README.md"
+keywords = ["cui", "ffi", "bindings", "gui"]
+categories = ["gui", "external-ffi-bindings"]
+links = "cui"
+build = "build.rs"
+
+[features]
+default = ["text-shaping"]
+text-shaping = []
+
+[lib]
+name = "ryuko_sys"
+
+[build-dependencies]
+bindgen = "0.73"
+cc = "1"

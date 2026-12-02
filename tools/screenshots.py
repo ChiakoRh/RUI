@@ -32,10 +32,10 @@ def main(argv: list[str]) -> int:
     missing: list[Path] = []
 
     for name in BINS:
-        png = SHOTS / f"rui-{name}.png"
+        png = SHOTS / f"ryuko-{name}.png"
         if not check_only:
             run = subprocess.run(
-                ["cargo", "run", "-q", "-p", "rui-examples", "--bin", name],
+                ["cargo", "run", "-q", "-p", "ryuko-examples", "--bin", name],
                 cwd=ROOT,
             )
             if run.returncode != 0:
@@ -54,7 +54,7 @@ def main(argv: list[str]) -> int:
         if not check_only:
             run = subprocess.run(
                 [
-                    "cargo", "run", "-q", "-p", "rui-examples", "--bin", "gallery",
+                    "cargo", "run", "-q", "-p", "ryuko-examples", "--bin", "gallery",
                     "--", demo["id"], str(png), "--scale", "2",
                 ],
                 cwd=ROOT,

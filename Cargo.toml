@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["rui-sys", "rui", "examples"]
+members = ["ryuko-sys", "ryuko", "examples"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,5 +9,5 @@ license = "MIT"
 rust-version = "1.75"
 
 [workspace.dependencies]
-rui-sys = { path = "rui-sys", version = "0.1.0" }
-rui = { path = "rui", version = "0.1.0" }
+ryuko-sys = { path = "ryuko-sys", version = "0.1.0" }
+ryuko = { path = "ryuko", version = "0.1.0" }

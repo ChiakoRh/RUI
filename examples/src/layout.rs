@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     BoxOpts, CardOpts, Column, Context, ListItemOpts, ScrollOpts, Size, SplitOpts, TableOpts,
     TabsOpts, TextAlign,
 };
@@ -72,7 +72,7 @@ fn main() {
         });
     });
 
-    let path = "assets/screenshots/rui-layout.png";
+    let path = "assets/screenshots/ryuko-layout.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

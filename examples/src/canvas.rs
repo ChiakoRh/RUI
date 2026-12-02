@@ -1,4 +1,4 @@
-use rui::{BoxOpts, CanvasOpts, Color, Context, Rect, Size, Token};
+use ryuko::{BoxOpts, CanvasOpts, Color, Context, Rect, Size, Token};
 
 /// Values in percent, one per hour.
 const VALUES: [f32; 12] = [
@@ -61,7 +61,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-canvas.png";
+    let path = "assets/screenshots/ryuko-canvas.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

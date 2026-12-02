@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     BadgeOpts, BoxOpts, ButtonOpts, ButtonVariant, CheckOpts, Context, HistogramOpts, InputOpts,
     ProgressOpts, SelectOpts, SliderOpts, TextBuffer, Tone,
 };
@@ -7,7 +7,7 @@ fn main() {
     let mut ctx = Context::headless(640, 600);
     ctx.set_reduced_motion(true);
 
-    let mut name = TextBuffer::new("RUI");
+    let mut name = TextBuffer::new("Ryuko");
     let mut notes = TextBuffer::new("");
     let mut item = 0;
     let mut volume = 60.0f32;
@@ -21,7 +21,7 @@ fn main() {
 
     ctx.frame(1.0 / 60.0, |ui| {
         ui.column(BoxOpts::new().pad(24.0).gap(10.0), |ui| {
-            ui.heading("RUI", 1);
+            ui.heading("Ryuko", 1);
             ui.secondary("Rendered headlessly, no window");
             ui.row(BoxOpts::new().gap(8.0), |ui| {
                 ui.badge("Beta", BadgeOpts::new().tone(Tone::Info).dot(true));
@@ -66,7 +66,7 @@ fn main() {
         });
     });
 
-    let path = "assets/screenshots/rui-snapshot.png";
+    let path = "assets/screenshots/ryuko-snapshot.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

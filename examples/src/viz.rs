@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     BoxOpts, CalendarHeatmapOpts, Context, Date, FunnelOpts, HeatmapOpts, LoaderOpts, LoaderStyle,
     MeterPart, PatternMeterOpts, RadarOpts, RingsOpts, SankeyLink, SankeyOpts, ScatterOpts,
     ScatterSeries, Series, Size, SpotlightOpts, TreemapOpts, VizItem,
@@ -176,7 +176,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-viz.png";
+    let path = "assets/screenshots/ryuko-viz.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

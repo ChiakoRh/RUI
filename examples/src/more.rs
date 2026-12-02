@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     icons, AlertOpts, AvatarOpts, BoxOpts, Context, MetricOpts, NavOpts, Size, SpinnerOpts,
     SpinnerStyle, TimelineOpts, Tone, TreeOpts,
 };
@@ -29,7 +29,7 @@ fn main() {
                 });
 
                 ui.column(BoxOpts::new().gap(12.0).width(Size::Fill), |ui| {
-                    ui.breadcrumb(&["Projects", "RUI", "Deployments"]);
+                    ui.breadcrumb(&["Projects", "Ryuko", "Deployments"]);
                     ui.heading("Deployments", 2);
                     ui.stepper(&["Build", "Test", "Deploy"], 2);
 
@@ -113,7 +113,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-more.png";
+    let path = "assets/screenshots/ryuko-more.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

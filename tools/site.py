@@ -20,7 +20,7 @@ WEB = ROOT / "web"
 IMAGES = WEB / "images"
 DOCS = ROOT / "docs"
 SHOTS = ROOT / "assets" / "screenshots"
-LOGOS = ["favicon.svg", "rui-mark-dark.svg", "rui-mark-light.svg"]
+LOGOS = ["favicon.svg", "ryuko-mark-dark.svg", "ryuko-mark-light.svg"]
 
 esc = html.escape
 
@@ -42,14 +42,14 @@ SHELL = """<!doctype html>
 <header class="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html">
-      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
-      <span>RUI</span>
+      <img src="images/ryuko-mark-dark.svg" width="22" height="22" alt="">
+      <span>Ryuko</span>
     </a>
     <nav class="nav-links">
       <a href="components.html">Components</a>
       <a href="guide-getting-started.html">Guide</a>
       <a href="reference.html">Reference</a>
-      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+      <a href="https://github.com/ChiakoRh/Ryuko">GitHub</a>
     </nav>
   </div>
 </header>
@@ -65,9 +65,9 @@ SHELL = """<!doctype html>
     <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
     by yappologistic, pinned at 6864776.</p>
     <p class="text-3 small">
-      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="https://github.com/ChiakoRh/Ryuko/blob/main/README.md">README</a> &middot;
       <a href="reference.html">Reference</a> &middot;
-      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+      <a href="https://github.com/ChiakoRh/Ryuko">GitHub</a>
     </p>
   </div>
 </footer>
@@ -94,7 +94,7 @@ def link(target: str) -> str:
         return target.replace(".md", ".html")
     path = target[3:]
     kind = "blob" if "." in path.rsplit("/", 1)[-1] else "tree"
-    return f"https://github.com/ChiakoRh/RUI/{kind}/main/{path}"
+    return f"https://github.com/ChiakoRh/Ryuko/{kind}/main/{path}"
 
 
 def inline(text: str) -> str:
@@ -176,7 +176,7 @@ def copy_images(demos: list[dict]) -> tuple[int, list[str]]:
     """Puts every image the site uses inside web/, so the folder deploys alone."""
     IMAGES.mkdir(exist_ok=True)
     sources = [SHOTS / f"{demo['id']}.png" for demo in demos]
-    sources += sorted(SHOTS.glob("rui-*.png"))
+    sources += sorted(SHOTS.glob("ryuko-*.png"))
     sources += [ROOT / "assets" / name for name in LOGOS]
     copied, stale = 0, []
     for source in sources:
@@ -197,7 +197,7 @@ def components_page(demos: list[dict], ref: dict) -> str:
 
     body = [
         "<h1>Components</h1>",
-        '<p class="lead">Every widget below is drawn by CUI and wrapped by RUI. '
+        '<p class="lead">Every widget below is drawn by CUI and wrapped by Ryuko. '
         "Each image is a real frame from the <code>gallery</code> binary, not a mockup.</p>",
     ]
     for group, items in groups.items():
@@ -214,8 +214,8 @@ def components_page(demos: list[dict], ref: dict) -> str:
             )
         body.append("</div>")
     return page(
-        "Components - RUI",
-        "Every CUI widget RUI wraps, with a real rendered frame for each.",
+        "Components - Ryuko",
+        "Every CUI widget Ryuko wraps, with a real rendered frame for each.",
         "\n".join(body),
     )
 
@@ -230,7 +230,7 @@ def widget_page(demo: dict, ref: dict) -> str:
         f"<p>{esc(doc or demo['title'])}</p>",
         f'<p class="tags">{tags}</p>',
         f'<figure class="shot"><img src="images/{demo["id"]}.png" '
-        f'alt="{esc(demo["title"])} rendered by RUI">'
+        f'alt="{esc(demo["title"])} rendered by Ryuko">'
         f"<figcaption>Rendered headlessly by <code>gallery {demo['id']}</code> at 2x.</figcaption></figure>",
         "<h2>Signature</h2>",
         f'<pre class="code"><code>{esc(sig)}</code></pre>',
@@ -241,8 +241,8 @@ def widget_page(demo: dict, ref: dict) -> str:
         f'<p><a href="reference.html#{link}">All methods on <code>Ui</code></a></p>',
     ]
     return page(
-        f"{demo['title']} - RUI",
-        doc or f"{demo['title']}, a CUI widget wrapped by RUI.",
+        f"{demo['title']} - Ryuko",
+        doc or f"{demo['title']}, a CUI widget wrapped by Ryuko.",
         "\n".join(body),
     )
 
@@ -276,14 +276,14 @@ def guide_pages() -> list[tuple[str, str]]:
         name = f"guide-{path.stem}.html"
         text = path.read_text(encoding="utf-8")
         title = text.splitlines()[0].lstrip("# ").strip()
-        pages.append((name, page(f"{title} - RUI", title, markdown(text))))
+        pages.append((name, page(f"{title} - Ryuko", title, markdown(text))))
     reference_text = (DOCS / "reference.md").read_text(encoding="utf-8")
     pages.append(
         (
             "reference.html",
             page(
-                "Function reference - RUI",
-                "Every public RUI method, generated from its doc comment.",
+                "Function reference - Ryuko",
+                "Every public Ryuko method, generated from its doc comment.",
                 markdown(reference_text),
             ),
         )

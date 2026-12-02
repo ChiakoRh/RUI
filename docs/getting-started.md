@@ -1,16 +1,16 @@
 # Getting started
 
-RUI is a safe Rust API over [CUI](https://github.com/yappologistic/CUI). You
+Ryuko is a safe Rust API over [CUI](https://github.com/yappologistic/CUI). You
 describe the screen with method calls every frame; CUI lays it out, handles the
 pointer and the keyboard, and draws it.
 
 ## Install
 
-RUI is not on crates.io yet, so depend on the repository:
+Ryuko is not on crates.io yet, so depend on the repository:
 
 ```toml
 [dependencies]
-rui = { git = "https://github.com/ChiakoRh/RUI" }
+ryuko = { git = "https://github.com/ChiakoRh/Ryuko" }
 ```
 
 - Rust 1.75 or newer.
@@ -21,7 +21,7 @@ rui = { git = "https://github.com/ChiakoRh/RUI" }
 ## A window
 
 ```rust
-use rui::{App, AppDesc, BoxOpts, ButtonOpts, ButtonVariant};
+use ryuko::{App, AppDesc, BoxOpts, ButtonOpts, ButtonVariant};
 
 fn main() {
     let mut app = App::new(AppDesc::new("Hello").size(420, 260));
@@ -29,7 +29,7 @@ fn main() {
 
     while app.frame(|ui| {
         ui.column(BoxOpts::new().pad(24.0).gap(12.0), |ui| {
-            ui.heading("Hello, RUI", 1);
+            ui.heading("Hello, Ryuko", 1);
             ui.text(&format!("Clicked {clicks} times"));
             if ui.button("Click me", ButtonOpts::new().variant(ButtonVariant::Primary)) {
                 clicks += 1;
@@ -55,7 +55,7 @@ variables:
 
 ```rust
 let mut notifications = true;
-let mut name = rui::TextBuffer::new("Ada");
+let mut name = ryuko::TextBuffer::new("Ada");
 let mut volume = 0.5;
 let mut plan = 1;
 
@@ -69,7 +69,7 @@ Options are builders that mirror CUI's `*_opts` structs. Every one has `Default`
 so `Default::default()` means "CUI's defaults", and you name only what changes:
 
 ```rust
-use rui::{BoxOpts, Size};
+use ryuko::{BoxOpts, Size};
 
 ui.column(BoxOpts::new().width(Size::Fill).pad(16.0).gap(8.0), |ui| {
     ui.text("A full-width column");
@@ -82,7 +82,7 @@ A `Context` draws to memory. This is how the tests and the images in the README
 are made:
 
 ```rust
-use rui::{BoxOpts, Context};
+use ryuko::{BoxOpts, Context};
 
 let mut ctx = Context::headless(640, 480);
 ctx.frame(1.0 / 60.0, |ui| {
@@ -101,9 +101,9 @@ frame's rectangles, and the first frame is where everything gets measured.
 
 | Module | What it holds |
 |---|---|
-| `rui` root | `App`, `Context`, `Ui`, `Color`, `Token`, and every option type |
-| `rui::icons` | CUI's 168 Lucide glyphs as constants, such as `icons::ROCKET` |
-| `rui::sys` | the raw bindings, for anything not wrapped yet |
+| `ryuko` root | `App`, `Context`, `Ui`, `Color`, `Token`, and every option type |
+| `ryuko::icons` | CUI's 168 Lucide glyphs as constants, such as `icons::ROCKET` |
+| `ryuko::sys` | the raw bindings, for anything not wrapped yet |
 
 Widgets are methods on `Ui`, grouped by what they do: layout (`column`, `row`,
 `card`, `split`, `scroll`), forms, feedback, navigation, overlays, app chrome,

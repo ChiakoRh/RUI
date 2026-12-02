@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     BoxOpts, CodeEditorOpts, CodeOpts, Color, Context, Date, DateOpts, DiffOpts, JsonOpts,
     MarkdownOpts, NumberOpts, TextBuffer, Token,
 };
@@ -6,7 +6,7 @@ use rui::{
 const README: &str = "\
 ## What's new
 
-RUI now wraps CUI's **content** widgets, so a page can mix rich text,
+Ryuko now wraps CUI's **content** widgets, so a page can mix rich text,
 code and data without leaving the immediate-mode frame.
 
 - [x] markdown with tables and task lists
@@ -37,7 +37,8 @@ fn radius(px: f32, scale: f32) -> f32 {
 }
 ";
 
-const JSON: &str = r#"{"name": "rui", "version": "0.1.0", "tags": ["cui", "gui"], "done": false}"#;
+const JSON: &str =
+    r#"{"name": "ryuko", "version": "0.1.0", "tags": ["cui", "gui"], "done": false}"#;
 
 fn main() {
     let mut ctx = Context::headless(820, 960);
@@ -106,7 +107,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-content.png";
+    let path = "assets/screenshots/ryuko-content.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

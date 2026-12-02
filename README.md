@@ -1,13 +1,15 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/rui-mark-dark.svg">
-  <img src="assets/rui-mark-light.svg" width="64" height="64" alt="">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ryuko-mark-dark.svg">
+  <img src="assets/ryuko-mark-light.svg" width="64" height="64" alt="">
 </picture>
 
-# RUI
+# Ryuko
 
 **A safe Rust API for CUI, an immediate-mode UI library written in C.**
+
+<sub>りゅうこ · リュウコ</sub>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-57606a.svg?style=flat-square&labelColor=24292f&color=57606a)](LICENSE)
 
@@ -19,20 +21,20 @@
 
 <br>
 
-<img src="assets/screenshots/rui-chrome.png" width="900" alt="A RUI window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
+<img src="assets/screenshots/ryuko-chrome.png" width="900" alt="A Ryuko window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
 
-<sub>Drawn by RUI in a headless context: no window, no screenshot tool, no image editor.</sub>
+<sub>Drawn by Ryuko in a headless context: no window, no screenshot tool, no image editor.</sub>
 
 <br><br>
 
 </div>
 
-RUI wraps [CUI](https://github.com/yappologistic/CUI) 1.5.0, a UI library in C99
-that draws every component itself. The C engine is vendored and untouched; RUI
+Ryuko wraps [CUI](https://github.com/yappologistic/CUI) 1.5.0, a UI library in C99
+that draws every component itself. The C engine is vendored and untouched; Ryuko
 adds the Rust side: typed option builders, container closures that cannot be left
 unbalanced, and an API that is safe by default.
 
-- **Safe by default.** `unsafe` lives in `rui-sys` and at the FFI edge of `rui`.
+- **Safe by default.** `unsafe` lives in `ryuko-sys` and at the FFI edge of `ryuko`.
   The public API has none, and no panic crosses the boundary.
 - **The engine stays CUI's.** Same components, themes, renderers and platform
   backends. A bug is fixed upstream, then the vendored copy moves forward.
@@ -44,7 +46,7 @@ unbalanced, and an API that is safe by default.
 ## A small program
 
 ```rust
-use rui::{App, AppDesc, BoxOpts, ButtonOpts, ButtonVariant};
+use ryuko::{App, AppDesc, BoxOpts, ButtonOpts, ButtonVariant};
 
 fn main() {
     let mut app = App::new(AppDesc::new("Hello").size(420, 260));
@@ -52,7 +54,7 @@ fn main() {
 
     while app.frame(|ui| {
         ui.column(BoxOpts::new().pad(24.0).gap(12.0), |ui| {
-            ui.heading("Hello, RUI", 1);
+            ui.heading("Hello, Ryuko", 1);
             ui.secondary("A native window, a few components and one dependency.");
             ui.text(&format!("Clicked {clicks} times"));
             if ui.button("Click me", ButtonOpts::new().variant(ButtonVariant::Primary)) {
@@ -65,7 +67,7 @@ fn main() {
 
 <table>
 <tr>
-<td width="45%" valign="middle"><img src="assets/screenshots/rui-snapshot.png" alt="The form widgets: checkboxes, radio buttons, switches, sliders, text fields, a select, badges, progress bars and a dialog"></td>
+<td width="45%" valign="middle"><img src="assets/screenshots/ryuko-snapshot.png" alt="The form widgets: checkboxes, radio buttons, switches, sliders, text fields, a select, badges, progress bars and a dialog"></td>
 <td valign="middle">
 
 **A component is a method call.** It draws itself, handles input and returns what
@@ -84,7 +86,7 @@ a panic cannot leave CUI unbalanced.
 The same widgets render without a window:
 
 ```rust
-use rui::{BoxOpts, Context};
+use ryuko::{BoxOpts, Context};
 
 let mut ctx = Context::headless(640, 480);
 ctx.frame(1.0 / 60.0, |ui| {
@@ -95,24 +97,24 @@ assert!(ctx.write_png("shot.png"));
 
 ## What it is, and what it is not
 
-RUI is a wrapper, not a new toolkit. It does not reimplement layout, text or
+Ryuko is a wrapper, not a new toolkit. It does not reimplement layout, text or
 painting, and it adds no second renderer. Everything CUI can do is one layer away,
-and everything RUI exposes is the same component with a Rust signature.
+and everything Ryuko exposes is the same component with a Rust signature.
 
 It is not a stable API yet: the version is `0.1`, and option structs follow CUI's
 own `*_opts` structs, so they move when the vendored version moves. It is not on
 crates.io; depend on the repository for now. And it is not a replacement for a
-retained-mode toolkit such as GTK or Qt: CUI has no accessibility tree, and RUI
+retained-mode toolkit such as GTK or Qt: CUI has no accessibility tree, and Ryuko
 does not add one.
 
 ## Layout
 
 ```
-rui-sys/            raw FFI, the native build (cc), bindgen at build time
+ryuko-sys/            raw FFI, the native build (cc), bindgen at build time
   upstream/cui/     vendored CUI 1.5.0, never edited
-rui/                the safe API: App, Context, Ui, option types, widgets
+ryuko/                the safe API: App, Context, Ui, option types, widgets
 examples/           runnable demos; all but `hello` write a PNG
-assets/             the RUI mark and the screenshots on this page
+assets/             the Ryuko mark and the screenshots on this page
 ```
 
 ## What is wrapped
@@ -129,7 +131,7 @@ assets/             the RUI mark and the screenshots on this page
 | **Charts** | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `gauge` |
 | **Visualization** | `heatmap`, `calendar_heatmap`, `bar_list`, `treemap`, `activity_rings`, `scatter_chart`, `radar_chart`, `funnel`, `sankey`, `pattern_meter` |
 | **Content** | `markdown`, `code_block`, `code_editor`, `diff_view`, `json_view` |
-| **Drawing** | `canvas` with rect, line, circle, text and icon primitives; `Color` with theme tokens; all 168 CUI icons in `rui::icons` |
+| **Drawing** | `canvas` with rect, line, circle, text and icon primitives; `Color` with theme tokens; all 168 CUI icons in `ryuko::icons` |
 
 Interaction is reported by return values, not callbacks: a chart returns the index
 under the pointer or `-1`, a tour returns a `TourAction`, a reorder returns whether
@@ -141,26 +143,26 @@ Every image below is written by the example beside it, from the repository root.
 
 | | |
 |---|---|
-| <img src="assets/screenshots/rui-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table"> | <img src="assets/screenshots/rui-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge"> |
+| <img src="assets/screenshots/ryuko-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table"> | <img src="assets/screenshots/ryuko-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge"> |
 | <sub><b>layout</b>: tabs, metric cards, a scrollable activity list, a table</sub> | <sub><b>charts</b>: line, bar, donut, sparkline, gauge</sub> |
-| <img src="assets/screenshots/rui-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers"> | <img src="assets/screenshots/rui-more.png" alt="A settings page: navigation, accordions, trees, avatars, a timeline and an empty state"> |
+| <img src="assets/screenshots/ryuko-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers"> | <img src="assets/screenshots/ryuko-more.png" alt="A settings page: navigation, accordions, trees, avatars, a timeline and an empty state"> |
 | <sub><b>content</b>: markdown, code, JSON, date and color pickers</sub> | <sub><b>more</b>: navigation, accordions, trees, avatars, a timeline</sub> |
-| <img src="assets/screenshots/rui-canvas.png" alt="A line chart painted by hand on a canvas"> | <img src="assets/screenshots/rui-snapshot.png" alt="The form widgets on one page"> |
+| <img src="assets/screenshots/ryuko-canvas.png" alt="A line chart painted by hand on a canvas"> | <img src="assets/screenshots/ryuko-snapshot.png" alt="The form widgets on one page"> |
 | <sub><b>canvas</b>: a chart painted with the canvas primitives</sub> | <sub><b>snapshot</b>: the form widgets</sub> |
 
-<img src="assets/screenshots/rui-viz.png" width="900" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
+<img src="assets/screenshots/ryuko-viz.png" width="900" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
 
 <sub><b>viz</b>: heatmap, calendar, bar list, rings, treemap, funnel, sankey, scatter,
 radar, pattern meter, loaders, spotlight, reorder.</sub>
 
-<img src="assets/screenshots/rui-media.png" width="820" alt="An image with rounded corners, a zoomable viewer, a cropper and a before and after comparison">
+<img src="assets/screenshots/ryuko-media.png" width="820" alt="An image with rounded corners, a zoomable viewer, a cropper and a before and after comparison">
 
 <sub><b>media</b>: an image, a zoomable viewer, a cropper, a before/after compare.</sub>
 
 ```sh
-cargo run -p rui-examples --bin hello     # a real window
-cargo run -p rui-examples --bin chrome    # the image at the top of this page
-cargo run -p rui-examples --bin viz       # the image above
+cargo run -p ryuko-examples --bin hello     # a real window
+cargo run -p ryuko-examples --bin chrome    # the image at the top of this page
+cargo run -p ryuko-examples --bin viz       # the image above
 ```
 
 The rest: `snapshot`, `layout`, `canvas`, `more`, `charts`, `content`, `media`.
@@ -168,10 +170,10 @@ The rest: `snapshot`, `layout`, `canvas`, `more`, `charts`, `content`, `media`.
 ## Building and testing
 
 ```sh
-git clone https://github.com/ChiakoRh/RUI.git
-cd RUI
+git clone https://github.com/ChiakoRh/Ryuko.git
+cd Ryuko
 cargo test --workspace
-cargo run -p rui-examples --bin hello
+cargo run -p ryuko-examples --bin hello
 ```
 
 - Rust 1.75 or newer.
@@ -198,12 +200,12 @@ cargo test --workspace
   `image_viewer`, `cropper` and `image_compare` are wrapped.
 - **Not every C function is wrapped.** The `cui_viz_*` state helpers and some
   low-level pieces are still C only; `tools/coverage.py` tracks the count.
-- **No accessibility tree.** CUI draws its own components, and neither CUI nor RUI
-  exposes one to a screen reader. This rules RUI out for apps that must be
+- **No accessibility tree.** CUI draws its own components, and neither CUI nor Ryuko
+  exposes one to a screen reader. This rules Ryuko out for apps that must be
   accessible to blind users.
 - **Windows first.** Linux and macOS have build paths in `build.rs` and CUI
-  supports both, but no one has run RUI there yet.
-- **CUI is pinned.** `rui-sys/upstream/cui` is CUI 1.5.0. Updating it means
+  supports both, but no one has run Ryuko there yet.
+- **CUI is pinned.** `ryuko-sys/upstream/cui` is CUI 1.5.0. Updating it means
   replacing that copy deliberately and regenerating the bindings.
 - **One thread.** `App`, `Context` and `Ui` are `!Send` and `!Sync`, because CUI
   is not thread-safe.
@@ -215,7 +217,7 @@ CUI is MIT, by [yappologistic](https://github.com/yappologistic). Fonts are
 License), icons are [Lucide](https://lucide.dev) (ISC), and font rasterization,
 image decoding and PNG output come from [stb](https://github.com/nothings/stb)
 (public domain). The full notices ship with the vendored copy in
-`rui-sys/upstream/cui/THIRD_PARTY.md`.
+`ryuko-sys/upstream/cui/THIRD_PARTY.md`.
 
 ## License
 

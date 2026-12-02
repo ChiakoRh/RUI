@@ -6,7 +6,7 @@
 //!         [--width 720] [--height 480] [--frames 3]
 //! ```
 
-use rui::{
+use ryuko::{
     icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BannerOpts, BoxOpts, ButtonOpts,
     ButtonVariant, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
@@ -15,14 +15,15 @@ use rui::{
     FlameView, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
     HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
     Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, NetRequest, ProgressOpts, PropOpts,
-    RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts, SegmentedOpts,
-    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
-    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
-    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
-    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TraceLink,
-    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
-    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts, WheelOpts,
+    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, NetRequest, NodeEditorOpts,
+    NodeOpts, NodeView, PinOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction, RequestBarOpts,
+    ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size,
+    SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts,
+    StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal,
+    TerminalOpts, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
+    TocItem, ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
+    TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts,
+    VizItem, WaterfallOpts, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -468,6 +469,12 @@ const DEMOS: &[Demo] = &[
         w: 760,
     },
     Demo {
+        id: "node-editor",
+        title: "Node editor",
+        group: "Profilers",
+        w: 720,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -639,12 +646,14 @@ struct State {
     requests: Vec<NetRequest>,
     net_sel: i32,
     files: Vec<CoverageFile>,
+    node_view: NodeView,
+    node_pos: [(f32, f32); 3],
 }
 
 impl State {
     fn new() -> Self {
         Self {
-            text: TextBuffer::new("RUI"),
+            text: TextBuffer::new("Ryuko"),
             notes: TextBuffer::new("Safe Rust over CUI"),
             flag: true,
             choice: 1,
@@ -754,7 +763,7 @@ impl State {
             term: {
                 let mut term = Terminal::new(8192, 128);
                 term.writeln("$ cargo test");
-                term.writeln("   Compiling rui v0.1.0");
+                term.writeln("   Compiling ryuko v0.1.0");
                 term.writeln("    Finished in 2.4s");
                 term.write("\x1b[32mok\x1b[0m 33 test binaries passed\n");
                 term
@@ -834,22 +843,24 @@ impl State {
             ],
             net_sel: -1,
             files: vec![
-                CoverageFile::new("rui/src/ui.rs", 820, 790)
+                CoverageFile::new("ryuko/src/ui.rs", 820, 790)
                     .branches(140, 120)
                     .functions(64, 62),
-                CoverageFile::new("rui/src/table.rs", 610, 520)
+                CoverageFile::new("ryuko/src/table.rs", 610, 520)
                     .branches(96, 71)
                     .functions(38, 35),
-                CoverageFile::new("rui/src/forms.rs", 940, 610)
+                CoverageFile::new("ryuko/src/forms.rs", 940, 610)
                     .branches(180, 96)
                     .functions(72, 58),
-                CoverageFile::new("rui/src/nav.rs", 520, 470)
+                CoverageFile::new("ryuko/src/nav.rs", 520, 470)
                     .branches(88, 74)
                     .functions(31, 30),
-                CoverageFile::new("rui-sys/build.rs", 210, 120)
+                CoverageFile::new("ryuko-sys/build.rs", 210, 120)
                     .branches(24, 9)
                     .functions(12, 9),
             ],
+            node_view: NodeView::default(),
+            node_pos: [(0.0, 0.0), (250.0, -40.0), (250.0, 130.0)],
         }
     }
 }
@@ -965,7 +976,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         "alert" => {
             ui.alert(
                 "Heads up",
-                AlertOpts::new().description("RUI wraps CUI without hiding it."),
+                AlertOpts::new().description("Ryuko wraps CUI without hiding it."),
             );
             ui.gap(8.0);
             ui.alert(
@@ -1184,7 +1195,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         "copy-button" => {
             ui.copy_button(
                 "copy",
-                "rui = { git = \"https://github.com/ChiakoRh/RUI\" }",
+                "ryuko = { git = \"https://github.com/ChiakoRh/Ryuko\" }",
             );
         }
         "command-palette" => {
@@ -1210,7 +1221,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         }
         "banner" => {
             ui.banner(
-                "RUI 0.2 is out: headless snapshots now crop to content.",
+                "Ryuko 0.2 is out: headless snapshots now crop to content.",
                 &mut state.banner_open,
                 BannerOpts::new()
                     .tone(Tone::Info)
@@ -1259,7 +1270,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         "expandable-text" => {
             ui.expandable_text(
                 "bio",
-                "RUI keeps the C engine untouched and puts a typed, safe layer over it. \
+                "Ryuko keeps the C engine untouched and puts a typed, safe layer over it. \
                  Every option struct mirrors the C one, containers close with a Drop guard, \
                  and strings live until the frame ends. Tests draw into memory, so a widget \
                  is checked without opening a window.",
@@ -1323,7 +1334,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         }
         "avatar" => {
             ui.row(BoxOpts::new().gap(10.0), |ui| {
-                ui.avatar("Rui", AvatarOpts::new().status("online"));
+                ui.avatar("Aiko", AvatarOpts::new().status("online"));
                 ui.avatar("Cui", AvatarOpts::new().square(true));
             });
         }
@@ -1683,6 +1694,51 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         "coverage" => {
             ui.coverage("cov", &state.files, CoverageOpts::new().height(300.0));
         }
+        "node-editor" => {
+            let mut pos = state.node_pos;
+            ui.node_editor(
+                "nodes",
+                &mut state.node_view,
+                NodeEditorOpts::new().height(Size::Px(360.0)).minimap(true),
+                |ui| {
+                    ui.node(
+                        1,
+                        &mut pos[0].0,
+                        &mut pos[0].1,
+                        "Source",
+                        NodeOpts::new(),
+                        |ui| {
+                            ui.node_output(10, "out", PinOpts::new());
+                        },
+                    );
+                    ui.node(
+                        2,
+                        &mut pos[1].0,
+                        &mut pos[1].1,
+                        "Filter",
+                        NodeOpts::new(),
+                        |ui| {
+                            ui.node_input(20, "in", PinOpts::new());
+                            ui.node_content(|ui| ui.muted("keep > 0"));
+                            ui.node_output(21, "out", PinOpts::new());
+                        },
+                    );
+                    ui.node(
+                        3,
+                        &mut pos[2].0,
+                        &mut pos[2].1,
+                        "Sink",
+                        NodeOpts::new(),
+                        |ui| {
+                            ui.node_input(30, "in", PinOpts::new());
+                        },
+                    );
+                    ui.node_link(1, 10, 20);
+                    ui.node_link(2, 21, 30);
+                },
+            );
+            state.node_pos = pos;
+        }
         "list" => {
             ui.list_item(
                 "Design tokens",
@@ -1770,7 +1826,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         "markdown" => {
             ui.markdown(
                 "md",
-                "## Notes\n\nRUI is a **safe** wrapper over `CUI`.\n\n- no unsafe in the public API\n- one method per widget",
+                "## Notes\n\nRyuko is a **safe** wrapper over `CUI`.\n\n- no unsafe in the public API\n- one method per widget",
                 MarkdownOpts::new(),
             );
         }
@@ -1792,22 +1848,22 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         }
         "theme" => {
             let swatches = [
-                rui::Token::Background,
-                rui::Token::SurfaceRaised,
-                rui::Token::Border,
-                rui::Token::Foreground,
-                rui::Token::Accent,
-                rui::Token::AccentStrong,
-                rui::Token::Success,
-                rui::Token::Warning,
-                rui::Token::Danger,
-                rui::Token::Info,
+                ryuko::Token::Background,
+                ryuko::Token::SurfaceRaised,
+                ryuko::Token::Border,
+                ryuko::Token::Foreground,
+                ryuko::Token::Accent,
+                ryuko::Token::AccentStrong,
+                ryuko::Token::Success,
+                ryuko::Token::Warning,
+                ryuko::Token::Danger,
+                ryuko::Token::Info,
             ];
             let colors: Vec<Color> = swatches
                 .iter()
                 .map(|token| ui.token_color(*token))
                 .collect();
-            let edge = ui.token_color(rui::Token::Border);
+            let edge = ui.token_color(ryuko::Token::Border);
             ui.row(BoxOpts::new().gap(8.0), |ui| {
                 for color in colors {
                     // The border keeps white tokens visible on a white canvas.

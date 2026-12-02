@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     icons, BoxOpts, Color, Context, DocTab, DocTabsOpts, DockItemOpts, DockOpts, MenuBarMenuOpts,
     MenuBarOpts, MetricOpts, Size, StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem,
     TabBarOpts, Tone, ToolOpts, ToolbarOpts, ToolbarStyle,
@@ -111,7 +111,7 @@ fn main() {
 
                     ui.row(BoxOpts::new().gap(12.0), |ui| {
                         ui.button("Right click for menu", Default::default());
-                        ui.icon(icons::TERMINAL, 18.0, Color::token(rui::Token::Accent));
+                        ui.icon(icons::TERMINAL, 18.0, Color::token(ryuko::Token::Accent));
                     });
                     ui.context_menu("ctx", |ui| {
                         ui.menu_item("Copy", Default::default());
@@ -148,7 +148,7 @@ fn main() {
                     ui.dock_item(
                         icons::SETTINGS,
                         "Settings",
-                        DockItemOpts::new().color(Color::token(rui::Token::Series3)),
+                        DockItemOpts::new().color(Color::token(ryuko::Token::Series3)),
                     );
                 });
 
@@ -164,7 +164,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-chrome.png";
+    let path = "assets/screenshots/ryuko-chrome.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

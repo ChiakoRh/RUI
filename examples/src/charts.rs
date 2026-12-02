@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     icons, BoxOpts, ChartAnnotation, ChartOpts, Color, Context, MetricOpts, Series, Size, Token,
 };
 
@@ -93,7 +93,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-charts.png";
+    let path = "assets/screenshots/ryuko-charts.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

@@ -1,4 +1,4 @@
-use rui::{
+use ryuko::{
     BoxOpts, CompareOpts, Context, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, Rect, Size,
     Texture,
 };
@@ -105,7 +105,7 @@ fn main() {
         });
     }
 
-    let path = "assets/screenshots/rui-media.png";
+    let path = "assets/screenshots/ryuko-media.png";
     assert!(ctx.write_png(path), "could not write {path}");
     println!("wrote {path}");
 }

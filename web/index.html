@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#121212">
-<title>RUI - a safe Rust API for CUI</title>
-<meta name="description" content="RUI is a safe, idiomatic Rust API over CUI, an immediate-mode UI library written in C99.">
+<title>Ryuko - a safe Rust API for CUI</title>
+<meta name="description" content="Ryuko is a safe, idiomatic Rust API over CUI, an immediate-mode UI library written in C99.">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cui/tokens.css">
 <link rel="stylesheet" href="cui/components.css">
@@ -16,14 +16,14 @@
 <header class="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html">
-      <img src="images/rui-mark-dark.svg" width="22" height="22" alt="">
-      <span>RUI</span>
+      <img src="images/ryuko-mark-dark.svg" width="22" height="22" alt="">
+      <span>Ryuko</span>
     </a>
     <nav class="nav-links">
       <a href="components.html">Components</a>
       <a href="#examples">Examples</a>
       <a href="guide-getting-started.html">Guide</a>
-      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+      <a href="https://github.com/ChiakoRh/Ryuko">GitHub</a>
     </nav>
   </div>
 </header>
@@ -45,22 +45,24 @@
     <span class="word" style="--i:8">engine.</span>
   </h1>
 
+  <p class="text-3 small" lang="ja">りゅうこ &middot; リュウコ</p>
+
   <p class="lead text-2">
-    RUI wraps <a href="https://github.com/yappologistic/CUI">CUI</a>, an
+    Ryuko wraps <a href="https://github.com/yappologistic/CUI">CUI</a>, an
     immediate-mode UI library in C99 that draws every component itself. The C
     engine is vendored and untouched; Rust gets typed option builders, container
     closures and an API with no <code>unsafe</code> in it.
   </p>
 
   <div class="actions">
-    <a class="btn btn-primary" href="https://github.com/ChiakoRh/RUI">Get started</a>
+    <a class="btn btn-primary" href="https://github.com/ChiakoRh/Ryuko">Get started</a>
     <a class="btn btn-secondary" href="guide-getting-started.html">Read the guide</a>
   </div>
 
   <figure class="shot card fadein">
-    <img src="images/rui-chrome.png" width="900" height="720"
-         alt="A RUI window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
-    <figcaption>Drawn by RUI in a headless context: no window, no screenshot tool.</figcaption>
+    <img src="images/ryuko-chrome.png" width="900" height="720"
+         alt="A Ryuko window: a menu bar, a toolbar, document tabs, three metric cards, two progress rings, three meters, a dock and a status bar">
+    <figcaption>Drawn by Ryuko in a headless context: no window, no screenshot tool.</figcaption>
   </figure>
 </section>
 
@@ -69,7 +71,7 @@
   <div class="features">
     <article class="card card-muted">
       <h2>Safe by default</h2>
-      <p class="text-2"><code>unsafe</code> lives in <code>rui-sys</code> and at the
+      <p class="text-2"><code>unsafe</code> lives in <code>ryuko-sys</code> and at the
       FFI edge. The public API has none, and no panic crosses the boundary.</p>
     </article>
     <article class="card card-muted">
@@ -104,7 +106,7 @@
     <div class="card card-sunk install">
       <p class="kicker">Install</p>
       <pre class="code"><code>[dependencies]
-rui = { git = "https://github.com/ChiakoRh/RUI" }</code></pre>
+ryuko = { git = "https://github.com/ChiakoRh/Ryuko" }</code></pre>
       <p class="text-3 small">Not on crates.io yet. The build needs
       LLVM/libclang for <code>bindgen</code>, and the first compile takes about
       45 seconds.</p>
@@ -120,19 +122,19 @@ rui = { git = "https://github.com/ChiakoRh/RUI" }</code></pre>
 
   <div class="gallery">
     <figure class="card">
-      <img src="images/rui-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table">
+      <img src="images/ryuko-layout.png" alt="A dashboard: tabs, three metric cards, an activity list and a table">
       <figcaption><b>layout</b> tabs, metric cards, a table</figcaption>
     </figure>
     <figure class="card">
-      <img src="images/rui-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge">
+      <img src="images/ryuko-charts.png" alt="A line chart, a bar chart, a donut, a sparkline and a gauge">
       <figcaption><b>charts</b> line, bar, donut, sparkline, gauge</figcaption>
     </figure>
     <figure class="card">
-      <img src="images/rui-viz.png" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
+      <img src="images/ryuko-viz.png" alt="Visualization widgets: a heatmap, a calendar heatmap, a bar list, activity rings, a treemap, a funnel, a scatter chart, a radar chart, a pattern meter, loaders, a spotlight card and a reorderable list">
       <figcaption><b>viz</b> heatmap, rings, treemap, radar, funnel</figcaption>
     </figure>
     <figure class="card">
-      <img src="images/rui-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers">
+      <img src="images/ryuko-content.png" alt="Markdown, a code block, a JSON viewer and date and color pickers">
       <figcaption><b>content</b> markdown, code, JSON, pickers</figcaption>
     </figure>
   </div>
@@ -160,9 +162,9 @@ assert!(ctx.write_png("shot.png"));</code></pre>
     <p class="text-3 small">MIT. Built on <a href="https://github.com/yappologistic/CUI">CUI</a>
     by yappologistic, pinned at 1.5.0.</p>
     <p class="text-3 small">
-      <a href="https://github.com/ChiakoRh/RUI/blob/main/README.md">README</a> &middot;
+      <a href="https://github.com/ChiakoRh/Ryuko/blob/main/README.md">README</a> &middot;
       <a href="reference.html">Reference</a> &middot;
-      <a href="https://github.com/ChiakoRh/RUI">GitHub</a>
+      <a href="https://github.com/ChiakoRh/Ryuko">GitHub</a>
     </p>
   </div>
 </footer>
