@@ -13,8 +13,6 @@ export const settings = {
 
 export function allLive() { return []; }
 
-const CAT = () => window.RYUKO_CATALOG;
-
 const shot = (name, dark) => `images/components/${name}${dark ? '-dark' : ''}.png`;
 
 export class Preview {
@@ -24,8 +22,9 @@ export class Preview {
     // `undefined` means "follow the page", which is what app.js passes when
     // there is no light/dark pair on screen
     this.dark = opts.dark === undefined ? settings.dark : !!opts.dark;
+    // the same wrapper CUI gives its canvas, so the stage and pair layouts apply
     this.el = document.createElement('div');
-    this.el.className = 'shot';
+    this.el.className = 'canvas-wrap shot';
     this.img = document.createElement('img');
     this.img.alt = '';
     this.img.decoding = 'async';
@@ -37,24 +36,43 @@ export class Preview {
     this.animating = false;
     this.natural = { w: 0, h: 0 };
     this._width = opts.width || 0;
-    this._box = { w: opts.width || 0, h: opts.height || 0 };
+    this._ro = null;
   }
 
   async start() {
-    try { await this.img.decode(); } catch (e) { /* a missing image keeps its alt box */ }
-    this.natural = { w: this.img.naturalWidth || 640, h: this.img.naturalHeight || 360 };
-    this.w = this._box.w || this.natural.w;
-    this.h = this._box.h || this.natural.h;
-    this.apply();
+    try { await this.img.decode(); } catch (e) { /* a missing image keeps its box */ }
+    this.natural = { w: this.img.naturalWidth || 1280, h: this.img.naturalHeight || 720 };
+    this.layout();
+    // a tile changes width with the grid, and the picture has to follow
+    if (typeof ResizeObserver === 'function') {
+      this._ro = new ResizeObserver(() => this.layout());
+      this._ro.observe(this.el.parentElement || this.el);
+    }
   }
 
-  apply() {
-    this.img.style.width = this._width ? `${this._width}px` : '';
-    if (this._box.w && this._box.h) {
-      this.img.style.width = `${this._box.w}px`;
-      this.img.style.height = `${this._box.h}px`;
-      this.img.style.objectFit = 'cover';
-    }
+  // The PNG is drawn at twice the logical size. Fit it inside the stage the way
+  // CUI fits its canvas: by the tighter of width and height, with the scene's
+  // own padding, so a bento tile shows the whole widget rather than a crop.
+  layout() {
+    const host = this.el.parentElement;
+    if (!host) return;
+    const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    const nw = this.natural.w / dpr, nh = this.natural.h / dpr;
+    // the stage already carries its own padding; measure inside it rather than
+    // adding the inset app.js asks for on top of it
+    const cs = getComputedStyle(host);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const availW = Math.max(80, (host.clientWidth || nw) - padX);
+    const availH = host.clientHeight ? Math.max(80, host.clientHeight - padY) : 0;
+    this.fit = Math.min(1, availW / nw, availH ? availH / nh : 1);
+    const w = this._width || Math.round(nw * this.fit);
+    this.w = w;
+    this.h = Math.round(nh * this.fit);
+    this.el.style.width = `${w}px`;
+    this.img.style.width = '100%';
+    this.img.style.height = 'auto';
+    this.img.style.display = 'block';
   }
 
   setTheme(dark) {
@@ -63,9 +81,9 @@ export class Preview {
   }
 
   setAccent() { /* the screenshots ship in the neutral accent */ }
-  setWidth(w) { this._width = w || 0; this.apply(); }
-  resize(w, h) { this._box = { w: Math.round(w), h: Math.round(h) }; this.apply(); }
-  refit() {}
+  setWidth(w) { this._width = w || 0; this.layout(); }
+  resize(w) { this.setWidth(Math.round(w)); }
+  refit() { this.layout(); }
   rendererName() { return 'screenshot'; }
   hasKeyboard() { return false; }
 
@@ -74,5 +92,5 @@ export class Preview {
     return r.blob();
   }
 
-  dispose() { this.el.remove(); }
+  dispose() { this._ro?.disconnect(); this.el.remove(); }
 }

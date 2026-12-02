@@ -4,6 +4,7 @@
 !assets/**/*.png
 !docs/**/*.png
 !web/images/**/*.png
+!web/site/images/**/*.png
 /CUI and Nexa
 AGENTS.md
 PLAN.md
