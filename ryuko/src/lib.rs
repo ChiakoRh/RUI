@@ -29,6 +29,7 @@ mod schedule;
 mod strings;
 mod table;
 mod theme;
+mod timeline;
 mod ui;
 mod viz;
 
@@ -101,6 +102,10 @@ pub use table::{
     TreeTableOpts, TreeTableState,
 };
 pub use theme::{Accent, ThemeChoice, ThemeMode};
+pub use timeline::{
+    CurveKey, CurveMode, TimelineClip, TimelineEditorOpts, TimelineEditorResult, TimelineRuler,
+    TimelineTrack, TimelineView,
+};
 pub use ui::{
     BoxOpts, ButtonOpts, ButtonVariant, ConfirmOpts, ControlSize, HoldOpts, Id, Rect, Size,
     SplitButtonOpts, ToggleGroupOpts, Ui,

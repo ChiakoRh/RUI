@@ -3237,6 +3237,50 @@ pub fn resolve(&self, color: Color) -> Color
 ```
 Turns a token color into its RGBA value; other colors pass through. Resolve before `Color::mix` or `Color::alpha`, which do plain RGBA math.
 
+## `ryuko::timeline`
+
+### `TimelineEditorOpts::range`
+```rust
+pub fn range(mut self, start: f32, end: f32) -> Self
+```
+The sequence in seconds; both 0 shows 0..10.
+
+### `TimelineEditorOpts::fps`
+```rust
+pub fn fps(mut self, fps: f32) -> Self
+```
+Frames per second for snapping, stepping and frame labels; 0 uses 30.
+
+### `TimelineEditorOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+0 fits every track, up to 360 points.
+
+### `TimelineEditorOpts::track_width`
+```rust
+pub fn track_width(mut self, track_width: f32) -> Self
+```
+The track list width; 0 uses 184 points.
+
+### `TimelineEditorOpts::toggles`
+```rust
+pub fn toggles(mut self, toggles: bool) -> Self
+```
+Hide and lock buttons on every track.
+
+### `TimelineEditorOpts::free_drag`
+```rust
+pub fn free_drag(mut self, free_drag: bool) -> Self
+```
+Drags and scrubbing do not snap to frames.
+
+### `Ui::timeline_editor`
+```rust
+pub fn timeline_editor( &mut self, id: &str, tracks: &mut [TimelineTrack], time: &mut f32, view: Option<&mut TimelineView>, opts: TimelineEditorOpts, ) -> TimelineEditorResult
+```
+Tracks of keys and clips under a ruler, edited in place. `time` is the playhead in seconds; the caller advances it while playing.
+
 ## `ryuko::ui`
 
 ### `BoxOpts::bg`

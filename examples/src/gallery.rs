@@ -10,7 +10,7 @@ use ryuko::{
     icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BannerOpts, BoxOpts, ButtonOpts,
     ButtonVariant, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
-    CoverageFile, CoverageOpts, Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts,
+    CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts,
     DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FilterField, FlameOpts, FlameSpan,
     FlameView, FunnelOpts, GanttOpts, GanttTask, GridColumn, GridOpts, GridState, HeatmapOpts,
     HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
@@ -22,10 +22,10 @@ use ryuko::{
     SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
     SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
     TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
-    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TraceLink,
-    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
-    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts, WheelOpts,
-    REGEX_ICASE,
+    ThemeMode, TickerItem, TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack,
+    TimelineView, TocItem, ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan,
+    TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts,
+    VeilOpts, VizItem, WaterfallOpts, WheelOpts, REGEX_ICASE,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -507,6 +507,12 @@ const DEMOS: &[Demo] = &[
         w: 520,
     },
     Demo {
+        id: "timeline",
+        title: "Timeline editor",
+        group: "Charts",
+        w: 760,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -685,6 +691,9 @@ struct State {
     regex_text: TextBuffer,
     regex_flags: i32,
     query_nodes: Vec<QueryNode>,
+    tl_tracks: Vec<TimelineTrack>,
+    tl_time: f32,
+    tl_view: TimelineView,
 }
 
 impl State {
@@ -921,6 +930,44 @@ impl State {
                     ..QueryNode::default()
                 },
             ],
+            tl_tracks: {
+                let mut rotation = Vec::with_capacity(16);
+                rotation.extend([
+                    CurveKey::new(0.0, 0.0),
+                    CurveKey::new(1.2, 40.0),
+                    CurveKey::new(2.6, 20.0),
+                    CurveKey::new(4.0, 0.0),
+                ]);
+                let mut opacity = Vec::with_capacity(16);
+                opacity.extend([CurveKey::new(0.0, 0.0), CurveKey::new(4.0, 180.0)]);
+                vec![
+                    TimelineTrack {
+                        name: "Hero".to_string(),
+                        ..TimelineTrack::default()
+                    },
+                    TimelineTrack {
+                        name: "Rotation".to_string(),
+                        color: 2,
+                        keys: rotation,
+                        ..TimelineTrack::default()
+                    },
+                    TimelineTrack {
+                        name: "Opacity".to_string(),
+                        color: 3,
+                        keys: opacity,
+                        clips: vec![TimelineClip {
+                            start: 0.5,
+                            end: 2.5,
+                            offset: 0.0,
+                            name: "take 1".to_string(),
+                            selected: false,
+                        }],
+                        ..TimelineTrack::default()
+                    },
+                ]
+            },
+            tl_time: 1.2,
+            tl_view: TimelineView::default(),
         }
     }
 }
@@ -1835,6 +1882,21 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 QueryBuilderOpts::new().width(Size::Px(460.0)),
             );
             state.query_nodes = nodes;
+        }
+        "timeline" => {
+            let mut tracks = std::mem::take(&mut state.tl_tracks);
+            ui.timeline_editor(
+                "anim",
+                &mut tracks,
+                &mut state.tl_time,
+                Some(&mut state.tl_view),
+                TimelineEditorOpts::new()
+                    .range(0.0, 4.0)
+                    .fps(24.0)
+                    .height(300.0)
+                    .toggles(true),
+            );
+            state.tl_tracks = tracks;
         }
         "node-editor" => {
             let mut pos = state.node_pos;

@@ -1,12 +1,13 @@
 use ryuko::{
     cron_next, diff_compute, diff_words, http_reason, query_match, query_text, url_params,
-    url_set_params, BoxOpts, Color, Context, CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts,
-    DiffRange, DiffRow, DiffRowKind, FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask,
-    HexRange, HexSelection, HexViewOpts, HttpMethod, KanbanColumnOpts, KvPair, Log, LogLevel,
-    LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, QueryBuilderOpts,
-    QueryField, QueryNode, QueryType, RegexTesterOpts, RequestBarOpts, ScheduleOpts, Size,
-    Terminal, TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan,
-    TraceTrack, TraceView, WaterfallOpts, REGEX_ICASE,
+    url_set_params, BoxOpts, Color, Context, CoverageFile, CoverageOpts, CurveKey, Date, DiffHunk,
+    DiffOpts, DiffRange, DiffRow, DiffRowKind, FlameOpts, FlameSpan, FlameView, GanttOpts,
+    GanttTask, HexRange, HexSelection, HexViewOpts, HttpMethod, KanbanColumnOpts, KvPair, Log,
+    LogLevel, LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RegexTesterOpts, RequestBarOpts,
+    ScheduleOpts, Size, Terminal, TerminalOpts, TextBuffer, TimelineClip, TimelineEditorOpts,
+    TimelineTrack, TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
+    TraceView, WaterfallOpts, REGEX_ICASE,
 };
 
 #[test]
@@ -655,4 +656,68 @@ fn p6_query_builder_keeps_its_nodes_and_the_helpers_agree() {
     );
     assert!(query_match(&fields, &tree, &["mira", "open"]));
     assert!(!query_match(&fields, &tree, &["mira", "merged"]));
+}
+
+#[test]
+fn p6_timeline_editor_keeps_its_keys_and_follows_the_view() {
+    let mut ctx = Context::headless(720, 400);
+    ctx.set_reduced_motion(true);
+
+    let mut keys = Vec::with_capacity(16);
+    keys.extend([
+        CurveKey::new(0.0, 0.0),
+        CurveKey::new(1.5, 30.0),
+        CurveKey::new(3.0, 0.0),
+    ]);
+    let mut tracks = vec![
+        TimelineTrack {
+            name: "Hero".to_string(),
+            ..TimelineTrack::default()
+        },
+        TimelineTrack {
+            name: "Rotation".to_string(),
+            color: 2,
+            keys,
+            clips: vec![TimelineClip {
+                start: 0.5,
+                end: 2.0,
+                offset: 0.0,
+                name: "take 1".to_string(),
+                selected: false,
+            }],
+            ..TimelineTrack::default()
+        },
+    ];
+    let mut time = 0.0f32;
+    let mut view = TimelineView::default();
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.timeline_editor(
+                "anim",
+                &mut tracks,
+                &mut time,
+                Some(&mut view),
+                TimelineEditorOpts::new()
+                    .range(0.0, 4.0)
+                    .fps(24.0)
+                    .height(300.0)
+                    .toggles(true),
+            );
+            assert!(!result.changed, "no input must not move a key");
+            assert!(!result.play_toggled);
+            assert!(!result.time_changed);
+        });
+    }
+
+    assert_eq!(time, 0.0, "the playhead stays put without input");
+    assert_eq!(tracks[1].keys.len(), 3, "the keys survive the frame");
+    assert!(
+        tracks[1].keys.windows(2).all(|pair| pair[0].x <= pair[1].x),
+        "keys stay sorted by time"
+    );
+    assert_eq!(tracks[1].clips.len(), 1);
+    assert_eq!(tracks[1].clips[0].name, "take 1");
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
 }
