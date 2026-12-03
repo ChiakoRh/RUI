@@ -4,50 +4,8 @@ use std::mem;
 
 use ryuko_sys as sys;
 
+use crate::curves::CurveKey;
 use crate::ui::{Size, Ui};
-
-/// How a key is drawn. Mirrors `cui_curve_mode`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum CurveMode {
-    /// A diamond, with smooth handles.
-    #[default]
-    Smooth,
-    /// A diamond, with free handles.
-    Free,
-    /// A circle.
-    Linear,
-    /// A square.
-    Step,
-}
-
-impl CurveMode {
-    pub(crate) fn raw(self) -> i32 {
-        match self {
-            CurveMode::Smooth => sys::cui_curve_mode_CUI_CURVE_SMOOTH,
-            CurveMode::Free => sys::cui_curve_mode_CUI_CURVE_FREE,
-            CurveMode::Linear => sys::cui_curve_mode_CUI_CURVE_LINEAR,
-            CurveMode::Step => sys::cui_curve_mode_CUI_CURVE_STEP,
-        }
-    }
-}
-
-/// One key on a track: `x` is the time in seconds and `y` the value.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct CurveKey {
-    pub x: f32,
-    pub y: f32,
-    pub mode: CurveMode,
-}
-
-impl CurveKey {
-    pub fn new(x: f32, y: f32) -> Self {
-        Self {
-            x,
-            y,
-            mode: CurveMode::default(),
-        }
-    }
-}
 
 /// One clip on a track. Mirrors `cui_timeline_clip`.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -251,19 +209,8 @@ impl Ui<'_> {
             // CUI writes up to the capacity through these pointers, so the
             // buffers must be that long, not just reserved.
             let capacity = track.keys.capacity().max(track.keys.len());
-            let mut keys: Vec<sys::cui_curve_key> = track
-                .keys
-                .iter()
-                .map(|key| sys::cui_curve_key {
-                    x: key.x,
-                    y: key.y,
-                    in_dx: 0.0,
-                    in_dy: 0.0,
-                    out_dx: 0.0,
-                    out_dy: 0.0,
-                    mode: key.mode.raw() as u8,
-                })
-                .collect();
+            let mut keys: Vec<sys::cui_curve_key> =
+                track.keys.iter().map(|key| key.raw()).collect();
             keys.resize(capacity, unsafe { mem::zeroed() });
             let mut selected: Vec<bool> = track.key_selected.clone();
             selected.resize(capacity, false);
@@ -338,16 +285,7 @@ impl Ui<'_> {
             track.keys.clear();
             track
                 .keys
-                .extend(raw_keys[index][..count].iter().map(|key| CurveKey {
-                    x: key.x,
-                    y: key.y,
-                    mode: match key.mode as i32 {
-                        sys::cui_curve_mode_CUI_CURVE_FREE => CurveMode::Free,
-                        sys::cui_curve_mode_CUI_CURVE_LINEAR => CurveMode::Linear,
-                        sys::cui_curve_mode_CUI_CURVE_STEP => CurveMode::Step,
-                        _ => CurveMode::Smooth,
-                    },
-                }));
+                .extend(raw_keys[index][..count].iter().map(CurveKey::from_raw));
             track.key_selected.clear();
             track
                 .key_selected

@@ -1,6 +1,7 @@
 use ryuko::{
-    Context, DotDisplayOpts, FaderOpts, GaugeBand, GaugeStyle, KnobOpts, LevelMeterOpts,
-    RadialGaugeOpts, ReadoutOpts, Tone,
+    curve_eval, gradient_eval, Color, Context, CurveKey, CurveOpts, DotDisplayOpts, FaderOpts,
+    GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, KnobOpts,
+    LevelMeterOpts, RadialGaugeOpts, ReadoutOpts, Tone,
 };
 
 #[test]
@@ -57,4 +58,67 @@ fn p8_instruments_leave_the_values_alone_without_input() {
 
     assert!((gain - 0.6).abs() < 0.01, "the knob was not turned");
     assert!((pan + 0.2).abs() < 0.01, "the fader was not moved");
+}
+
+#[test]
+fn p8_curve_and_gradient_editors_keep_their_arrays() {
+    let mut ctx = Context::headless(640, 640);
+    ctx.set_reduced_motion(true);
+
+    let mut keys = [
+        CurveKey::new(0.0, 0.0),
+        CurveKey::new(0.5, 0.4),
+        CurveKey::new(1.0, 1.0),
+    ];
+    let mut count = 3_usize;
+    let mut selected = -1_i32;
+
+    let mut stops = [
+        GradientStop::new(0.0, Color::rgb(0x0E, 0x9F, 0x6E)),
+        GradientStop::new(1.0, Color::rgb(0x38, 0xBD, 0xF8)),
+    ];
+    let mut stop_count = 2_usize;
+
+    let mut hue = 200.0_f32;
+    let mut under = Color::TRANSPARENT;
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            let curve = ui.curve_editor(
+                "ease",
+                &mut keys,
+                &mut count,
+                Some(&mut selected),
+                CurveOpts::new().snap(true),
+            );
+            assert!(!curve.changed, "nothing was dragged");
+            assert_eq!(curve.selected, None);
+
+            let ramp = ui.gradient_editor(
+                "ramp",
+                &mut stops,
+                &mut stop_count,
+                None,
+                GradientOpts::new().height(24.0),
+            );
+            assert!(!ramp.changed, "no stop was moved");
+
+            let well = ui.gradient_slider(
+                "Hue",
+                &mut hue,
+                0.0,
+                360.0,
+                Some(&mut under),
+                GradientSliderOpts::new().swatch(true),
+            );
+            assert!(well.is_empty(), "the slider was not touched");
+        });
+    }
+
+    assert_eq!(count, 3);
+    assert_eq!(selected, -1);
+    assert_eq!(stop_count, 2);
+    assert!((curve_eval(&keys, 0.0) - 0.0).abs() < 0.01);
+    assert!((curve_eval(&keys, 1.0) - 1.0).abs() < 0.01);
+    assert_eq!(gradient_eval(&stops, 0.0), stops[0].color);
 }

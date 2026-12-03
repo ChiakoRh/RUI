@@ -1129,6 +1129,122 @@ pub fn diff_view( &mut self, id: &str, old_text: &str, new_text: &str, current: 
 ```
 A before/after diff with folding and change navigation. `current` is the selected change, `-1` for none; set it to scroll to a change.
 
+## `ryuko::curves`
+
+### `CurveOpts::x_range`
+```rust
+pub fn x_range(mut self, min: f32, max: f32) -> Self
+```
+The plotted range; both zero plots `0..1`.
+
+### `CurveOpts::y_range`
+```rust
+pub fn y_range(mut self, min: f32, max: f32) -> Self
+```
+The plotted range; both zero plots `0..1`. Leave room for overshoot.
+
+### `CurveOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Plot height in points; `0.0` keeps the default of 220.
+
+### `CurveOpts::snap`
+```rust
+pub fn snap(mut self, snap: bool) -> Self
+```
+Drags always snap to the grid; otherwise Shift does.
+
+### `CurveOpts::playhead`
+```rust
+pub fn playhead(mut self, playhead: f32) -> Self
+```
+A marker at x = `playhead`.
+
+### `GradientOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Ramp height in points; `0.0` keeps the default of 28.
+
+### `GradientSliderOpts::track`
+```rust
+pub fn track(mut self, track: GradientTrack) -> Self
+```
+The built-in track; ignored when `stops` are set.
+
+### `GradientSliderOpts::stops`
+```rust
+pub fn stops(mut self, stops: impl IntoIterator<Item = GradientStop>) -> Self
+```
+Your own track, positions `0..1`.
+
+### `GradientSliderOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+Opacity track: the color it fades in; unset uses the accent.
+
+### `GradientSliderOpts::step`
+```rust
+pub fn step(mut self, step: f32) -> Self
+```
+Snap to multiples of `step` from the minimum; zero is continuous.
+
+### `GradientSliderOpts::value`
+```rust
+pub fn value(mut self, value: impl Into<String>) -> Self
+```
+Text at the right of the label instead of the formatted value.
+
+### `GradientSliderOpts::swatch`
+```rust
+pub fn swatch(mut self, swatch: bool) -> Self
+```
+A dot in the color under the thumb after the track.
+
+### `GradientSliderOpts::tool`
+```rust
+pub fn tool(mut self, icon: impl Into<String>) -> Self
+```
+A button after the track; a click reports `WellEvent::action`.
+
+### `GradientSliderOpts::plain`
+```rust
+pub fn plain(mut self, plain: bool) -> Self
+```
+No well around it.
+
+### `Ui::curve_editor`
+```rust
+pub fn curve_editor( &mut self, id: &str, keys: &mut [CurveKey], count: &mut usize, selected: Option<&mut i32>, opts: CurveOpts, ) -> CurveResult
+```
+Keyframes on a plot. Edits `keys` in place up to `count` entries and writes the new count back; `capacity` is `keys.len()`.
+
+### `Ui::gradient_editor`
+```rust
+pub fn gradient_editor( &mut self, id: &str, stops: &mut [GradientStop], count: &mut usize, selected: Option<&mut i32>, opts: GradientOpts, ) -> GradientResult
+```
+A color ramp with its stops underneath. Edits `stops` in place up to `count` entries and writes the new count back.
+
+### `Ui::gradient_slider`
+```rust
+pub fn gradient_slider( &mut self, label: &str, value: &mut f32, min: f32, max: f32, color_out: Option<&mut Color>, opts: GradientSliderOpts, ) -> WellEvent
+```
+A slider over a hue wheel, a temperature ramp, an opacity fade or your own stops. `color_out` receives the color under the thumb.
+
+### `Ui::curve_eval`
+```rust
+pub fn curve_eval(keys: &[CurveKey], x: f32) -> f32
+```
+The curve's value at `x`, exactly what the editor draws.
+
+### `Ui::gradient_eval`
+```rust
+pub fn gradient_eval(stops: &[GradientStop], t: f32) -> Color
+```
+The color at `t`, exactly what the ramp shows.
+
 ## `ryuko::data`
 
 ### `AvatarOpts::size`

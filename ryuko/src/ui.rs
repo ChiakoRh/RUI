@@ -133,6 +133,26 @@ impl ControlSize {
     }
 }
 
+/// What a well reported: the value changed, or its tool button was pressed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WellEvent {
+    pub changed: bool,
+    pub action: bool,
+}
+
+impl WellEvent {
+    pub(crate) fn from_raw(flags: i32) -> Self {
+        Self {
+            changed: flags & sys::CUI_WELL_CHANGED != 0,
+            action: flags & sys::CUI_WELL_ACTION != 0,
+        }
+    }
+
+    pub fn is_empty(self) -> bool {
+        self == Self::default()
+    }
+}
+
 /// Options for `button`. Mirrors `cui_button_opts`.
 pub struct ButtonOpts {
     pub(crate) raw: sys::cui_button_opts,

@@ -9,6 +9,7 @@ mod charts;
 mod chat;
 mod chrome;
 mod content;
+mod curves;
 mod data;
 mod devtools;
 mod feedback;
@@ -65,6 +66,10 @@ pub use content::{
 pub use content::{
     CodeEditorOpts, CodeEditorResult, CodeOpts, DiffMode, DiffOpts, DiffResult, JsonOpts,
     MarkdownOpts, MarkdownResult, TextMark,
+};
+pub use curves::{
+    curve_eval, gradient_eval, CurveKey, CurveMode, CurveOpts, CurveResult, GradientOpts,
+    GradientResult, GradientSliderOpts, GradientStop, GradientTrack,
 };
 pub use data::{
     AvatarOpts, EmptyOpts, LoaderOpts, LoaderStyle, MetricOpts, SkeletonGroupOpts, SpinnerOpts,
@@ -132,12 +137,12 @@ pub use table::{
 pub use textfx::{GradientTextOpts, TextFxOpts};
 pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use timeline::{
-    CurveKey, CurveMode, TimelineClip, TimelineEditorOpts, TimelineEditorResult, TimelineRuler,
-    TimelineTrack, TimelineView,
+    TimelineClip, TimelineEditorOpts, TimelineEditorResult, TimelineRuler, TimelineTrack,
+    TimelineView,
 };
 pub use ui::{
     BoxOpts, ButtonOpts, ButtonVariant, ConfirmOpts, ControlSize, HoldOpts, Id, Rect, Size,
-    SplitButtonOpts, ToggleGroupOpts, Ui,
+    SplitButtonOpts, ToggleGroupOpts, Ui, WellEvent,
 };
 pub use views::{
     ApiEndpoint, ApiExplorerOpts, ApiExplorerResult, ApiParam, BlameCommit, BlameOpts, BlameResult,

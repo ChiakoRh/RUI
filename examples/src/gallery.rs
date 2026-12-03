@@ -7,36 +7,38 @@
 //! ```
 
 use ryuko::{
-    icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts, AlertOpts,
-    ApiEndpoint, ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts, BannerOpts, BlameCommit,
-    BlameOpts, BoxOpts, ButtonOpts, ButtonVariant, CalendarEvent, CardStackOpts, CarouselOpts,
-    ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color,
-    Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context,
-    ContextOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange,
-    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotDisplayOpts,
-    ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FilterField,
-    FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts, GanttTask, GaugeBand, GaugeStyle,
-    GradientTextOpts, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState,
-    HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod,
-    InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo,
-    KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts, ListItemOpts,
-    LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts,
-    Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts, MonthEvent, MultiSelectOpts,
-    NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying, NowPlayingOpts, PinOpts,
-    PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts,
-    ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField,
-    QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, Reaction, ReadoutOpts, ReasoningOpts,
-    RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts, ScheduleOpts, ScrollOpts,
-    SegmentedOpts, SelectOpts, Series, Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts,
-    SliderOpts, Source, SpinnerOpts, SplitButtonOpts, StackFrame, StackTraceOpts, Status,
-    StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus,
-    TaskStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem, TextAlign, TextBuffer,
-    TextFxOpts, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TimelineClip,
-    TimelineEditorOpts, TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Token, Tone,
-    ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode,
-    TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, VoiceNote,
-    VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts,
-    WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
+    curve_eval, icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts,
+    AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts, BannerOpts,
+    BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant, CalendarEvent, CardStackOpts,
+    CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice,
+    CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts,
+    Context, ContextOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey,
+    CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts,
+    DotDisplayOpts, ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag,
+    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
+    GanttTask, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop,
+    GradientTextOpts, GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
+    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts,
+    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
+    KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
+    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
+    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
+    NowPlayingOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
+    ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, Reaction,
+    ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts,
+    ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
+    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
+    SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
+    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
+    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
+    TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
+    ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan,
+    TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts,
+    VeilOpts, VizItem, VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts,
+    VoiceState, VoiceWaveOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts,
+    REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -710,6 +712,18 @@ const DEMOS: &[Demo] = &[
         w: 620,
     },
     Demo {
+        id: "curve-editor",
+        title: "Curve editor",
+        group: "Display",
+        w: 620,
+    },
+    Demo {
+        id: "gradient-editor",
+        title: "Gradient editor",
+        group: "Display",
+        w: 620,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -891,6 +905,16 @@ struct State {
     gain: f32,
     pan: f32,
     channels: [f32; 2],
+    ease: [CurveKey; 8],
+    ease_count: usize,
+    ease_sel: i32,
+    stops: [GradientStop; 6],
+    stops_count: usize,
+    stop_sel: i32,
+    hue: f32,
+    hue_color: Color,
+    opacity: f32,
+    warmth: f32,
 }
 
 impl State {
@@ -1256,6 +1280,29 @@ impl State {
             gain: 0.6,
             pan: -0.2,
             channels: [0.82, 0.54],
+            ease: {
+                let mut ease = [CurveKey::new(0.0, 0.0); 8];
+                ease[0] = CurveKey::new(0.0, 0.0);
+                ease[1] = CurveKey::new(0.42, 0.1);
+                ease[2] = CurveKey::new(0.62, 0.88);
+                ease[3] = CurveKey::new(1.0, 1.0);
+                ease
+            },
+            ease_count: 4,
+            ease_sel: -1,
+            stops: {
+                let mut stops = [GradientStop::new(0.0, Color::TRANSPARENT); 6];
+                stops[0] = GradientStop::new(0.0, Color::rgb(0x0E, 0x9F, 0x6E));
+                stops[1] = GradientStop::new(0.55, Color::rgb(0x38, 0xBD, 0xF8));
+                stops[2] = GradientStop::new(1.0, Color::rgb(0x8B, 0x5C, 0xF6));
+                stops
+            },
+            stops_count: 3,
+            stop_sel: -1,
+            hue: 210.0,
+            hue_color: Color::TRANSPARENT,
+            opacity: 0.72,
+            warmth: 4200.0,
         }
     }
 }
@@ -3209,6 +3256,64 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                     LevelMeterOpts::new().length(140.0).thickness(14.0),
                 );
             });
+        }
+        "curve-editor" => {
+            let result = ui.curve_editor(
+                "ease",
+                &mut state.ease,
+                &mut state.ease_count,
+                Some(&mut state.ease_sel),
+                CurveOpts::new()
+                    .x_range(0.0, 1.0)
+                    .y_range(-0.2, 1.2)
+                    .snap(true)
+                    .playhead(0.42),
+            );
+            let at = curve_eval(&state.ease[..state.ease_count], 0.42);
+            ui.readout(
+                "EASE AT 0.42",
+                &format!("{at:.3}"),
+                ReadoutOpts::new().unit("y").detail(if result.changed {
+                    "the last drag moved a key"
+                } else {
+                    "drag a key, double click to add one"
+                }),
+            );
+        }
+        "gradient-editor" => {
+            ui.gradient_editor(
+                "ramp",
+                &mut state.stops,
+                &mut state.stops_count,
+                Some(&mut state.stop_sel),
+                GradientOpts::new().height(32.0),
+            );
+            ui.gradient_slider(
+                "Hue",
+                &mut state.hue,
+                0.0,
+                360.0,
+                Some(&mut state.hue_color),
+                GradientSliderOpts::new().swatch(true),
+            );
+            ui.gradient_slider(
+                "Opacity",
+                &mut state.opacity,
+                0.0,
+                1.0,
+                None,
+                GradientSliderOpts::new()
+                    .track(GradientTrack::Opacity)
+                    .color(Color::rgb(0x38, 0xBD, 0xF8)),
+            );
+            ui.gradient_slider(
+                "Warmth",
+                &mut state.warmth,
+                2000.0,
+                10000.0,
+                None,
+                GradientSliderOpts::new().track(GradientTrack::Temperature),
+            );
         }
         "agent-plan" => {
             let steps = [
