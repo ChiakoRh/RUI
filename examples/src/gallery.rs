@@ -7,30 +7,32 @@
 //! ```
 
 use ryuko::{
-    icons, markdown_apply_task, Accent, AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam,
-    AvatarOpts, BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep,
-    ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry,
-    CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, CountdownOpts, CounterOpts, CoverageFile,
-    CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts,
-    DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag, FeatureFlagsOpts,
-    FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts, GanttTask, GraphEdge,
-    GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
-    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
-    JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair,
-    ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Model, Mods,
-    MoneyOpts, MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts,
-    NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts, ProgressOpts, PropOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction, RegexTesterOpts,
-    RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series,
-    Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    icons, markdown_apply_task, Accent, AgentPlanOpts, AgentStatusOpts, AlertOpts, ApiEndpoint,
+    ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts,
+    ButtonOpts, ButtonVariant, CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts,
+    CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts,
+    CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, CountdownOpts,
+    CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic,
+    DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
+    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
+    GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
+    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
+    InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding,
+    KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
+    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
+    PipelineJob, PipelineOpts, PlanStep, ProblemsOpts, ProgressOpts, PromptSuggestion,
+    PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType,
+    RadioCardsOpts, Reaction, ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts,
+    ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
+    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
     SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
-    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts,
+    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
     TestExplorerOpts, TestItem, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
     TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
-    ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
-    TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem,
-    WaterfallOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE,
+    ToggleGroupOpts, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
+    TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts,
+    VizItem, WaterfallOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -656,6 +658,24 @@ const DEMOS: &[Demo] = &[
         w: 560,
     },
     Demo {
+        id: "agent-plan",
+        title: "Agent plan",
+        group: "Agent",
+        w: 560,
+    },
+    Demo {
+        id: "reasoning",
+        title: "Reasoning",
+        group: "Agent",
+        w: 620,
+    },
+    Demo {
+        id: "prompt-suggestions",
+        title: "Prompt suggestions",
+        group: "Agent",
+        w: 620,
+    },
+    Demo {
         id: "chat-composer",
         title: "Chat composer",
         group: "Content",
@@ -710,6 +730,8 @@ struct State {
     notes: TextBuffer,
     chat: TextBuffer,
     chat_model: i32,
+    vote: i32,
+    agent_model: i32,
     comment_likes: i32,
     comment_liked: bool,
     flag: bool,
@@ -818,6 +840,8 @@ impl State {
             notes: TextBuffer::new("Safe Rust over CUI"),
             chat: TextBuffer::new(""),
             chat_model: 1,
+            vote: 0,
+            agent_model: 0,
             comment_likes: 12,
             comment_liked: false,
             flag: true,
@@ -2829,6 +2853,122 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
             if event.send {
                 state.chat = TextBuffer::new("");
             }
+        }
+        "agent-plan" => {
+            let steps = [
+                PlanStep::new("Read the request")
+                    .status(TaskStatus::Done)
+                    .detail("6 files"),
+                PlanStep::new("Wrap the tree relink")
+                    .status(TaskStatus::Done)
+                    .detail("tree_move, tree_sort"),
+                PlanStep::new("Wrap the event calendars")
+                    .status(TaskStatus::Running)
+                    .detail("week, month, range"),
+                PlanStep::new("Write the headless tests").status(TaskStatus::Pending),
+                PlanStep::new("Publish 0.3.0")
+                    .status(TaskStatus::Skipped)
+                    .detail("waiting for the release rule"),
+            ];
+            ui.agent_status(
+                "Wrapping the calendars",
+                AgentStatusOpts::new()
+                    .status(TaskStatus::Running)
+                    .seconds(128.0)
+                    .icon(icons::LOADER_CIRCLE),
+            );
+            ui.agent_plan("plan", &steps, AgentPlanOpts::new().title("This batch"));
+        }
+        "reasoning" => {
+            let mut vote = 0;
+            ui.reasoning(
+                "thought",
+                ReasoningOpts::new().thinking(false).seconds(12.0),
+                |ui| {
+                    ui.label("The drag writes back into the caller's slice, so the");
+                    ui.label("Rust wrapper only has to hand over a mutable slice.");
+                },
+            );
+            ui.tool_call(
+                "tool",
+                "read_file",
+                ToolCallOpts::new()
+                    .status(TaskStatus::Done)
+                    .detail("ryuko/src/table.rs")
+                    .input("{\"path\":\"ryuko/src/table.rs\",\"lines\":[178,248]}")
+                    .output("{\"nodes\":3,\"root\":0}")
+                    .seconds(0.3),
+            );
+            ui.tool_call(
+                "tool-fail",
+                "run_tests",
+                ToolCallOpts::new()
+                    .status(TaskStatus::Failed)
+                    .detail("p6")
+                    .output("assertion failed: the events are unchanged")
+                    .seconds(2.1),
+            );
+            ui.citation(
+                1,
+                &Source::new("https://github.com/yappologistic/CUI").title("CUI"),
+            );
+            ui.citation(2, &Source::new("https://docs.rs/ryuko"));
+            ui.source_list(
+                "sources",
+                &[
+                    Source::new("https://github.com/yappologistic/CUI")
+                        .title("CUI 1.5.0")
+                        .snippet("the C engine, MIT"),
+                    Source::new("https://docs.rs/ryuko").title("Ryuko on docs.rs"),
+                ],
+            );
+            let actions = ui.response_actions(
+                "actions",
+                Some(&mut vote),
+                ResponseActionsOpts::new().copy_text("The drag writes back."),
+            );
+            if actions.up || actions.down {
+                state.vote = vote;
+            }
+        }
+        "prompt-suggestions" => {
+            ui.context_meter(
+                "context",
+                162.0,
+                200.0,
+                &[
+                    VizItem::new("history", 96.0),
+                    VizItem::new("docs", 44.0),
+                    VizItem::new("tools", 22.0),
+                ],
+                ContextOpts::new().unit("k tokens"),
+            );
+            let models = [
+                Model::new("Fast").detail("quick answers, small context"),
+                Model::new("Deep")
+                    .detail("slower, reasons in more steps")
+                    .badge("New"),
+            ];
+            ui.model_picker(
+                "picker",
+                &models,
+                &mut state.agent_model,
+                ModelPickerOpts::new(),
+            );
+            ui.prompt_suggestions(
+                "prompts",
+                &[
+                    PromptSuggestion::new("Explain the arena")
+                        .icon(icons::BOOKMARK)
+                        .detail("why every string lives until the frame ends"),
+                    PromptSuggestion::new("Port a widget").icon(icons::CODE),
+                    PromptSuggestion::new("Write a headless test")
+                        .icon(icons::SPARKLES)
+                        .detail("two frames, no input"),
+                    PromptSuggestion::new("Review the diff").icon(icons::GIT_BRANCH),
+                ],
+                PromptSuggestionsOpts::new().columns(2),
+            );
         }
         "code" => {
             ui.code_block(

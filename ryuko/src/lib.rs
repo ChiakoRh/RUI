@@ -1,5 +1,6 @@
 //! Safe Rust API over [CUI](https://github.com/yappologistic/CUI).
 
+mod agent;
 mod app;
 mod arena;
 mod calendars;
@@ -36,6 +37,11 @@ mod ui;
 mod views;
 mod viz;
 
+pub use agent::{
+    AgentPlanOpts, AgentStatusOpts, ContextOpts, ModelPickerOpts, PlanStep, PromptSuggestion,
+    PromptSuggestionsOpts, ReasoningOpts, ResponseActions, ResponseActionsOpts, Source, TaskStatus,
+    ToolCallOpts,
+};
 pub use app::{App, AppDesc, Context, InputEvent, InputEventKind, InputRoute, MouseButton};
 pub use calendars::{
     CalendarEvent, MonthCalendarOpts, MonthCalendarResult, MonthEvent, WeekCalendarOpts,

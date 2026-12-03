@@ -1,4 +1,8 @@
-use ryuko::{ChatOpts, CommentOpts, ComposerOpts, Context, Model, TextBuffer};
+use ryuko::{
+    AgentPlanOpts, AgentStatusOpts, ChatOpts, CommentOpts, ComposerOpts, Context, ContextOpts,
+    Model, ModelPickerOpts, PlanStep, PromptSuggestion, PromptSuggestionsOpts, ReasoningOpts,
+    ResponseActionsOpts, Source, TaskStatus, TextBuffer, ToolCallOpts, VizItem,
+};
 
 #[test]
 fn p7_conversation_widgets_keep_their_state_without_input() {
@@ -63,4 +67,91 @@ fn p7_conversation_widgets_keep_their_state_without_input() {
     assert_eq!(likes, 3, "CUI must not invent a like");
     assert!(!liked, "the heart stays cold without input");
     assert_eq!(model, 0, "the model index is left alone");
+}
+
+#[test]
+fn p7_agent_panels_keep_their_state_without_input() {
+    let mut ctx = Context::headless(720, 720);
+    ctx.set_reduced_motion(true);
+
+    let steps = [
+        PlanStep::new("Read the request").status(TaskStatus::Done),
+        PlanStep::new("Edit the table")
+            .status(TaskStatus::Running)
+            .detail("table.rs"),
+        PlanStep::new("Run the tests").status(TaskStatus::Pending),
+    ];
+    let sources = [
+        Source::new("https://github.com/yappologistic/CUI")
+            .title("CUI")
+            .snippet("the C engine"),
+        Source::new("https://docs.rs/ryuko"),
+    ];
+    let suggestions = [
+        PromptSuggestion::new("Explain the arena").icon("book-open"),
+        PromptSuggestion::new("Write a test").detail("headless, two frames"),
+    ];
+    let models = [Model::new("Fast"), Model::new("Deep")];
+    let parts = [VizItem::new("history", 12.0), VizItem::new("docs", 4.0)];
+
+    let mut vote = 0;
+    let mut model = 0;
+    let mut bodies = Vec::new();
+
+    for thinking in [true, false] {
+        ctx.frame(0.016, |ui| {
+            let mut built = false;
+            ui.reasoning(
+                "reasoning",
+                ReasoningOpts::new().thinking(thinking).seconds(12.0),
+                |ui| {
+                    built = true;
+                    ui.label("weighing the two options");
+                },
+            );
+            bodies.push(built);
+
+            ui.tool_call(
+                "tool",
+                "read_file",
+                ToolCallOpts::new()
+                    .status(TaskStatus::Done)
+                    .detail("ryuko/src/table.rs")
+                    .input("{\"path\":\"ryuko/src/table.rs\"}")
+                    .output("ok")
+                    .seconds(0.4),
+            );
+            assert_eq!(ui.agent_plan("plan", &steps, AgentPlanOpts::new()), None);
+            ui.agent_status(
+                "Editing",
+                AgentStatusOpts::new()
+                    .status(TaskStatus::Running)
+                    .seconds(42.0),
+            );
+            assert_eq!(ui.source_list("sources", &sources), None);
+            assert!(!ui.citation(1, &sources[0]));
+            ui.context_meter(
+                "context",
+                16.0,
+                200.0,
+                &parts,
+                ContextOpts::new().unit("k tokens"),
+            );
+            let actions = ui.response_actions(
+                "actions",
+                Some(&mut vote),
+                ResponseActionsOpts::new().copy_text("answer"),
+            );
+            assert_eq!(actions, Default::default(), "nothing was clicked");
+            assert!(!ui.model_picker("model", &models, &mut model, ModelPickerOpts::new()));
+            assert_eq!(
+                ui.prompt_suggestions("prompts", &suggestions, PromptSuggestionsOpts::new()),
+                None
+            );
+        });
+    }
+
+    assert_eq!(bodies, [true, false], "the body folds when thinking ends");
+    assert_eq!(vote, 0, "no vote without a click");
+    assert_eq!(model, 0, "the chosen model is left alone");
 }

@@ -725,7 +725,7 @@ impl<'a> Ui<'a> {
         }
     }
 
-    fn viz_items(&mut self, items: &[VizItem<'_>]) -> Vec<sys::cui_viz_item> {
+    pub(crate) fn viz_items(&mut self, items: &[VizItem<'_>]) -> Vec<sys::cui_viz_item> {
         let mut raw = Vec::with_capacity(items.len());
         for item in items {
             let mut entry: sys::cui_viz_item = unsafe { mem::zeroed() };
