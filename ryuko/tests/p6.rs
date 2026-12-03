@@ -1,13 +1,17 @@
 use ryuko::{
     cron_next, diff_compute, diff_words, http_reason, query_match, query_text, url_params,
-    url_set_params, BoxOpts, Color, Context, CoverageFile, CoverageOpts, CurveKey, Date, DiffHunk,
-    DiffOpts, DiffRange, DiffRow, DiffRowKind, FlameOpts, FlameSpan, FlameView, GanttOpts,
-    GanttTask, HexRange, HexSelection, HexViewOpts, HttpMethod, KanbanColumnOpts, KvPair, Log,
-    LogLevel, LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
+    url_set_params, ApiEndpoint, ApiExplorerOpts, ApiParam, BlameCommit, BlameOpts, BoxOpts, Color,
+    CommitEntry, CommitGraphOpts, Context, CoverageFile, CoverageOpts, CurveKey, Date, Diagnostic,
+    DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FeatureFlag, FeatureFlagsOpts, FlameOpts,
+    FlameSpan, FlameView, GanttOpts, GanttTask, GraphEdge, GraphNode, GraphViewOpts, HexRange,
+    HexSelection, HexViewOpts, HttpMethod, JobStatus, KanbanColumnOpts, Key, KeyCombo,
+    KeymapBinding, KeymapOpts, KvPair, Log, LogLevel, LogViewOpts, Mods, NetRequest,
+    NodeEditorOpts, NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts,
     QueryBuilderOpts, QueryField, QueryNode, QueryType, RegexTesterOpts, RequestBarOpts,
-    ScheduleOpts, Size, Terminal, TerminalOpts, TextBuffer, TimelineClip, TimelineEditorOpts,
-    TimelineTrack, TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
-    TraceView, WaterfallOpts, REGEX_ICASE,
+    ScheduleOpts, Severity, Size, StackFrame, StackTraceOpts, Terminal, TerminalOpts,
+    TestExplorerOpts, TestItem, TextBuffer, TimelineClip, TimelineEditorOpts, TimelineTrack,
+    TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
+    WaterfallOpts, REGEX_ICASE,
 };
 
 #[test]
@@ -718,6 +722,258 @@ fn p6_timeline_editor_keeps_its_keys_and_follows_the_view() {
     );
     assert_eq!(tracks[1].clips.len(), 1);
     assert_eq!(tracks[1].clips[0].name, "take 1");
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+fn p6_dev_views_build_a_frame_and_report_no_input() {
+    let mut ctx = Context::headless(900, 700);
+    ctx.set_reduced_motion(true);
+
+    let diagnostics = vec![
+        Diagnostic {
+            severity: Severity::Error,
+            message: "cannot find value `x`".to_string(),
+            file: "src/main.rs".to_string(),
+            line: 12,
+            column: 9,
+            source: Some("rustc".to_string()),
+            code: Some("E0425".to_string()),
+        },
+        Diagnostic {
+            severity: Severity::Warning,
+            message: "unused variable".to_string(),
+            file: "src/main.rs".to_string(),
+            line: 20,
+            column: 5,
+            source: None,
+            code: None,
+        },
+    ];
+    let stages = ["build", "test"];
+    let jobs = vec![
+        PipelineJob {
+            name: "cargo build".to_string(),
+            stage: 0,
+            status: JobStatus::Passed,
+            duration: 12.5,
+            allow_failure: false,
+        },
+        PipelineJob {
+            name: "cargo test".to_string(),
+            stage: 1,
+            status: JobStatus::Running,
+            duration: -1.0,
+            allow_failure: false,
+        },
+    ];
+    let bindings = vec![
+        KeymapBinding {
+            combo: KeyCombo::new(Mods::CTRL, Key::K),
+            action: "Command palette".to_string(),
+            category: 0,
+        },
+        KeymapBinding {
+            combo: KeyCombo::new(Mods::CTRL, Key::S),
+            action: "Save".to_string(),
+            category: 0,
+        },
+    ];
+    let commits = vec![
+        CommitEntry {
+            hash: "9f7f7ca15".to_string(),
+            message: "regex: wrap the tester".to_string(),
+            author: "Mira".to_string(),
+            date: "2 hours ago".to_string(),
+            refs: Some("main".to_string()),
+            parents: [1, -1],
+        },
+        CommitEntry {
+            hash: "8f9842b22".to_string(),
+            message: "schedule: wrap the picker".to_string(),
+            author: "Al".to_string(),
+            date: "yesterday".to_string(),
+            refs: None,
+            parents: [-1, -1],
+        },
+    ];
+    let nodes = vec![
+        GraphNode {
+            label: "ryuko".to_string(),
+            detail: Some("crate".to_string()),
+            tone: Tone::Accent,
+        },
+        GraphNode {
+            label: "ryuko-sys".to_string(),
+            detail: Some("crate".to_string()),
+            tone: Tone::Info,
+        },
+    ];
+    let edges = vec![GraphEdge { from: 0, to: 1 }];
+    let items = vec![
+        TestItem {
+            name: "p6".to_string(),
+            depth: 0,
+            status: JobStatus::Passed,
+            duration: 0.4,
+            message: None,
+        },
+        TestItem {
+            name: "kanban".to_string(),
+            depth: 1,
+            status: JobStatus::Failed,
+            duration: 0.1,
+            message: Some("assertion failed".to_string()),
+        },
+    ];
+    let frames = vec![
+        StackFrame {
+            function: "main".to_string(),
+            file: "src/main.rs".to_string(),
+            line: 7,
+            column: 5,
+            external: false,
+            source: vec!["fn main() {".to_string(), "    run();".to_string()],
+            source_first: 6,
+        },
+        StackFrame {
+            function: "std::rt::lang_start".to_string(),
+            file: "library/std/src/rt.rs".to_string(),
+            line: 1,
+            column: 1,
+            external: true,
+            source: Vec::new(),
+            source_first: 0,
+        },
+    ];
+    let lines = ["fn main() {", "    run();", "}"];
+    let line_commit = [0, 1, 0];
+    let blame = vec![
+        BlameCommit {
+            hash: "ca9c556".to_string(),
+            author: "Mira".to_string(),
+            summary: "timeline: wrap the editor".to_string(),
+            time: 1_700_000_000,
+        },
+        BlameCommit {
+            hash: "f47f173".to_string(),
+            author: "Al".to_string(),
+            summary: "query: wrap the builder".to_string(),
+            time: 1_699_000_000,
+        },
+    ];
+    let envs = ["dev", "prod"];
+    let mut flags = vec![
+        FeatureFlag {
+            key: "new_home".to_string(),
+            description: "The new home page".to_string(),
+            on: [true, false, false, false, false, false, false, false],
+            rollout: [100, 10, 0, 0, 0, 0, 0, 0],
+        },
+        FeatureFlag {
+            key: "fast_search".to_string(),
+            description: String::new(),
+            on: [true, true, false, false, false, false, false, false],
+            rollout: [100, 100, 0, 0, 0, 0, 0, 0],
+        },
+    ];
+    let endpoints = vec![ApiEndpoint {
+        method: "GET".to_string(),
+        path: "/users/{id}".to_string(),
+        summary: "One user".to_string(),
+        tag: "Users".to_string(),
+        deprecated: false,
+        params: vec![ApiParam {
+            name: "id".to_string(),
+            location: "path".to_string(),
+            type_name: "string".to_string(),
+            required: true,
+            description: Some("The user's id".to_string()),
+        }],
+    }];
+    let mut job_selected = -1;
+    let mut commit_selected = -1;
+    let mut node_selected = -1;
+    let mut endpoint_selected = -1;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let problems = ui.problems("p", &diagnostics, ProblemsOpts::new().height(140.0));
+            assert_eq!(problems.selected, None);
+            assert_eq!(problems.activated, None);
+            assert_eq!(problems.shown, 2);
+
+            let pipeline = ui.pipeline(
+                "ci",
+                &stages,
+                &jobs,
+                Some(&mut job_selected),
+                PipelineOpts::new(),
+            );
+            assert_eq!(pipeline.clicked, None);
+
+            let keymap = ui.keymap(
+                "keys",
+                &bindings,
+                KeymapOpts::new().categories(&["Editing"]),
+            );
+            assert_eq!(keymap.clicked, Key::None);
+            assert_eq!(keymap.conflicts, 0);
+
+            let graph = ui.commit_graph(
+                "log",
+                &commits,
+                Some(&mut commit_selected),
+                CommitGraphOpts::new().height(120.0),
+            );
+            assert_eq!(graph.clicked, None);
+
+            let view = ui.graph_view(
+                "deps",
+                &nodes,
+                &edges,
+                Some(&mut node_selected),
+                GraphViewOpts::new().height(160.0),
+            );
+            assert_eq!(view.clicked, None);
+
+            let tests = ui.test_explorer("tests", &items, TestExplorerOpts::new().height(120.0));
+            assert_eq!(tests.total, 1, "the counts are tests, not suites");
+            assert_eq!(tests.failed, 1);
+            assert!(!tests.run_all);
+
+            let trace = ui.stack_trace(
+                "trace",
+                &frames,
+                StackTraceOpts::new()
+                    .title("TypeError")
+                    .message("boom")
+                    .lang("rust"),
+            );
+            assert_eq!(trace.clicked, None);
+
+            let blame = ui.blame("blame", &lines, &line_commit, &blame, BlameOpts::new());
+            assert_eq!(blame.clicked, None);
+
+            let flags_out = ui.feature_flags("flags", &envs, &mut flags, FeatureFlagsOpts::new());
+            assert_eq!(flags_out.flag, None);
+
+            let api = ui.api_explorer(
+                "api",
+                &endpoints,
+                Some(&mut endpoint_selected),
+                ApiExplorerOpts::new().height(140.0),
+            );
+            assert_eq!(api.selected, None);
+        });
+    }
+
+    assert_eq!(job_selected, -1, "no input must not select a job");
+    assert_eq!(commit_selected, -1);
+    assert_eq!(node_selected, -1);
+    assert_eq!(endpoint_selected, -1);
+    assert!(flags[0].on[0], "the flags come back as they went in");
     let (vertices, commands) = ctx.draw_counts();
     assert!(vertices > 0 && commands > 0, "nothing was drawn");
 }

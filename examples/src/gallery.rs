@@ -7,25 +7,29 @@
 //! ```
 
 use ryuko::{
-    icons, Accent, AlertOpts, AvatarOpts, BadgeOpts, BannerOpts, BoxOpts, ButtonOpts,
-    ButtonVariant, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
-    ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
-    CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts,
-    DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FilterField, FlameOpts, FlameSpan,
-    FlameView, FunnelOpts, GanttOpts, GanttTask, GridColumn, GridOpts, GridState, HeatmapOpts,
+    icons, Accent, AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts,
+    BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant, CardStackOpts,
+    CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts,
+    Color, Command, CommitEntry, CommitGraphOpts, ConfirmOpts, Context, CountdownOpts, CounterOpts,
+    CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts,
+    DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
+    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
+    GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
     HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
-    InputOpts, InspectorOpts, KanbanColumnOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts,
-    Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts,
-    MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, ProgressOpts,
-    PropOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction,
-    RegexTesterOpts, RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts,
-    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
-    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
-    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
-    ThemeMode, TickerItem, TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack,
-    TimelineView, TocItem, ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan,
-    TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts,
-    VeilOpts, VizItem, WaterfallOpts, WheelOpts, REGEX_ICASE,
+    InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding,
+    KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, NetRequest, NodeEditorOpts,
+    NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts, ProgressOpts, PropOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction, RegexTesterOpts,
+    RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series,
+    Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
+    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts,
+    TestExplorerOpts, TestItem, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
+    TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
+    ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
+    TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem,
+    WaterfallOpts, WheelOpts, REGEX_ICASE,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -447,6 +451,66 @@ const DEMOS: &[Demo] = &[
         w: 620,
     },
     Demo {
+        id: "problems",
+        title: "Problems panel",
+        group: "Dev tools",
+        w: 600,
+    },
+    Demo {
+        id: "pipeline",
+        title: "Pipeline",
+        group: "Dev tools",
+        w: 760,
+    },
+    Demo {
+        id: "keymap",
+        title: "Keymap",
+        group: "Dev tools",
+        w: 760,
+    },
+    Demo {
+        id: "commit-graph",
+        title: "Commit graph",
+        group: "Dev tools",
+        w: 720,
+    },
+    Demo {
+        id: "graph-view",
+        title: "Dependency graph",
+        group: "Dev tools",
+        w: 640,
+    },
+    Demo {
+        id: "test-explorer",
+        title: "Test explorer",
+        group: "Dev tools",
+        w: 640,
+    },
+    Demo {
+        id: "stack-trace",
+        title: "Stack trace",
+        group: "Dev tools",
+        w: 660,
+    },
+    Demo {
+        id: "blame",
+        title: "Blame",
+        group: "Dev tools",
+        w: 720,
+    },
+    Demo {
+        id: "feature-flags",
+        title: "Feature flags",
+        group: "Dev tools",
+        w: 720,
+    },
+    Demo {
+        id: "api-explorer",
+        title: "API explorer",
+        group: "Dev tools",
+        w: 580,
+    },
+    Demo {
         id: "flame-graph",
         title: "Flame graph",
         group: "Profilers",
@@ -694,6 +758,11 @@ struct State {
     tl_tracks: Vec<TimelineTrack>,
     tl_time: f32,
     tl_view: TimelineView,
+    job_selected: i32,
+    commit_selected: i32,
+    node_selected: i32,
+    endpoint_selected: i32,
+    flags: Vec<FeatureFlag>,
 }
 
 impl State {
@@ -968,6 +1037,30 @@ impl State {
             },
             tl_time: 1.2,
             tl_view: TimelineView::default(),
+            job_selected: -1,
+            commit_selected: -1,
+            node_selected: -1,
+            endpoint_selected: -1,
+            flags: vec![
+                FeatureFlag {
+                    key: "new_home".to_string(),
+                    description: "The redesigned home page".to_string(),
+                    on: [true, true, false, false, false, false, false, false],
+                    rollout: [100, 25, 0, 0, 0, 0, 0, 0],
+                },
+                FeatureFlag {
+                    key: "fast_search".to_string(),
+                    description: "Search behind the command palette".to_string(),
+                    on: [true, true, true, false, false, false, false, false],
+                    rollout: [100, 100, 50, 0, 0, 0, 0, 0],
+                },
+                FeatureFlag {
+                    key: "beta_canvas".to_string(),
+                    description: "The new canvas renderer".to_string(),
+                    on: [true, false, false, false, false, false, false, false],
+                    rollout: [100, 0, 0, 0, 0, 0, 0, 0],
+                },
+            ],
         }
     }
 }
@@ -1897,6 +1990,467 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                     .toggles(true),
             );
             state.tl_tracks = tracks;
+        }
+        "problems" => {
+            let diagnostics = vec![
+                Diagnostic {
+                    severity: Severity::Error,
+                    message: "cannot find value `hits` in this scope".to_string(),
+                    file: "src/search.rs".to_string(),
+                    line: 41,
+                    column: 9,
+                    source: Some("rustc".to_string()),
+                    code: Some("E0425".to_string()),
+                },
+                Diagnostic {
+                    severity: Severity::Warning,
+                    message: "unused import: `std::mem`".to_string(),
+                    file: "src/search.rs".to_string(),
+                    line: 3,
+                    column: 5,
+                    source: Some("rustc".to_string()),
+                    code: Some("unused_imports".to_string()),
+                },
+                Diagnostic {
+                    severity: Severity::Hint,
+                    message: "this loop can be an iterator".to_string(),
+                    file: "src/grid.rs".to_string(),
+                    line: 88,
+                    column: 5,
+                    source: Some("clippy".to_string()),
+                    code: Some("needless_range_loop".to_string()),
+                },
+                Diagnostic {
+                    severity: Severity::Info,
+                    message: "function is never used: `report`".to_string(),
+                    file: "src/grid.rs".to_string(),
+                    line: 12,
+                    column: 4,
+                    source: None,
+                    code: None,
+                },
+            ];
+            ui.problems(
+                "problems",
+                &diagnostics,
+                ProblemsOpts::new().width(Size::Px(560.0)).height(240.0),
+            );
+        }
+        "pipeline" => {
+            let stages = ["build", "test", "deploy"];
+            let jobs = vec![
+                PipelineJob {
+                    name: "cargo build".to_string(),
+                    stage: 0,
+                    status: JobStatus::Passed,
+                    duration: 42.0,
+                    allow_failure: false,
+                },
+                PipelineJob {
+                    name: "cargo fmt".to_string(),
+                    stage: 0,
+                    status: JobStatus::Passed,
+                    duration: 3.5,
+                    allow_failure: false,
+                },
+                PipelineJob {
+                    name: "cargo test".to_string(),
+                    stage: 1,
+                    status: JobStatus::Running,
+                    duration: -1.0,
+                    allow_failure: false,
+                },
+                PipelineJob {
+                    name: "clippy".to_string(),
+                    stage: 1,
+                    status: JobStatus::Passed,
+                    duration: 21.0,
+                    allow_failure: false,
+                },
+                PipelineJob {
+                    name: "pages".to_string(),
+                    stage: 2,
+                    status: JobStatus::Pending,
+                    duration: -1.0,
+                    allow_failure: true,
+                },
+            ];
+            let mut selected = state.job_selected;
+            ui.pipeline(
+                "ci",
+                &stages,
+                &jobs,
+                Some(&mut selected),
+                PipelineOpts::new().width(Size::Px(720.0)),
+            );
+            state.job_selected = selected;
+        }
+        "keymap" => {
+            let bindings = vec![
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::CTRL, Key::K),
+                    action: "Command palette".to_string(),
+                    category: 0,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::CTRL, Key::S),
+                    action: "Save".to_string(),
+                    category: 0,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::CTRL, Key::P),
+                    action: "Quick open".to_string(),
+                    category: 1,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::CTRL, Key::F),
+                    action: "Find".to_string(),
+                    category: 1,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::ALT, Key::Left),
+                    action: "Back".to_string(),
+                    category: 1,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::ALT, Key::Right),
+                    action: "Forward".to_string(),
+                    category: 1,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::CTRL, Key::B),
+                    action: "Toggle sidebar".to_string(),
+                    category: 2,
+                },
+                KeymapBinding {
+                    combo: KeyCombo::new(Mods::CTRL, Key::Enter),
+                    action: "Run".to_string(),
+                    category: 2,
+                },
+            ];
+            ui.keymap(
+                "keys",
+                &bindings,
+                KeymapOpts::new()
+                    .categories(&["Editing", "Navigation", "View"])
+                    .width(Size::Px(720.0)),
+            );
+        }
+        "commit-graph" => {
+            let commits = vec![
+                CommitEntry {
+                    hash: "ca9c5561a".to_string(),
+                    message: "timeline: wrap the editor".to_string(),
+                    author: "Mira".to_string(),
+                    date: "2 hours ago".to_string(),
+                    refs: Some("main".to_string()),
+                    parents: [1, -1],
+                },
+                CommitEntry {
+                    hash: "f47f17304".to_string(),
+                    message: "query: wrap the builder".to_string(),
+                    author: "Al".to_string(),
+                    date: "5 hours ago".to_string(),
+                    refs: None,
+                    parents: [2, -1],
+                },
+                CommitEntry {
+                    hash: "8f9842b22".to_string(),
+                    message: "schedule: wrap the picker".to_string(),
+                    author: "Mira".to_string(),
+                    date: "yesterday".to_string(),
+                    refs: None,
+                    parents: [3, 4],
+                },
+                CommitEntry {
+                    hash: "9f7f7ca15".to_string(),
+                    message: "regex: wrap the tester".to_string(),
+                    author: "Al".to_string(),
+                    date: "2 days ago".to_string(),
+                    refs: Some("tag: v0.1".to_string()),
+                    parents: [5, -1],
+                },
+                CommitEntry {
+                    hash: "9972bd8c0".to_string(),
+                    message: "kanban: wrap the board".to_string(),
+                    author: "Mira".to_string(),
+                    date: "3 days ago".to_string(),
+                    refs: None,
+                    parents: [5, -1],
+                },
+                CommitEntry {
+                    hash: "547e4ef31".to_string(),
+                    message: "0.1.0".to_string(),
+                    author: "Mira".to_string(),
+                    date: "4 days ago".to_string(),
+                    refs: None,
+                    parents: [-1, -1],
+                },
+            ];
+            let mut selected = state.commit_selected;
+            ui.commit_graph(
+                "log",
+                &commits,
+                Some(&mut selected),
+                CommitGraphOpts::new().width(Size::Px(680.0)).height(220.0),
+            );
+            state.commit_selected = selected;
+        }
+        "graph-view" => {
+            let nodes = vec![
+                GraphNode {
+                    label: "ryuko".to_string(),
+                    detail: Some("crate".to_string()),
+                    tone: Tone::Accent,
+                },
+                GraphNode {
+                    label: "ryuko-sys".to_string(),
+                    detail: Some("crate".to_string()),
+                    tone: Tone::Info,
+                },
+                GraphNode {
+                    label: "CUI".to_string(),
+                    detail: Some("c".to_string()),
+                    tone: Tone::Neutral,
+                },
+                GraphNode {
+                    label: "app".to_string(),
+                    detail: Some("bin".to_string()),
+                    tone: Tone::Success,
+                },
+                GraphNode {
+                    label: "gallery".to_string(),
+                    detail: Some("bin".to_string()),
+                    tone: Tone::Success,
+                },
+            ];
+            let edges = vec![
+                GraphEdge { from: 0, to: 1 },
+                GraphEdge { from: 1, to: 2 },
+                GraphEdge { from: 3, to: 0 },
+                GraphEdge { from: 4, to: 0 },
+            ];
+            let mut selected = state.node_selected;
+            ui.graph_view(
+                "deps",
+                &nodes,
+                &edges,
+                Some(&mut selected),
+                GraphViewOpts::new().width(Size::Px(600.0)).height(280.0),
+            );
+            state.node_selected = selected;
+        }
+        "test-explorer" => {
+            let items = vec![
+                TestItem {
+                    name: "ryuko".to_string(),
+                    depth: 0,
+                    status: JobStatus::Passed,
+                    duration: -1.0,
+                    message: None,
+                },
+                TestItem {
+                    name: "kanban::columns".to_string(),
+                    depth: 1,
+                    status: JobStatus::Passed,
+                    duration: 0.04,
+                    message: None,
+                },
+                TestItem {
+                    name: "gantt::drag".to_string(),
+                    depth: 1,
+                    status: JobStatus::Failed,
+                    duration: 0.02,
+                    message: Some("left: 4, right: 5".to_string()),
+                },
+                TestItem {
+                    name: "timeline::keys".to_string(),
+                    depth: 1,
+                    status: JobStatus::Passed,
+                    duration: 0.11,
+                    message: None,
+                },
+                TestItem {
+                    name: "query::nodes".to_string(),
+                    depth: 1,
+                    status: JobStatus::Skipped,
+                    duration: -1.0,
+                    message: None,
+                },
+            ];
+            ui.test_explorer(
+                "tests",
+                &items,
+                TestExplorerOpts::new().width(Size::Px(600.0)).height(220.0),
+            );
+        }
+        "stack-trace" => {
+            let frames = vec![
+                StackFrame {
+                    function: "ryuko::gantt::gantt".to_string(),
+                    file: "ryuko/src/gantt.rs".to_string(),
+                    line: 198,
+                    column: 9,
+                    external: false,
+                    source: vec![
+                        "    let hit = unsafe {".to_string(),
+                        "        sys::cui_gantt_ex(".to_string(),
+                        "            self.raw,".to_string(),
+                    ],
+                    source_first: 196,
+                },
+                StackFrame {
+                    function: "ryuko::ui::Ui::frame".to_string(),
+                    file: "ryuko/src/ui.rs".to_string(),
+                    line: 84,
+                    column: 5,
+                    external: false,
+                    source: Vec::new(),
+                    source_first: 0,
+                },
+                StackFrame {
+                    function: "core::ops::function::FnOnce::call_once".to_string(),
+                    file: "library/core/src/ops/function.rs".to_string(),
+                    line: 250,
+                    column: 1,
+                    external: true,
+                    source: Vec::new(),
+                    source_first: 0,
+                },
+            ];
+            ui.stack_trace(
+                "trace",
+                &frames,
+                StackTraceOpts::new()
+                    .width(Size::Px(620.0))
+                    .title("PanicError")
+                    .message("index out of bounds: the len is 3 but the index is 4")
+                    .lang("rust"),
+            );
+        }
+        "blame" => {
+            let lines = [
+                "pub fn push(&mut self, span: Span) {",
+                "    self.spans.push(span);",
+                "    if self.spans.len() > self.capacity {",
+                "        self.spans.remove(0);",
+                "    }",
+                "}",
+                "",
+                "/// The spans, newest last.",
+            ];
+            let line_commit = [0, 1, 0, 2, 1, 0, 0, 1];
+            let commits = vec![
+                BlameCommit {
+                    hash: "ca9c556".to_string(),
+                    author: "Mira".to_string(),
+                    summary: "timeline: wrap the editor".to_string(),
+                    time: 1_700_000_000,
+                },
+                BlameCommit {
+                    hash: "f47f173".to_string(),
+                    author: "Al".to_string(),
+                    summary: "query: wrap the builder".to_string(),
+                    time: 1_699_000_000,
+                },
+                BlameCommit {
+                    hash: "9972bd8".to_string(),
+                    author: "Mira".to_string(),
+                    summary: "kanban: wrap the board".to_string(),
+                    time: 1_698_000_000,
+                },
+            ];
+            ui.blame(
+                "blame",
+                &lines,
+                &line_commit,
+                &commits,
+                BlameOpts::new()
+                    .width(Size::Px(680.0))
+                    .height(280.0)
+                    .lang("rust")
+                    .now(1_700_010_000),
+            );
+        }
+        "feature-flags" => {
+            let envs = ["dev", "staging", "prod"];
+            ui.feature_flags(
+                "flags",
+                &envs,
+                &mut state.flags,
+                FeatureFlagsOpts::new().width(Size::Px(680.0)).height(220.0),
+            );
+        }
+        "api-explorer" => {
+            let endpoints = vec![
+                ApiEndpoint {
+                    method: "GET".to_string(),
+                    path: "/users/{id}".to_string(),
+                    summary: "One user by id".to_string(),
+                    tag: "Users".to_string(),
+                    deprecated: false,
+                    params: vec![ApiParam {
+                        name: "id".to_string(),
+                        location: "path".to_string(),
+                        type_name: "string".to_string(),
+                        required: true,
+                        description: Some("The user's id".to_string()),
+                    }],
+                },
+                ApiEndpoint {
+                    method: "POST".to_string(),
+                    path: "/users".to_string(),
+                    summary: "Create a user".to_string(),
+                    tag: "Users".to_string(),
+                    deprecated: false,
+                    params: vec![
+                        ApiParam {
+                            name: "email".to_string(),
+                            location: "body".to_string(),
+                            type_name: "string".to_string(),
+                            required: true,
+                            description: None,
+                        },
+                        ApiParam {
+                            name: "name".to_string(),
+                            location: "body".to_string(),
+                            type_name: "string".to_string(),
+                            required: false,
+                            description: Some("Display name".to_string()),
+                        },
+                    ],
+                },
+                ApiEndpoint {
+                    method: "GET".to_string(),
+                    path: "/search".to_string(),
+                    summary: "Search users and projects".to_string(),
+                    tag: "Search".to_string(),
+                    deprecated: false,
+                    params: vec![ApiParam {
+                        name: "q".to_string(),
+                        location: "query".to_string(),
+                        type_name: "string".to_string(),
+                        required: true,
+                        description: None,
+                    }],
+                },
+                ApiEndpoint {
+                    method: "GET".to_string(),
+                    path: "/legacy/feed".to_string(),
+                    summary: "The old activity feed".to_string(),
+                    tag: "Feed".to_string(),
+                    deprecated: true,
+                    params: Vec::new(),
+                },
+            ];
+            let mut selected = state.endpoint_selected;
+            ui.api_explorer(
+                "api",
+                &endpoints,
+                Some(&mut selected),
+                ApiExplorerOpts::new().width(Size::Px(540.0)).height(260.0),
+            );
+            state.endpoint_selected = selected;
         }
         "node-editor" => {
             let mut pos = state.node_pos;

@@ -31,6 +31,7 @@ mod table;
 mod theme;
 mod timeline;
 mod ui;
+mod views;
 mod viz;
 
 pub use app::{App, AppDesc, Context, MouseButton};
@@ -109,6 +110,14 @@ pub use timeline::{
 pub use ui::{
     BoxOpts, ButtonOpts, ButtonVariant, ConfirmOpts, ControlSize, HoldOpts, Id, Rect, Size,
     SplitButtonOpts, ToggleGroupOpts, Ui,
+};
+pub use views::{
+    ApiEndpoint, ApiExplorerOpts, ApiExplorerResult, ApiParam, BlameCommit, BlameOpts, BlameResult,
+    CommitEntry, CommitGraphOpts, CommitGraphResult, Diagnostic, FeatureFlag, FeatureFlagsOpts,
+    FeatureFlagsResult, GraphEdge, GraphNode, GraphResult, GraphViewOpts, JobStatus, KeymapBinding,
+    KeymapOpts, KeymapResult, PipelineJob, PipelineOpts, PipelineResult, ProblemsOpts,
+    ProblemsResult, Severity, StackFrame, StackTraceOpts, StackTraceResult, TestExplorerOpts,
+    TestExplorerResult, TestItem,
 };
 pub use viz::{
     BarListOpts, CalendarHeatmapOpts, FunnelOpts, HeatmapOpts, MeterPart, PatternMeterOpts,

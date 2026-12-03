@@ -3511,6 +3511,128 @@ pub fn item_icons(mut self, icons: &[&str]) -> Self
 ```
 One icon per menu item, in item order. Items past the end get none.
 
+## `ryuko::views`
+
+### `Ui::problems`
+```rust
+pub fn problems( &mut self, id: &str, diagnostics: &[Diagnostic], opts: ProblemsOpts, ) -> ProblemsResult
+```
+Diagnostics grouped by file, with severity toggles and a filter field.
+
+### `Ui::pipeline`
+```rust
+pub fn pipeline( &mut self, id: &str, stages: &[&str], jobs: &[PipelineJob], selected: Option<&mut i32>, opts: PipelineOpts, ) -> PipelineResult
+```
+Stages left to right, each a column of jobs. `selected` keeps the job CUI marks when one is clicked.
+
+### `KeymapOpts::categories`
+```rust
+pub fn categories(mut self, categories: &[&str]) -> Self
+```
+The legend, and the colors of the keys.
+
+### `KeymapOpts::no_function_row`
+```rust
+pub fn no_function_row(mut self, no_function_row: bool) -> Self
+```
+Leaves out the row of function keys.
+
+### `Ui::keymap`
+```rust
+pub fn keymap( &mut self, id: &str, bindings: &[KeymapBinding], opts: KeymapOpts, ) -> KeymapResult
+```
+The keyboard: every key that is bound, its action and the conflicts.
+
+### `Ui::commit_graph`
+```rust
+pub fn commit_graph( &mut self, id: &str, commits: &[CommitEntry], selected: Option<&mut i32>, opts: CommitGraphOpts, ) -> CommitGraphResult
+```
+Branch lanes beside each commit, newest first.
+
+### `GraphViewOpts::top_down`
+```rust
+pub fn top_down(mut self, top_down: bool) -> Self
+```
+Layers stack from top to bottom instead of running side by side.
+
+### `Ui::graph_view`
+```rust
+pub fn graph_view( &mut self, id: &str, nodes: &[GraphNode], edges: &[GraphEdge], selected: Option<&mut i32>, opts: GraphViewOpts, ) -> GraphResult
+```
+Nodes in layers, with directed edges; drag pans, wheel zooms.
+
+### `TestExplorerOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+0 uses 320 points.
+
+### `Ui::test_explorer`
+```rust
+pub fn test_explorer( &mut self, id: &str, items: &[TestItem], opts: TestExplorerOpts, ) -> TestExplorerResult
+```
+Test results as a tree, with a toolbar that runs and filters them.
+
+### `StackTraceOpts::title`
+```rust
+pub fn title(mut self, title: impl Into<String>) -> Self
+```
+The error's type, such as "TypeError".
+
+### `StackTraceOpts::lang`
+```rust
+pub fn lang(mut self, lang: impl Into<String>) -> Self
+```
+Highlights the source, as the code block does.
+
+### `Ui::stack_trace`
+```rust
+pub fn stack_trace( &mut self, id: &str, frames: &[StackFrame], opts: StackTraceOpts, ) -> StackTraceResult
+```
+An exception and its call stack; frames with source open to show it.
+
+### `BlameOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+0 uses 360 points.
+
+### `BlameOpts::now`
+```rust
+pub fn now(mut self, now: i64) -> Self
+```
+Ages are counted to here; 0 uses the clock.
+
+### `BlameOpts::first_line`
+```rust
+pub fn first_line(mut self, first_line: i32) -> Self
+```
+The number of the first line; 0 uses 1.
+
+### `Ui::blame`
+```rust
+pub fn blame( &mut self, id: &str, lines: &[&str], line_commit: &[i32], commits: &[BlameCommit], opts: BlameOpts, ) -> BlameResult
+```
+Source lines beside the commit that last touched each one. `line_commit[i]` is the index of the commit for `lines[i]`.
+
+### `FeatureFlagsOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+0 fits the flags.
+
+### `Ui::feature_flags`
+```rust
+pub fn feature_flags( &mut self, id: &str, envs: &[&str], flags: &mut [FeatureFlag], opts: FeatureFlagsOpts, ) -> FeatureFlagsResult
+```
+Flags against environments, with a switch and a rollout per pair. `flags` is edited in place; at most 8 environments are used.
+
+### `Ui::api_explorer`
+```rust
+pub fn api_explorer( &mut self, id: &str, endpoints: &[ApiEndpoint], selected: Option<&mut i32>, opts: ApiExplorerOpts, ) -> ApiExplorerResult
+```
+Endpoints grouped by tag; a click opens one's parameters.
+
 ## `ryuko::viz`
 
 ### `VizItem::color`

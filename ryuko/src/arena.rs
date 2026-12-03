@@ -31,6 +31,8 @@ pub(crate) struct Arena {
     strings: Vec<CString>,
     // CUI copies some option structs but not the arrays they point at.
     arrays: Vec<Box<[*const c_char]>>,
+    // A few widgets read the caller's structs again while painting, late in the frame.
+    kept: Vec<Box<dyn std::any::Any>>,
     // The outer box gives each closure a stable address across Vec growth.
     #[allow(clippy::vec_box)]
     paints: Vec<Box<PaintFn>>,
@@ -41,6 +43,7 @@ impl Arena {
         Self {
             strings: Vec::new(),
             arrays: Vec::new(),
+            kept: Vec::new(),
             paints: Vec::new(),
         }
     }
@@ -48,6 +51,7 @@ impl Arena {
     pub(crate) fn clear(&mut self) {
         self.strings.clear();
         self.arrays.clear();
+        self.kept.clear();
         self.paints.clear();
     }
 
@@ -64,6 +68,14 @@ impl Arena {
         let ptr = boxed.as_ptr();
         self.arrays.push(boxed);
         CStrArray { ptr, len }
+    }
+
+    /// Keeps a slice alive until the frame ends and returns its first address.
+    pub(crate) fn keep<T: 'static>(&mut self, values: Vec<T>) -> *const T {
+        let boxed = values.into_boxed_slice();
+        let ptr = boxed.as_ptr();
+        self.kept.push(Box::new(boxed));
+        ptr
     }
 
     /// Interior NULs are dropped: C cannot see past them.
