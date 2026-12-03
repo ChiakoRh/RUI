@@ -26,12 +26,13 @@ use ryuko::{
     MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
     NowPlayingOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
     ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, Reaction,
-    ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts,
-    ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
-    ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
-    SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
-    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts,
+    RatioSliderOpts, Reaction, ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts,
+    ResponseActionsOpts, ResultCardOpts, RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts,
+    SegmentedOpts, SelectOpts, Series, Severity, ShortcutRecorderOpts, SignatureOpts, Size,
+    SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts, SplitButtonOpts, StackFrame,
+    StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts,
+    SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
     TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
     TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
     ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan,
@@ -730,6 +731,12 @@ const DEMOS: &[Demo] = &[
         w: 560,
     },
     Demo {
+        id: "adjusters",
+        title: "Adjusters",
+        group: "Forms",
+        w: 560,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -921,6 +928,12 @@ struct State {
     hue_color: Color,
     opacity: f32,
     warmth: f32,
+    range_lo: f32,
+    range_hi: f32,
+    coffee: f32,
+    ruler_size: f32,
+    blur: f32,
+    variations: i32,
 }
 
 impl State {
@@ -1309,6 +1322,12 @@ impl State {
             hue_color: Color::TRANSPARENT,
             opacity: 0.72,
             warmth: 4200.0,
+            range_lo: 20.0,
+            range_hi: 80.0,
+            coffee: 0.4,
+            ruler_size: 12.0,
+            blur: 4.0,
+            variations: 2,
         }
     }
 }
@@ -3319,6 +3338,45 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 10000.0,
                 None,
                 GradientSliderOpts::new().track(GradientTrack::Temperature),
+            );
+        }
+        "adjusters" => {
+            ui.range_slider(
+                "PRICE RANGE",
+                &mut state.range_lo,
+                &mut state.range_hi,
+                0.0,
+                100.0,
+            );
+            ui.ratio_slider(
+                "COFFEE",
+                "MILK",
+                &mut state.coffee,
+                RatioSliderOpts::new().tone(Tone::Warning),
+            );
+            ui.ruler_slider(
+                "SIZE",
+                &mut state.ruler_size,
+                0.0,
+                64.0,
+                RulerSliderOpts::new().step(1.0).unit("mm").major_every(10),
+            );
+            ui.scrub(
+                "BLUR",
+                &mut state.blur,
+                0.0,
+                32.0,
+                ScrubOpts::new().suffix("px").step(0.5),
+            );
+            ui.step_slider(
+                "VARIATIONS",
+                &mut state.variations,
+                1,
+                4,
+                StepSliderOpts::new()
+                    .labels(["One", "Two", "Three", "Four"])
+                    .tool(icons::REFRESH_CW)
+                    .tool_tooltip("Generate another"),
             );
         }
         "signature-pad" => {

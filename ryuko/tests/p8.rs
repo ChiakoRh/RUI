@@ -1,7 +1,8 @@
 use ryuko::{
     curve_eval, gradient_eval, Color, Context, CurveKey, CurveOpts, DotDisplayOpts, FaderOpts,
     GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, KnobOpts,
-    LevelMeterOpts, RadialGaugeOpts, ReadoutOpts, SignatureOpts, Tone,
+    LevelMeterOpts, RadialGaugeOpts, RatioSliderOpts, ReadoutOpts, RulerSliderOpts, ScrubOpts,
+    SignatureOpts, StepSliderOpts, Tone,
 };
 
 #[test]
@@ -143,4 +144,57 @@ fn p8_signature_pad_starts_empty_and_stays_empty_without_input() {
             ui.signature_clear("sign");
         });
     }
+}
+
+#[test]
+fn p8_adjusters_leave_their_values_alone_without_input() {
+    let mut ctx = Context::headless(640, 640);
+    ctx.set_reduced_motion(true);
+
+    let mut lo = 20.0_f32;
+    let mut hi = 80.0_f32;
+    let mut coffee = 0.4_f32;
+    let mut size = 12.0_f32;
+    let mut blur = 4.0_f32;
+    let mut variations = 2_i32;
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            assert!(!ui.range_slider("RANGE", &mut lo, &mut hi, 0.0, 100.0));
+            assert!(!ui.ratio_slider(
+                "COFFEE",
+                "MILK",
+                &mut coffee,
+                RatioSliderOpts::new().tone(Tone::Warning),
+            ));
+            assert!(!ui.ruler_slider(
+                "SIZE",
+                &mut size,
+                0.0,
+                64.0,
+                RulerSliderOpts::new().step(1.0).unit("mm"),
+            ));
+            assert!(!ui.scrub(
+                "BLUR",
+                &mut blur,
+                0.0,
+                32.0,
+                ScrubOpts::new().suffix("px").step(0.5),
+            ));
+            let event = ui.step_slider(
+                "VARIATIONS",
+                &mut variations,
+                1,
+                4,
+                StepSliderOpts::new().labels(["One", "Two", "Three", "Four"]),
+            );
+            assert!(event.is_empty(), "nothing was clicked");
+        });
+    }
+
+    assert!((lo - 20.0).abs() < 0.01 && (hi - 80.0).abs() < 0.01);
+    assert!((coffee - 0.4).abs() < 0.01);
+    assert!((size - 12.0).abs() < 0.01);
+    assert!((blur - 4.0).abs() < 0.01);
+    assert_eq!(variations, 2);
 }

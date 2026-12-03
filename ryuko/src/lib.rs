@@ -1,5 +1,6 @@
 //! Safe Rust API over [CUI](https://github.com/yappologistic/CUI).
 
+mod adjusters;
 mod agent;
 mod app;
 mod arena;
@@ -43,6 +44,7 @@ mod views;
 mod viz;
 mod voice;
 
+pub use adjusters::{RatioSliderOpts, RulerSliderOpts, ScrubOpts, StepSliderOpts};
 pub use agent::{
     AgentPlanOpts, AgentStatusOpts, ContextOpts, ModelPickerOpts, PlanStep, PromptSuggestion,
     PromptSuggestionsOpts, ReasoningOpts, ResponseActions, ResponseActionsOpts, Source, TaskStatus,
