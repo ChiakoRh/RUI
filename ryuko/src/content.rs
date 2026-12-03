@@ -327,6 +327,25 @@ pub struct MarkdownResult {
     pub height: f32,
 }
 
+/// Writes a reported task toggle into `text` ('x' or ' ' between its brackets).
+/// Returns false when nothing was toggled or `text` no longer has a box there.
+pub fn markdown_apply_task(text: &mut String, result: &MarkdownResult) -> bool {
+    let mut bytes = text.as_bytes().to_vec();
+    bytes.push(0);
+    let mut raw: sys::cui_markdown_result = unsafe { mem::zeroed() };
+    raw.task_offset = result.task_offset;
+    raw.task_line = result.task_line;
+    raw.task_checked = result.task_checked;
+    let applied = unsafe { sys::cui_markdown_apply_task(bytes.as_mut_ptr().cast(), &raw) };
+    // CUI flips one byte in place, so the length does not change.
+    if applied {
+        if let Ok(edited) = std::str::from_utf8(&bytes[..text.len()]) {
+            text.replace_range(.., edited);
+        }
+    }
+    applied
+}
+
 /// How a diff lays out its two sides. Mirrors `cui_diff_mode`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DiffMode {

@@ -7,12 +7,12 @@
 //! ```
 
 use ryuko::{
-    icons, Accent, AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts,
-    BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant, CardStackOpts,
-    CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts,
-    Color, Command, CommitEntry, CommitGraphOpts, ConfirmOpts, Context, CountdownOpts, CounterOpts,
-    CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts,
-    DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
+    icons, markdown_apply_task, Accent, AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam,
+    AvatarOpts, BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
+    CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice,
+    CodeOpts, Color, Command, CommitEntry, CommitGraphOpts, ConfirmOpts, Context, CountdownOpts,
+    CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic,
+    DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
     FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
     GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
     HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
@@ -758,6 +758,7 @@ struct State {
     tl_tracks: Vec<TimelineTrack>,
     tl_time: f32,
     tl_view: TimelineView,
+    md_text: String,
     job_selected: i32,
     commit_selected: i32,
     node_selected: i32,
@@ -1037,6 +1038,9 @@ impl State {
             },
             tl_time: 1.2,
             tl_view: TimelineView::default(),
+            md_text: String::from(
+                "## Notes\n\nRyuko is a **safe** wrapper over `CUI`.\n\n- [x] no unsafe in the public API\n- [ ] one method per widget\n- [ ] a headless test each\n",
+            ),
             job_selected: -1,
             commit_selected: -1,
             node_selected: -1,
@@ -2582,11 +2586,14 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
             });
         }
         "markdown" => {
-            ui.markdown(
+            let out = ui.markdown(
                 "md",
-                "## Notes\n\nRyuko is a **safe** wrapper over `CUI`.\n\n- no unsafe in the public API\n- one method per widget",
-                MarkdownOpts::new(),
+                &state.md_text,
+                MarkdownOpts::new().width(Size::Px(520.0)),
             );
+            if out.task_offset > 0 {
+                markdown_apply_task(&mut state.md_text, &out);
+            }
         }
         "code" => {
             ui.code_block(

@@ -1,17 +1,17 @@
 use ryuko::{
-    cron_next, diff_compute, diff_words, http_reason, query_match, query_text, url_params,
-    url_set_params, ApiEndpoint, ApiExplorerOpts, ApiParam, BlameCommit, BlameOpts, BoxOpts, Color,
-    CommitEntry, CommitGraphOpts, Context, CoverageFile, CoverageOpts, CurveKey, Date, Diagnostic,
-    DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FeatureFlag, FeatureFlagsOpts, FlameOpts,
-    FlameSpan, FlameView, GanttOpts, GanttTask, GraphEdge, GraphNode, GraphViewOpts, HexRange,
-    HexSelection, HexViewOpts, HttpMethod, JobStatus, KanbanColumnOpts, Key, KeyCombo,
-    KeymapBinding, KeymapOpts, KvPair, Log, LogLevel, LogViewOpts, Mods, NetRequest,
-    NodeEditorOpts, NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RegexTesterOpts, RequestBarOpts,
-    ScheduleOpts, Severity, Size, StackFrame, StackTraceOpts, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextBuffer, TimelineClip, TimelineEditorOpts, TimelineTrack,
-    TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
-    WaterfallOpts, REGEX_ICASE,
+    cron_next, diff_compute, diff_words, http_reason, markdown_apply_task, query_match, query_text,
+    url_params, url_set_params, ApiEndpoint, ApiExplorerOpts, ApiParam, BlameCommit, BlameOpts,
+    BoxOpts, Color, CommitEntry, CommitGraphOpts, Context, CoverageFile, CoverageOpts, CurveKey,
+    Date, Diagnostic, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FeatureFlag,
+    FeatureFlagsOpts, FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask, GraphEdge, GraphNode,
+    GraphViewOpts, HexRange, HexSelection, HexViewOpts, HttpMethod, JobStatus, KanbanColumnOpts,
+    Key, KeyCombo, KeymapBinding, KeymapOpts, KvPair, Log, LogLevel, LogViewOpts, MarkdownResult,
+    Mods, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts,
+    ProblemsOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType, RegexTesterOpts,
+    RequestBarOpts, ScheduleOpts, Severity, Size, StackFrame, StackTraceOpts, Terminal,
+    TerminalOpts, TestExplorerOpts, TestItem, TextBuffer, TimelineClip, TimelineEditorOpts,
+    TimelineTrack, TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
+    TraceView, WaterfallOpts, REGEX_ICASE,
 };
 
 #[test]
@@ -976,4 +976,27 @@ fn p6_dev_views_build_a_frame_and_report_no_input() {
     assert!(flags[0].on[0], "the flags come back as they went in");
     let (vertices, commands) = ctx.draw_counts();
     assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+fn p6_markdown_apply_task_flips_the_box_it_was_told_about() {
+    let mut text = String::from("- [ ] write the test\n- [x] ship\n");
+    let result = MarkdownResult {
+        task_offset: 3,
+        task_line: 1,
+        task_checked: true,
+        ..MarkdownResult::default()
+    };
+    assert!(markdown_apply_task(&mut text, &result));
+    assert_eq!(text, "- [x] write the test\n- [x] ship\n");
+
+    let mut missed = String::from("- ship\n");
+    let stale = MarkdownResult {
+        task_offset: 3,
+        task_line: 1,
+        task_checked: false,
+        ..MarkdownResult::default()
+    };
+    assert!(!markdown_apply_task(&mut missed, &stale));
+    assert_eq!(missed, "- ship\n");
 }

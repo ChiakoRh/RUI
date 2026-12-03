@@ -571,6 +571,12 @@ pub fn compact(mut self, compact: bool) -> Self
 ```
 Smaller headings and tighter spacing, for chat bubbles.
 
+### `MarkdownOpts::markdown_apply_task`
+```rust
+pub fn markdown_apply_task(text: &mut String, result: &MarkdownResult) -> bool
+```
+Writes a reported task toggle into `text` ('x' or ' ' between its brackets). Returns false when nothing was toggled or `text` no longer has a box there.
+
 ### `DiffOpts::language`
 ```rust
 pub fn language(mut self, language: impl Into<String>) -> Self

@@ -42,7 +42,10 @@ pub use chrome::{
     StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem, TabBarOpts, ToolOpts,
     ToolbarOpts, ToolbarStyle,
 };
-pub use content::{diff_compute, diff_words, DiffHunk, DiffRange, DiffRow, DiffRowKind, DiffStats};
+pub use content::{
+    diff_compute, diff_words, markdown_apply_task, DiffHunk, DiffRange, DiffRow, DiffRowKind,
+    DiffStats,
+};
 pub use content::{
     CodeEditorOpts, CodeEditorResult, CodeOpts, DiffMode, DiffOpts, DiffResult, JsonOpts,
     MarkdownOpts, MarkdownResult, TextMark,
