@@ -60,6 +60,7 @@
   { "id": "filter-bar", "title": "Filter bar", "group": "Data", "fn": "filter_bar", "tags": ["chips", "search"] },  { "id": "tree-table", "title": "Tree table", "group": "Data", "fn": "tree_table", "tags": ["tree", "rows"] },
   { "id": "tree-cell", "title": "Tree cell", "group": "Data", "fn": "tree_cell", "tags": ["tree", "folders"] },
   { "id": "kanban", "title": "Kanban board", "group": "Data", "fn": "kanban", "tags": ["board", "drag", "cards"] },
+  { "id": "gantt", "title": "Gantt chart", "group": "Charts", "fn": "gantt", "tags": ["timeline", "tasks", "bars"] },
   { "id": "inspector", "title": "Inspector", "group": "Forms", "fn": "inspector", "tags": ["properties", "settings"] },
   { "id": "kv-editor", "title": "Key-value editor", "group": "Forms", "fn": "kv_editor", "tags": ["pairs", "headers"] },
   { "id": "terminal", "title": "Terminal", "group": "Dev tools", "fn": "terminal", "tags": ["console", "ansi"] },

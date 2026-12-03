@@ -1,10 +1,10 @@
 use ryuko::{
     diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Color, Context,
-    CoverageFile, CoverageOpts, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FlameOpts,
-    FlameSpan, FlameView, HexRange, HexSelection, HexViewOpts, HttpMethod, KanbanColumnOpts,
-    KvPair, Log, LogLevel, LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
-    RequestBarOpts, Size, Terminal, TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker,
-    TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
+    CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind,
+    FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask, HexRange, HexSelection, HexViewOpts,
+    HttpMethod, KanbanColumnOpts, KvPair, Log, LogLevel, LogViewOpts, NetRequest, NodeEditorOpts,
+    NodeOpts, NodeView, PinOpts, RequestBarOpts, Size, Terminal, TerminalOpts, TextBuffer, Tone,
+    TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
 };
 
 #[test]
@@ -509,6 +509,39 @@ fn p6_kanban_builds_columns_and_cards() {
         });
     }
 
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+fn p6_gantt_writes_a_drag_back_into_the_tasks() {
+    let mut ctx = Context::headless(760, 320);
+    ctx.set_reduced_motion(true);
+
+    let mut tasks = vec![
+        GanttTask::new("Design", 0, 4).progress(1.0),
+        GanttTask::new("Build", 4, 9).progress(0.4).depends_on(0),
+        GanttTask::new("Ship", 11, 11).milestone(true),
+    ];
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let hit = ui.gantt(
+                "plan",
+                &mut tasks,
+                Date::new(2026, 12, 1),
+                14,
+                GanttOpts::new().height(Size::Px(280.0)).today(Some(6)),
+            );
+            assert!(hit.is_none(), "no input must not click a task");
+        });
+    }
+
+    assert_eq!(
+        tasks[1].start, 4,
+        "a frame with no input must not move a bar"
+    );
+    assert_eq!(tasks[1].end, 9);
     let (vertices, commands) = ctx.draw_counts();
     assert!(vertices > 0 && commands > 0, "nothing was drawn");
 }

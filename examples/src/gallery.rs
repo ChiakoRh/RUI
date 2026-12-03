@@ -12,12 +12,12 @@ use ryuko::{
     ChipOpts, Choice, CodeOpts, Color, Command, ConfirmOpts, Context, CountdownOpts, CounterOpts,
     CoverageFile, CoverageOpts, Date, DateRange, DateRangeOpts, DiffOpts, DockPanelOpts,
     DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FilterField, FlameOpts, FlameSpan,
-    FlameView, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
-    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
-    KanbanColumnOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
-    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
-    NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, ProgressOpts, PropOpts,
-    RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts, SegmentedOpts,
+    FlameView, FunnelOpts, GanttOpts, GanttTask, GridColumn, GridOpts, GridState, HeatmapOpts,
+    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
+    InputOpts, InspectorOpts, KanbanColumnOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts,
+    Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts,
+    MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, ProgressOpts,
+    PropOpts, RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts, SegmentedOpts,
     SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
     SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
     TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
@@ -479,6 +479,12 @@ const DEMOS: &[Demo] = &[
         title: "Kanban board",
         group: "Data",
         w: 760,
+    },
+    Demo {
+        id: "gantt",
+        title: "Gantt chart",
+        group: "Charts",
+        w: 880,
     },
     Demo {
         id: "list",
@@ -1730,6 +1736,25 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                     );
                 }
             });
+        }
+        "gantt" => {
+            let mut tasks = vec![
+                GanttTask::new("Design", 0, 4).progress(1.0).owner("Mira"),
+                GanttTask::new("Build the table", 4, 9)
+                    .progress(0.45)
+                    .owner("Al"),
+                GanttTask::new("Dark theme pass", 9, 12).progress(0.15),
+                GanttTask::new("Release", 15, 15).milestone(true),
+            ];
+            tasks[1].depends_on = Some(0);
+            tasks[2].depends_on = Some(1);
+            ui.gantt(
+                "plan",
+                &mut tasks,
+                Date::new(2026, 12, 1),
+                18,
+                GanttOpts::new().height(Size::Px(260.0)).today(Some(6)),
+            );
         }
         "node-editor" => {
             let mut pos = state.node_pos;

@@ -1769,6 +1769,32 @@ pub fn join_right(mut self, join_right: bool) -> Self
 ```
 Squares off the right end of the selection band, to join a wheel there.
 
+## `ryuko::gantt`
+
+### `GanttOpts::day_width`
+```rust
+pub fn day_width(mut self, day_width: f32) -> Self
+```
+Points per day.
+
+### `GanttOpts::row_height`
+```rust
+pub fn row_height(mut self, row_height: f32) -> Self
+```
+Points per task row.
+
+### `GanttOpts::today`
+```rust
+pub fn today(mut self, today: Option<i32>) -> Self
+```
+Day to mark as today, counted from the origin; `None` marks none.
+
+### `Ui::gantt`
+```rust
+pub fn gantt( &mut self, id: &str, tasks: &mut [GanttTask], origin: Date, days: i32, opts: GanttOpts, ) -> Option<usize>
+```
+A task list beside a timeline. Returns the index of a clicked task.  A drag writes `start`, `end` and `progress` back into `tasks`.
+
 ## `ryuko::http`
 
 ### `HttpMethod::name`

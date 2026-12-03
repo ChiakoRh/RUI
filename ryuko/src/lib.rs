@@ -11,6 +11,7 @@ mod devtools;
 mod feedback;
 mod font;
 mod forms;
+mod gantt;
 mod http;
 pub mod icons;
 mod input;
@@ -62,6 +63,7 @@ pub use forms::{
     MultiSelectOpts, NumberOpts, PropOpts, RadioCardsOpts, SegmentedOpts, SelectOpts,
     ShortcutRecorderOpts, SliderOpts, TagOpts, TextBuffer, TimeOpts, WheelOpts,
 };
+pub use gantt::{GanttOpts, GanttState, GanttTask};
 pub use http::{
     http_reason, url_params, url_set_params, HttpMethod, RequestBarOpts, RequestBarResult,
 };
