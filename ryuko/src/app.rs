@@ -1,5 +1,6 @@
-use std::ffi::CString;
+use std::ffi::{c_void, CString};
 use std::mem;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use ryuko_sys as sys;
 
@@ -135,6 +136,129 @@ impl MouseButton {
 }
 
 /// A headless CUI context with the software renderer: tests and snapshots.
+/// What kind of captured event CUI is routing. Mirrors `cui_input_event_kind`,
+/// reduced to the kinds `dispatch_input` delivers.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InputEventKind {
+    #[default]
+    Key,
+    Text,
+    Focus,
+}
+
+impl InputEventKind {
+    pub(crate) fn raw(self) -> sys::cui_input_event_kind {
+        match self {
+            InputEventKind::Key => sys::cui_input_event_kind_CUI_INPUT_KEY,
+            InputEventKind::Text => sys::cui_input_event_kind_CUI_INPUT_TEXT,
+            InputEventKind::Focus => sys::cui_input_event_kind_CUI_INPUT_FOCUS,
+        }
+    }
+}
+
+/// One captured event for `Context::dispatch_input`. Mirrors `cui_input_event`,
+/// reduced to the fields the routed kinds use.
+#[derive(Clone, Debug, Default)]
+pub struct InputEvent {
+    pub kind: InputEventKind,
+    pub key: Key,
+    pub mods: Mods,
+    pub down: bool,
+    pub focused: bool,
+    /// Committed text; copied into the dispatch call.
+    pub text: String,
+}
+
+impl InputEvent {
+    /// A key going down or up with its modifiers.
+    pub fn key(key: Key, down: bool, mods: Mods) -> Self {
+        Self {
+            kind: InputEventKind::Key,
+            key,
+            mods,
+            down,
+            ..Self::default()
+        }
+    }
+
+    /// Committed text, which a handled key does not suppress.
+    pub fn text(text: impl Into<String>) -> Self {
+        Self {
+            kind: InputEventKind::Text,
+            text: text.into(),
+            ..Self::default()
+        }
+    }
+
+    /// The window gaining or losing focus.
+    pub fn focus(focused: bool) -> Self {
+        Self {
+            kind: InputEventKind::Focus,
+            focused,
+            ..Self::default()
+        }
+    }
+}
+
+/// What a route may ask about the dispatch. Only valid inside the callback.
+pub struct InputRoute {
+    raw: *mut sys::cui_ctx,
+}
+
+impl InputRoute {
+    /// Whether this key-down repeats a physically held key.
+    pub fn repeated(&self) -> bool {
+        unsafe { sys::cui_input_repeated(self.raw) }
+    }
+
+    /// Whether `key` is held and still eligible for default actions.
+    pub fn key_action_down(&self, key: Key) -> bool {
+        unsafe { sys::cui_key_action_down(self.raw, key.raw()) }
+    }
+}
+
+// A panic must not unwind through C. The slot is drained by `dispatch_input`.
+pub(crate) unsafe extern "C" fn trampoline<F>(
+    raw: *mut sys::cui_ctx,
+    user: *mut c_void,
+    event: *const sys::cui_input_event,
+) -> bool
+where
+    F: FnMut(&InputRoute, &InputEvent) -> bool,
+{
+    // `user` is the pointer `dispatch_input` took from its own local, which
+    // outlives the call.
+    let route_fn = unsafe { &mut *(user as *mut F) };
+    let raw_event = unsafe { &*event };
+    let text = if raw_event.text.is_null() {
+        String::new()
+    } else {
+        unsafe { std::ffi::CStr::from_ptr(raw_event.text) }
+            .to_string_lossy()
+            .into_owned()
+    };
+    let view = InputEvent {
+        kind: match raw_event.kind {
+            sys::cui_input_event_kind_CUI_INPUT_TEXT => InputEventKind::Text,
+            sys::cui_input_event_kind_CUI_INPUT_FOCUS => InputEventKind::Focus,
+            _ => InputEventKind::Key,
+        },
+        key: Key::from_raw(raw_event.key),
+        mods: Mods(raw_event.mods),
+        down: raw_event.down,
+        focused: raw_event.focused,
+        text,
+    };
+    let route = InputRoute { raw };
+    match catch_unwind(AssertUnwindSafe(|| route_fn(&route, &view))) {
+        Ok(handled) => handled,
+        Err(payload) => {
+            crate::canvas::stash_panic(payload);
+            true
+        }
+    }
+}
+
 pub struct Context {
     pub(crate) raw: *mut sys::cui_ctx,
     sw: *mut sys::cui_sw_renderer,

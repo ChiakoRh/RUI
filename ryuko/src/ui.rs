@@ -1,9 +1,10 @@
-use std::ffi::c_char;
+use std::ffi::{c_char, c_void, CString};
 use std::marker::PhantomData;
 use std::mem;
 
 use ryuko_sys as sys;
 
+use crate::app::{trampoline, InputEvent, InputRoute};
 use crate::arena::Arena;
 use crate::canvas::Color;
 
@@ -298,6 +299,35 @@ impl<'a> Ui<'a> {
             raw,
             arena,
             _not_send: PhantomData,
+        }
+    }
+
+    /// Routes one captured key, text or focus event to `route`, before any
+    /// widget of this frame is built. `route` returns true to claim the event
+    /// and stop CUI's default action; false lets the defaults run, including Tab
+    /// traversal. Call it first in the frame; do not build UI inside `route`.
+    pub fn dispatch_input<F>(&self, event: InputEvent, mut route: F)
+    where
+        F: FnMut(&InputRoute, &InputEvent) -> bool,
+    {
+        let text = CString::new(event.text.replace('\0', "")).unwrap_or_default();
+        let raw = sys::cui_input_event {
+            kind: event.kind.raw(),
+            position: sys::cui_vec2 { x: 0.0, y: 0.0 },
+            delta: sys::cui_vec2 { x: 0.0, y: 0.0 },
+            button: 0,
+            key: event.key.raw(),
+            mods: event.mods.bits(),
+            finger: 0,
+            down: event.down,
+            focused: event.focused,
+            text: text.as_ptr(),
+        };
+        let user = (&mut route as *mut F).cast::<c_void>();
+        unsafe { sys::cui_dispatch_input(self.raw, &raw, Some(trampoline::<F>), user) };
+        // A panic in the route cannot unwind through C; re-raise it here.
+        if let Some(payload) = crate::canvas::take_panic() {
+            std::panic::resume_unwind(payload);
         }
     }
 

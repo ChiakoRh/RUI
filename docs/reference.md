@@ -11,6 +11,36 @@ pub fn frame<F: FnOnce(&mut Ui)>(&mut self, f: F) -> bool
 ```
 Renders the previous frame and starts the next one. Returns `false` once the window has closed, so `while app.frame(|ui| ...) {}` runs the app.
 
+### `InputEvent::key`
+```rust
+pub fn key(key: Key, down: bool, mods: Mods) -> Self
+```
+A key going down or up with its modifiers.
+
+### `InputEvent::text`
+```rust
+pub fn text(text: impl Into<String>) -> Self
+```
+Committed text, which a handled key does not suppress.
+
+### `InputEvent::focus`
+```rust
+pub fn focus(focused: bool) -> Self
+```
+The window gaining or losing focus.
+
+### `InputRoute::repeated`
+```rust
+pub fn repeated(&self) -> bool
+```
+Whether this key-down repeats a physically held key.
+
+### `InputRoute::key_action_down`
+```rust
+pub fn key_action_down(&self, key: Key) -> bool
+```
+Whether `key` is held and still eligible for default actions.
+
 ### `Context::frame`
 ```rust
 pub fn frame<F: FnOnce(&mut Ui)>(&mut self, dt: f32, f: F)
@@ -3207,6 +3237,18 @@ pub fn loading(self, loading: bool) -> Self
 ```
 Children are pending: an open node shows a spinner row until cleared.
 
+### `TreeNode::tree_move`
+```rust
+pub fn tree_move( nodes: &mut [TreeNode], root: i32, moving: &[i32], target: i32, where_: DropWhere, ) -> i32
+```
+Moves nodes, each with its subtree, before, into or after `target`, keeping their order, and relinks them. Returns the new first top level node. A target among the moved nodes moves nothing.
+
+### `TreeNode::tree_sort`
+```rust
+pub fn tree_sort<F>(nodes: &mut [TreeNode], root: i32, cmp: F) -> i32 where F: Fn(i32, i32) -> Ordering,
+```
+Sorts every level of the tree with `cmp`, which gets two node indices and looks at whatever the caller keeps beside the nodes. Returns the new first top level node.
+
 ### `TreeTableOpts::row_height`
 ```rust
 pub fn row_height(mut self, row_height: f32) -> Self
@@ -3422,6 +3464,12 @@ The chord shown inside the tooltip, such as `"Ctrl S"`.
 pub fn color(mut self, color: Color) -> Self
 ```
 Text and icon color; unset uses the theme.
+
+### `Ui::dispatch_input`
+```rust
+pub fn dispatch_input<F>(&self, event: InputEvent, mut route: F) where F: FnMut(&InputRoute, &InputEvent) -> bool,
+```
+Routes one captured key, text or focus event to `route`, before any widget of this frame is built. `route` returns true to claim the event and stop CUI's default action; false lets the defaults run, including Tab traversal. Call it first in the frame; do not build UI inside `route`.
 
 ### `Ui::secondary`
 ```rust

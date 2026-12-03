@@ -318,7 +318,12 @@ thread_local! {
     static PANIC: RefCell<Option<Box<dyn Any + Send>>> = const { RefCell::new(None) };
 }
 
-/// Re-raises a panic caught in a paint callback.
+/// Holds a panic caught in a C callback until the caller can re-raise it.
+pub(crate) fn stash_panic(payload: Box<dyn Any + Send>) {
+    PANIC.with(|slot| *slot.borrow_mut() = Some(payload));
+}
+
+/// Takes a panic caught in a C callback, to re-raise it.
 pub(crate) fn take_panic() -> Option<Box<dyn Any + Send>> {
     PANIC.with(|slot| slot.borrow_mut().take())
 }

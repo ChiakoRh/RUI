@@ -1,6 +1,9 @@
 //! Data grid, filter bar and table cells, as CUI's `cui_data_grid_*`.
 
+use std::cmp::Ordering;
+use std::ffi::c_void;
 use std::mem;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use ryuko_sys as sys;
 
@@ -241,6 +244,69 @@ pub enum DropWhere {
     Inside,
     #[default]
     After,
+}
+
+/// Moves nodes, each with its subtree, before, into or after `target`, keeping
+/// their order, and relinks them. Returns the new first top level node. A
+/// target among the moved nodes moves nothing.
+pub fn tree_move(
+    nodes: &mut [TreeNode],
+    root: i32,
+    moving: &[i32],
+    target: i32,
+    where_: DropWhere,
+) -> i32 {
+    let where_ = match where_ {
+        DropWhere::Before => sys::CUI_TREE_DROP_BEFORE,
+        DropWhere::Inside => sys::CUI_TREE_DROP_INSIDE,
+        DropWhere::After => sys::CUI_TREE_DROP_AFTER,
+    };
+    unsafe {
+        sys::cui_tree_move(
+            nodes.as_mut_ptr().cast(),
+            nodes.len() as i32,
+            root,
+            moving.as_ptr(),
+            moving.len() as i32,
+            target,
+            where_,
+        )
+    }
+}
+
+/// Sorts every level of the tree with `cmp`, which gets two node indices and
+/// looks at whatever the caller keeps beside the nodes. Returns the new first
+/// top level node.
+pub fn tree_sort<F>(nodes: &mut [TreeNode], root: i32, cmp: F) -> i32
+where
+    F: Fn(i32, i32) -> Ordering,
+{
+    // The comparator is not allowed to panic across the C call.
+    unsafe extern "C" fn trampoline<F: Fn(i32, i32) -> Ordering>(
+        user: *mut c_void,
+        a: i32,
+        b: i32,
+    ) -> i32 {
+        // `user` is the pointer `tree_sort` took from its own local, which
+        // outlives the call.
+        let cmp = unsafe { &*(user as *const F) };
+        match catch_unwind(AssertUnwindSafe(|| cmp(a, b))) {
+            Ok(Ordering::Less) => -1,
+            Ok(Ordering::Greater) => 1,
+            _ => 0,
+        }
+    }
+    let mut cmp = cmp;
+    let user = (&mut cmp as *mut F).cast::<c_void>();
+    unsafe {
+        sys::cui_tree_sort(
+            nodes.as_mut_ptr().cast(),
+            nodes.len() as i32,
+            root,
+            Some(trampoline::<F>),
+            user,
+        )
+    }
 }
 
 /// What happened in a `tree_table` this frame. The C pointers are copied, so

@@ -35,7 +35,7 @@ mod ui;
 mod views;
 mod viz;
 
-pub use app::{App, AppDesc, Context, MouseButton};
+pub use app::{App, AppDesc, Context, InputEvent, InputEventKind, InputRoute, MouseButton};
 pub use calendars::{
     CalendarEvent, MonthCalendarOpts, MonthCalendarResult, MonthEvent, WeekCalendarOpts,
 };
@@ -106,8 +106,8 @@ pub use runtime::Cursor;
 pub use schedule::{cron_next, ScheduleOpts, ScheduleResult};
 pub use strings::Strings;
 pub use table::{
-    DropWhere, FilterField, GridColumn, GridOpts, GridSort, GridState, TreeEvents, TreeNode,
-    TreeTableOpts, TreeTableState,
+    tree_move, tree_sort, DropWhere, FilterField, GridColumn, GridOpts, GridSort, GridState,
+    TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
 };
 pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use timeline::{
