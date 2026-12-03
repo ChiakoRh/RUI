@@ -17,12 +17,12 @@ use ryuko::{
     InputOpts, InspectorOpts, KanbanColumnOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts,
     Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts,
     MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, ProgressOpts,
-    PropOpts, RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts, SegmentedOpts,
-    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
-    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
-    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
-    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TraceLink,
-    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
+    PropOpts, RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts,
+    SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts,
+    SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts,
+    SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer,
+    Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone,
+    TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
     TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts, WheelOpts,
 };
 
@@ -487,6 +487,12 @@ const DEMOS: &[Demo] = &[
         w: 880,
     },
     Demo {
+        id: "schedule",
+        title: "Schedule picker",
+        group: "Forms",
+        w: 420,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -660,6 +666,7 @@ struct State {
     files: Vec<CoverageFile>,
     node_view: NodeView,
     node_pos: [(f32, f32); 3],
+    cron: TextBuffer,
 }
 
 impl State {
@@ -873,6 +880,7 @@ impl State {
             ],
             node_view: NodeView::default(),
             node_pos: [(0.0, 0.0), (250.0, -40.0), (250.0, 130.0)],
+            cron: TextBuffer::new("0 9 * * 1-5"),
         }
     }
 }
@@ -1754,6 +1762,13 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 Date::new(2026, 12, 1),
                 18,
                 GanttOpts::new().height(Size::Px(260.0)).today(Some(6)),
+            );
+        }
+        "schedule" => {
+            ui.schedule_picker(
+                "sched",
+                &mut state.cron,
+                ScheduleOpts::new().width(Size::Px(360.0)).next_count(3),
             );
         }
         "node-editor" => {

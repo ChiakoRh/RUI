@@ -1,10 +1,11 @@
 use ryuko::{
-    diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Color, Context,
-    CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind,
+    cron_next, diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Color,
+    Context, CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind,
     FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask, HexRange, HexSelection, HexViewOpts,
     HttpMethod, KanbanColumnOpts, KvPair, Log, LogLevel, LogViewOpts, NetRequest, NodeEditorOpts,
-    NodeOpts, NodeView, PinOpts, RequestBarOpts, Size, Terminal, TerminalOpts, TextBuffer, Tone,
-    TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
+    NodeOpts, NodeView, PinOpts, RequestBarOpts, ScheduleOpts, Size, Terminal, TerminalOpts,
+    TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
+    WaterfallOpts,
 };
 
 #[test]
@@ -544,4 +545,34 @@ fn p6_gantt_writes_a_drag_back_into_the_tasks() {
     assert_eq!(tasks[1].end, 9);
     let (vertices, commands) = ctx.draw_counts();
     assert!(vertices > 0 && commands > 0, "nothing was drawn");
+}
+
+#[test]
+fn p6_schedule_picker_reads_and_writes_the_cron_expression() {
+    let mut ctx = Context::headless(420, 420);
+    ctx.set_reduced_motion(true);
+
+    let mut cron = TextBuffer::new("0 9 * * 1-5");
+    let mut described = None;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.schedule_picker("sched", &mut cron, ScheduleOpts::new().next_count(2));
+            assert!(!result.changed, "no input must not edit the expression");
+            assert!(result.valid, "0 9 * * 1-5 is valid");
+            described = ui.cron_describe("0 9 * * 1-5");
+        });
+    }
+
+    assert_eq!(
+        cron.as_str(),
+        "0 9 * * 1-5",
+        "the picker must not rewrite it"
+    );
+    assert!(described.is_some(), "a valid expression has a description");
+    assert!(
+        cron_next("0 9 * * 1-5", 0, 0).is_some_and(|next| next > 0),
+        "a valid expression has a next run"
+    );
+    assert!(cron_next("not a cron", 0, 0).is_none());
 }

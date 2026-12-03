@@ -2949,6 +2949,38 @@ pub fn shortcut(&self, mods: Mods, key: Key) -> bool
 ```
 True when `mods` and `key` are pressed, as `cui_shortcut`.
 
+## `ryuko::schedule`
+
+### `ScheduleOpts::now`
+```rust
+pub fn now(mut self, now: i64) -> Self
+```
+The next runs are counted from here, in Unix seconds; 0 uses the clock.
+
+### `ScheduleOpts::next_count`
+```rust
+pub fn next_count(mut self, next_count: i32) -> Self
+```
+How many runs to list; 0 hides them.
+
+### `Ui::schedule_picker`
+```rust
+pub fn schedule_picker( &mut self, id: &str, cron: &mut TextBuffer, opts: ScheduleOpts, ) -> ScheduleResult
+```
+A cron schedule edited the friendly way. It reads and writes `cron`.
+
+### `Ui::cron_describe`
+```rust
+pub fn cron_describe(&mut self, cron: &str) -> Option<String>
+```
+What an expression means, in words. `None` when it does not parse.
+
+### `Ui::cron_next`
+```rust
+pub fn cron_next(cron: &str, after: i64, utc_offset: i32) -> Option<i64>
+```
+The first time after `after` an expression matches, in Unix seconds. `utc_offset` is in seconds east of UTC.
+
 ## `ryuko::strings`
 
 ### `Context::set_strings`

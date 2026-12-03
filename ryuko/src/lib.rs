@@ -23,6 +23,7 @@ mod nodes;
 mod overlay;
 mod profile;
 mod runtime;
+mod schedule;
 mod strings;
 mod table;
 mod theme;
@@ -89,6 +90,7 @@ pub use profile::{
     WaterfallOpts, WaterfallResult,
 };
 pub use runtime::Cursor;
+pub use schedule::{cron_next, ScheduleOpts, ScheduleResult};
 pub use strings::Strings;
 pub use table::{
     DropWhere, FilterField, GridColumn, GridOpts, GridSort, GridState, TreeEvents, TreeNode,
