@@ -3,9 +3,9 @@ use ryuko::{
     Context, CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind,
     FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask, HexRange, HexSelection, HexViewOpts,
     HttpMethod, KanbanColumnOpts, KvPair, Log, LogLevel, LogViewOpts, NetRequest, NodeEditorOpts,
-    NodeOpts, NodeView, PinOpts, RequestBarOpts, ScheduleOpts, Size, Terminal, TerminalOpts,
-    TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
-    WaterfallOpts,
+    NodeOpts, NodeView, PinOpts, RegexTesterOpts, RequestBarOpts, ScheduleOpts, Size, Terminal,
+    TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
+    TraceView, WaterfallOpts, REGEX_ICASE,
 };
 
 #[test]
@@ -575,4 +575,36 @@ fn p6_schedule_picker_reads_and_writes_the_cron_expression() {
         "a valid expression has a next run"
     );
     assert!(cron_next("not a cron", 0, 0).is_none());
+}
+
+#[test]
+fn p6_regex_tester_keeps_the_flags_and_reports_matches() {
+    let mut ctx = Context::headless(520, 420);
+    ctx.set_reduced_motion(true);
+
+    let mut pattern = TextBuffer::new("(\\w+)@(\\w+)");
+    let mut text = TextBuffer::new("a@b c@d");
+    let mut flags = REGEX_ICASE;
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let result = ui.regex_tester(
+                "rx",
+                &mut pattern,
+                &mut text,
+                &mut flags,
+                RegexTesterOpts::new().height(200.0),
+            );
+            assert!(result.valid, "the pattern is valid");
+            assert_eq!(result.error, None);
+            assert_eq!(result.matches, 2, "two addresses in the test text");
+        });
+    }
+
+    assert_eq!(
+        pattern.as_str(),
+        "(\\w+)@(\\w+)",
+        "no input must not edit it"
+    );
+    assert_eq!(flags, REGEX_ICASE, "the flags stay as given");
 }

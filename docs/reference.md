@@ -2773,6 +2773,20 @@ pub fn coverage( &mut self, id: &str, files: &[CoverageFile], opts: CoverageOpts
 ```
 A coverage report: a row per file with its line, branch and function percentages.
 
+## `ryuko::regex`
+
+### `RegexTesterOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height of the test text.
+
+### `Ui::regex_tester`
+```rust
+pub fn regex_tester( &mut self, id: &str, pattern: &mut TextBuffer, text: &mut TextBuffer, flags: &mut i32, opts: RegexTesterOpts, ) -> RegexTesterResult
+```
+A pattern field with flags over a test text; both buffers are edited in place and `flags` keeps the checkboxes between frames.
+
 ## `ryuko::runtime`
 
 ### `Ui::make_id`

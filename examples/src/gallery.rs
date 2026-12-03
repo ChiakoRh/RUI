@@ -17,13 +17,14 @@ use ryuko::{
     InputOpts, InspectorOpts, KanbanColumnOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts,
     Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts,
     MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, ProgressOpts,
-    PropOpts, RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts,
-    SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts,
-    SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts,
-    SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer,
-    Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone,
-    TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
-    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts, WheelOpts,
+    PropOpts, RadioCardsOpts, Reaction, RegexTesterOpts, RequestBarOpts, ResultCardOpts,
+    ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size,
+    SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts,
+    StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal,
+    TerminalOpts, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
+    TocItem, ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
+    TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts,
+    VizItem, WaterfallOpts, WheelOpts, REGEX_ICASE,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -493,6 +494,12 @@ const DEMOS: &[Demo] = &[
         w: 420,
     },
     Demo {
+        id: "regex",
+        title: "Regex tester",
+        group: "Forms",
+        w: 520,
+    },
+    Demo {
         id: "list",
         title: "List",
         group: "Data",
@@ -667,6 +674,9 @@ struct State {
     node_view: NodeView,
     node_pos: [(f32, f32); 3],
     cron: TextBuffer,
+    regex_pattern: TextBuffer,
+    regex_text: TextBuffer,
+    regex_flags: i32,
 }
 
 impl State {
@@ -881,6 +891,9 @@ impl State {
             node_view: NodeView::default(),
             node_pos: [(0.0, 0.0), (250.0, -40.0), (250.0, 130.0)],
             cron: TextBuffer::new("0 9 * * 1-5"),
+            regex_pattern: TextBuffer::new("([a-z]+)@([a-z]+)"),
+            regex_text: TextBuffer::new("mira@ryuko.dev and al@cui.dev"),
+            regex_flags: REGEX_ICASE,
         }
     }
 }
@@ -1769,6 +1782,15 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 "sched",
                 &mut state.cron,
                 ScheduleOpts::new().width(Size::Px(360.0)).next_count(3),
+            );
+        }
+        "regex" => {
+            ui.regex_tester(
+                "rx",
+                &mut state.regex_pattern,
+                &mut state.regex_text,
+                &mut state.regex_flags,
+                RegexTesterOpts::new().width(Size::Px(400.0)).height(220.0),
             );
         }
         "node-editor" => {
