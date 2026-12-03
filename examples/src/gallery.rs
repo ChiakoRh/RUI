@@ -9,27 +9,28 @@
 use ryuko::{
     icons, markdown_apply_task, Accent, AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam,
     AvatarOpts, BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice,
-    CodeOpts, Color, Command, CommitEntry, CommitGraphOpts, ConfirmOpts, Context, CountdownOpts,
-    CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic,
-    DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
-    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
-    GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
-    InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding,
-    KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, NetRequest, NodeEditorOpts,
-    NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts, ProgressOpts, PropOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction, RegexTesterOpts,
-    RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series,
-    Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
-    SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
-    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
-    TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
-    ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
-    TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem,
-    WaterfallOpts, WheelOpts, REGEX_ICASE,
+    CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
+    ChipOpts, Choice, CodeOpts, Color, Command, CommitEntry, CommitGraphOpts, ConfirmOpts, Context,
+    CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange,
+    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
+    ExpandableTextOpts, FeatureFlag, FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan,
+    FlameView, FunnelOpts, GanttOpts, GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn,
+    GridOpts, GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts,
+    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
+    KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
+    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MonthCalendarOpts,
+    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
+    PipelineJob, PipelineOpts, ProblemsOpts, ProgressOpts, PropOpts, QueryBuilderOpts, QueryField,
+    QueryNode, QueryType, RadioCardsOpts, Reaction, RegexTesterOpts, RequestBarOpts,
+    ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
+    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts,
+    StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts,
+    SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem,
+    TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TimelineClip,
+    TimelineEditorOpts, TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Tone, TraceLink,
+    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
+    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts,
+    WeekCalendarOpts, WheelOpts, REGEX_ICASE,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -287,6 +288,24 @@ const DEMOS: &[Demo] = &[
         title: "Date range",
         group: "Forms",
         w: 400,
+    },
+    Demo {
+        id: "week-calendar",
+        title: "Week calendar",
+        group: "Forms",
+        w: 900,
+    },
+    Demo {
+        id: "month-calendar",
+        title: "Month calendar",
+        group: "Forms",
+        w: 820,
+    },
+    Demo {
+        id: "range-calendar",
+        title: "Range calendar",
+        group: "Forms",
+        w: 720,
     },
     Demo {
         id: "wheel-picker",
@@ -759,6 +778,10 @@ struct State {
     tl_time: f32,
     tl_view: TimelineView,
     md_text: String,
+    cal_month: Date,
+    cal_selected: Date,
+    cal_range: DateRange,
+    week_events: Vec<CalendarEvent>,
     job_selected: i32,
     commit_selected: i32,
     node_selected: i32,
@@ -1041,6 +1064,43 @@ impl State {
             md_text: String::from(
                 "## Notes\n\nRyuko is a **safe** wrapper over `CUI`.\n\n- [x] no unsafe in the public API\n- [ ] one method per widget\n- [ ] a headless test each\n",
             ),
+            cal_month: Date::new(2026, 12, 1),
+            cal_selected: Date::new(2026, 12, 3),
+            cal_range: DateRange::new(Date::new(2026, 12, 1), Date::new(2026, 12, 10)),
+            week_events: vec![
+                CalendarEvent {
+                    title: "Standup".to_string(),
+                    detail: Some("Room 2".to_string()),
+                    day: 0,
+                    start: 9.0,
+                    end: 9.5,
+                    tone: Tone::Info,
+                },
+                CalendarEvent {
+                    title: "Design review".to_string(),
+                    detail: Some("Studio".to_string()),
+                    day: 2,
+                    start: 13.5,
+                    end: 15.0,
+                    tone: Tone::Accent,
+                },
+                CalendarEvent {
+                    title: "Pair on the grid".to_string(),
+                    detail: None,
+                    day: 3,
+                    start: 11.0,
+                    end: 12.5,
+                    tone: Tone::Success,
+                },
+                CalendarEvent {
+                    title: "Release".to_string(),
+                    detail: None,
+                    day: 4,
+                    start: 16.0,
+                    end: 17.0,
+                    tone: Tone::Warning,
+                },
+            ],
             job_selected: -1,
             commit_selected: -1,
             node_selected: -1,
@@ -2455,6 +2515,69 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 ApiExplorerOpts::new().width(Size::Px(540.0)).height(260.0),
             );
             state.endpoint_selected = selected;
+        }
+        "week-calendar" => {
+            ui.week_calendar(
+                "week",
+                Date::new(2026, 12, 1),
+                &mut state.week_events,
+                WeekCalendarOpts::new()
+                    .start_hour(8.0)
+                    .end_hour(18.0)
+                    .hour_height(20.0),
+            );
+        }
+        "month-calendar" => {
+            let events = vec![
+                MonthEvent {
+                    title: "Release 0.2".to_string(),
+                    start: Date::new(2026, 12, 3),
+                    end: Date::new(2026, 12, 5),
+                    time: 0.0,
+                    all_day: true,
+                    tone: Tone::Success,
+                },
+                MonthEvent {
+                    title: "Sync".to_string(),
+                    start: Date::new(2026, 12, 9),
+                    end: Date::new(2026, 12, 9),
+                    time: 10.0,
+                    all_day: false,
+                    tone: Tone::Info,
+                },
+                MonthEvent {
+                    title: "Hack day".to_string(),
+                    start: Date::new(2026, 12, 17),
+                    end: Date::new(2026, 12, 17),
+                    time: 0.0,
+                    all_day: true,
+                    tone: Tone::Accent,
+                },
+                MonthEvent {
+                    title: "Retro".to_string(),
+                    start: Date::new(2026, 12, 22),
+                    end: Date::new(2026, 12, 22),
+                    time: 15.5,
+                    all_day: false,
+                    tone: Tone::Warning,
+                },
+            ];
+            let mut month = state.cal_month;
+            let mut selected = state.cal_selected;
+            ui.month_calendar(
+                "month",
+                &mut month,
+                &events,
+                Some(&mut selected),
+                MonthCalendarOpts::new()
+                    .today(Date::new(2026, 12, 3))
+                    .cell_height(42.0),
+            );
+            state.cal_month = month;
+            state.cal_selected = selected;
+        }
+        "range-calendar" => {
+            ui.range_calendar("range", &mut state.cal_range, 2);
         }
         "node-editor" => {
             let mut pos = state.node_pos;

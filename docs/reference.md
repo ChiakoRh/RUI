@@ -101,6 +101,86 @@ pub fn write_png_rgba(&self, path: &str, width: i32, height: i32, pixels: &[u8])
 ```
 Writes RGBA8 pixels as a PNG; `stride` is bytes per row, so a cropped buffer works. Returns `false` when the file cannot be written.
 
+## `ryuko::calendars`
+
+### `WeekCalendarOpts::start_hour`
+```rust
+pub fn start_hour(mut self, start_hour: f32) -> Self
+```
+The first hour shown; 0 uses 7. Set it together with `end_hour`.
+
+### `WeekCalendarOpts::end_hour`
+```rust
+pub fn end_hour(mut self, end_hour: f32) -> Self
+```
+The last hour shown; 0 uses 21.
+
+### `WeekCalendarOpts::hour_height`
+```rust
+pub fn hour_height(mut self, hour_height: f32) -> Self
+```
+Points per hour; 0 uses 52.
+
+### `WeekCalendarOpts::read_only`
+```rust
+pub fn read_only(mut self, read_only: bool) -> Self
+```
+Events still activate but no longer drag.
+
+### `Ui::week_calendar`
+```rust
+pub fn week_calendar( &mut self, id: &str, week_start: Date, events: &mut [CalendarEvent], opts: WeekCalendarOpts, ) -> Option<usize>
+```
+Seven day columns on an hour grid. Drags move and resize the events, so `events` is edited in place; the return value is the activated event.
+
+### `MonthCalendarOpts::first_weekday`
+```rust
+pub fn first_weekday(mut self, first_weekday: i32) -> Self
+```
+0 Monday (the default) to 6 Sunday.
+
+### `MonthCalendarOpts::cell_height`
+```rust
+pub fn cell_height(mut self, cell_height: f32) -> Self
+```
+0 uses 104 points, and 44 on a phone.
+
+### `MonthCalendarOpts::month_names`
+```rust
+pub fn month_names(mut self, names: &[&str]) -> Self
+```
+Twelve month names for another language, January first.
+
+### `MonthCalendarOpts::day_names`
+```rust
+pub fn day_names(mut self, names: &[&str]) -> Self
+```
+Seven short day names, Monday first.
+
+### `MonthCalendarOpts::hour12`
+```rust
+pub fn hour12(mut self, hour12: bool) -> Self
+```
+9:30a rather than 9:30.
+
+### `MonthCalendarOpts::today`
+```rust
+pub fn today(mut self, today: Date) -> Self
+```
+Overrides the system date, for another time zone or a test.
+
+### `Ui::month_calendar`
+```rust
+pub fn month_calendar( &mut self, id: &str, month: &mut Date, events: &[MonthEvent], selected: Option<&mut Date>, opts: MonthCalendarOpts, ) -> MonthCalendarResult
+```
+A month grid with all-day bars and timed dots. `selected` is the selected day, yours to read and set; `month` is the month shown.
+
+### `Ui::range_calendar`
+```rust
+pub fn range_calendar(&mut self, id: &str, range: &mut DateRange, months: i32) -> bool
+```
+Two months side by side for picking a span; returns true when it changed.
+
 ## `ryuko::canvas`
 
 ### `Color::mix`

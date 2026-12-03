@@ -1,17 +1,18 @@
 use ryuko::{
     cron_next, diff_compute, diff_words, http_reason, markdown_apply_task, query_match, query_text,
     url_params, url_set_params, ApiEndpoint, ApiExplorerOpts, ApiParam, BlameCommit, BlameOpts,
-    BoxOpts, Color, CommitEntry, CommitGraphOpts, Context, CoverageFile, CoverageOpts, CurveKey,
-    Date, Diagnostic, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FeatureFlag,
-    FeatureFlagsOpts, FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask, GraphEdge, GraphNode,
-    GraphViewOpts, HexRange, HexSelection, HexViewOpts, HttpMethod, JobStatus, KanbanColumnOpts,
-    Key, KeyCombo, KeymapBinding, KeymapOpts, KvPair, Log, LogLevel, LogViewOpts, MarkdownResult,
-    Mods, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts,
-    ProblemsOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType, RegexTesterOpts,
-    RequestBarOpts, ScheduleOpts, Severity, Size, StackFrame, StackTraceOpts, Terminal,
-    TerminalOpts, TestExplorerOpts, TestItem, TextBuffer, TimelineClip, TimelineEditorOpts,
-    TimelineTrack, TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
-    TraceView, WaterfallOpts, REGEX_ICASE,
+    BoxOpts, CalendarEvent, Color, CommitEntry, CommitGraphOpts, Context, CoverageFile,
+    CoverageOpts, CurveKey, Date, DateRange, Diagnostic, DiffHunk, DiffOpts, DiffRange, DiffRow,
+    DiffRowKind, FeatureFlag, FeatureFlagsOpts, FlameOpts, FlameSpan, FlameView, GanttOpts,
+    GanttTask, GraphEdge, GraphNode, GraphViewOpts, HexRange, HexSelection, HexViewOpts,
+    HttpMethod, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KvPair, Log,
+    LogLevel, LogViewOpts, MarkdownResult, Mods, MonthCalendarOpts, MonthEvent, NetRequest,
+    NodeEditorOpts, NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RegexTesterOpts, RequestBarOpts,
+    ScheduleOpts, Severity, Size, StackFrame, StackTraceOpts, Terminal, TerminalOpts,
+    TestExplorerOpts, TestItem, TextBuffer, TimelineClip, TimelineEditorOpts, TimelineTrack,
+    TimelineView, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
+    WaterfallOpts, WeekCalendarOpts, REGEX_ICASE,
 };
 
 #[test]
@@ -999,4 +1000,90 @@ fn p6_markdown_apply_task_flips_the_box_it_was_told_about() {
     };
     assert!(!markdown_apply_task(&mut missed, &stale));
     assert_eq!(missed, "- ship\n");
+}
+
+#[test]
+fn p6_event_calendars_keep_their_events_without_input() {
+    let mut ctx = Context::headless(900, 760);
+    ctx.set_reduced_motion(true);
+
+    let mut week = vec![
+        CalendarEvent {
+            title: "Standup".to_string(),
+            detail: Some("Room 2".to_string()),
+            day: 0,
+            start: 9.0,
+            end: 9.5,
+            tone: Tone::Info,
+        },
+        CalendarEvent {
+            title: "Design review".to_string(),
+            detail: None,
+            day: 2,
+            start: 13.5,
+            end: 15.0,
+            tone: Tone::Accent,
+        },
+    ];
+    let month_events = vec![
+        MonthEvent {
+            title: "Release 0.2".to_string(),
+            start: Date::new(2026, 12, 3),
+            end: Date::new(2026, 12, 5),
+            time: 0.0,
+            all_day: true,
+            tone: Tone::Success,
+        },
+        MonthEvent {
+            title: "Sync".to_string(),
+            start: Date::new(2026, 12, 9),
+            end: Date::new(2026, 12, 9),
+            time: 10.0,
+            all_day: false,
+            tone: Tone::Info,
+        },
+    ];
+    let mut month = Date::new(2026, 12, 1);
+    let mut selected = Date::new(2026, 12, 3);
+    let mut range = DateRange::new(Date::new(2026, 12, 1), Date::new(2026, 12, 10));
+    let week_start = Date::new(2026, 12, 1);
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let activated = ui.week_calendar(
+                "week",
+                week_start,
+                &mut week,
+                WeekCalendarOpts::new().start_hour(8.0).end_hour(18.0),
+            );
+            assert_eq!(activated, None);
+
+            let out = ui.month_calendar(
+                "month",
+                &mut month,
+                &month_events,
+                Some(&mut selected),
+                MonthCalendarOpts::new()
+                    .cell_height(80.0)
+                    .today(Date::new(2026, 12, 3)),
+            );
+            assert_eq!(out.event, None);
+            assert!(!out.day_clicked && !out.day_activated && !out.month_changed);
+
+            assert!(!ui.range_calendar("range", &mut range, 2));
+        });
+    }
+
+    assert_eq!(week[0].start, 9.0, "no input must not move an event");
+    assert_eq!(week[1].end, 15.0);
+    assert_eq!(
+        month,
+        Date::new(2026, 12, 1),
+        "no input must not turn the page"
+    );
+    assert_eq!(selected, Date::new(2026, 12, 3));
+    assert_eq!(range.start, Date::new(2026, 12, 1));
+    assert_eq!(range.end, Date::new(2026, 12, 10));
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
 }

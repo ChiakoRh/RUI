@@ -2,6 +2,7 @@
 
 mod app;
 mod arena;
+mod calendars;
 mod canvas;
 mod charts;
 mod chrome;
@@ -35,6 +36,9 @@ mod views;
 mod viz;
 
 pub use app::{App, AppDesc, Context, MouseButton};
+pub use calendars::{
+    CalendarEvent, MonthCalendarOpts, MonthCalendarResult, MonthEvent, WeekCalendarOpts,
+};
 pub use canvas::{Canvas, CanvasOpts, CanvasResult, Color, Token};
 pub use charts::{AnnotationKind, ChartAnnotation, ChartOpts, Series};
 pub use chrome::{
