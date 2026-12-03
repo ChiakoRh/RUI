@@ -1,7 +1,7 @@
 use ryuko::{
     curve_eval, gradient_eval, Color, Context, CurveKey, CurveOpts, DotDisplayOpts, FaderOpts,
     GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, KnobOpts,
-    LevelMeterOpts, RadialGaugeOpts, ReadoutOpts, Tone,
+    LevelMeterOpts, RadialGaugeOpts, ReadoutOpts, SignatureOpts, Tone,
 };
 
 #[test]
@@ -121,4 +121,26 @@ fn p8_curve_and_gradient_editors_keep_their_arrays() {
     assert!((curve_eval(&keys, 0.0) - 0.0).abs() < 0.01);
     assert!((curve_eval(&keys, 1.0) - 1.0).abs() < 0.01);
     assert_eq!(gradient_eval(&stops, 0.0), stops[0].color);
+}
+
+#[test]
+fn p8_signature_pad_starts_empty_and_stays_empty_without_input() {
+    let mut ctx = Context::headless(640, 640);
+    ctx.set_reduced_motion(true);
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            assert!(!ui.signature_pad(
+                "sign",
+                SignatureOpts::new()
+                    .height(160.0)
+                    .ink(Color::rgb(0x11, 0x18, 0x27))
+                    .placeholder("Draw your mark"),
+            ));
+            let points = ui.signature_points("sign");
+            assert!(points.points.is_empty(), "nobody drew anything");
+            assert!(points.stroke_ends.is_empty());
+            ui.signature_clear("sign");
+        });
+    }
 }

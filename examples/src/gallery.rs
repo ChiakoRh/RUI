@@ -29,7 +29,7 @@ use ryuko::{
     QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, Reaction,
     ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts,
     ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
-    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
+    ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
     SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
     StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
     TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
@@ -722,6 +722,12 @@ const DEMOS: &[Demo] = &[
         title: "Gradient editor",
         group: "Display",
         w: 620,
+    },
+    Demo {
+        id: "signature-pad",
+        title: "Signature pad",
+        group: "Content",
+        w: 560,
     },
     Demo {
         id: "agent-plan",
@@ -3313,6 +3319,28 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 10000.0,
                 None,
                 GradientSliderOpts::new().track(GradientTrack::Temperature),
+            );
+        }
+        "signature-pad" => {
+            let drawn = ui.signature_pad(
+                "sign",
+                SignatureOpts::new()
+                    .height(180.0)
+                    .placeholder("Sign with the mouse"),
+            );
+            let points = ui.signature_points("sign");
+            ui.readout(
+                "CAPTURED",
+                &format!(
+                    "{} points in {} strokes",
+                    points.points.len(),
+                    points.stroke_ends.len()
+                ),
+                ReadoutOpts::new().detail(if drawn {
+                    "the pad changed this frame"
+                } else {
+                    "draw with the mouse, then read the strokes back"
+                }),
             );
         }
         "agent-plan" => {

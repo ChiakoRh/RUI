@@ -110,6 +110,7 @@
   { "id": "dial-controls", "title": "Dials and meters", "group": "Display", "fn": "knob", "tags": ["knob", "fader", "level-meter"] },
   { "id": "curve-editor", "title": "Curve editor", "group": "Display", "fn": "curve_editor", "tags": ["keyframes", "easing", "curve-eval"] },
   { "id": "gradient-editor", "title": "Gradient editor", "group": "Display", "fn": "gradient_editor", "tags": ["stops", "ramp", "gradient-slider"] },
+  { "id": "signature-pad", "title": "Signature pad", "group": "Content", "fn": "signature_pad", "tags": ["canvas", "strokes", "capture"] },
   { "id": "chat-thread", "title": "Chat thread", "group": "Content", "fn": "chat_message", "tags": ["bubbles", "divider", "typing"] },
   { "id": "comment-thread", "title": "Comment thread", "group": "Content", "fn": "comment", "tags": ["replies", "likes", "thread"] },
   { "id": "chat-composer", "title": "Chat composer", "group": "Content", "fn": "chat_composer", "tags": ["attachments", "models", "mic"] },

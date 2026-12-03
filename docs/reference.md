@@ -3867,6 +3867,50 @@ pub fn cron_next(cron: &str, after: i64, utc_offset: i32) -> Option<i64>
 ```
 The first time after `after` an expression matches, in Unix seconds. `utc_offset` is in seconds east of UTC.
 
+## `ryuko::signature`
+
+### `SignatureOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+Width of the pad; the default is a full row.
+
+### `SignatureOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height of the pad in points; `0.0` keeps the default of 180.
+
+### `SignatureOpts::placeholder`
+```rust
+pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self
+```
+Hint drawn while the pad is empty; the default is "Sign here".
+
+### `SignatureOpts::ink`
+```rust
+pub fn ink(mut self, ink: Color) -> Self
+```
+Stroke colour; the default is the foreground colour.
+
+### `Ui::signature_pad`
+```rust
+pub fn signature_pad(&mut self, id: &str, opts: SignatureOpts) -> bool
+```
+A signature pad. Returns `true` when a stroke moved or the pad was cleared.
+
+### `Ui::signature_points`
+```rust
+pub fn signature_points(&mut self, id: &str) -> SignaturePoints
+```
+The strokes recorded by `signature_pad` with this id.
+
+### `Ui::signature_clear`
+```rust
+pub fn signature_clear(&mut self, id: &str)
+```
+Drops every stroke recorded by the pad with this id.
+
 ## `ryuko::strings`
 
 ### `Context::set_strings`

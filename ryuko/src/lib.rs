@@ -32,6 +32,7 @@ mod query;
 mod regex;
 mod runtime;
 mod schedule;
+mod signature;
 mod strings;
 mod table;
 mod textfx;
@@ -129,6 +130,7 @@ pub use query::{query_match, query_text, QueryBuilderOpts, QueryField, QueryNode
 pub use regex::{RegexTesterOpts, RegexTesterResult, REGEX_DOTALL, REGEX_ICASE, REGEX_MULTILINE};
 pub use runtime::Cursor;
 pub use schedule::{cron_next, ScheduleOpts, ScheduleResult};
+pub use signature::{SignatureOpts, SignaturePoints};
 pub use strings::Strings;
 pub use table::{
     tree_move, tree_sort, DropWhere, FilterField, GridColumn, GridOpts, GridSort, GridState,
