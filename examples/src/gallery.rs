@@ -15,21 +15,21 @@ use ryuko::{
     CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic,
     DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
     FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
-    GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts,
-    HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts,
-    InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding,
-    KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
-    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
-    PipelineJob, PipelineOpts, PlanStep, ProblemsOpts, ProgressOpts, PromptSuggestion,
+    GanttTask, GradientTextOpts, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
+    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts,
+    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
+    KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
+    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts,
+    MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView,
+    PinOpts, PipelineJob, PipelineOpts, PlanStep, ProblemsOpts, ProgressOpts, PromptSuggestion,
     PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType,
     RadioCardsOpts, Reaction, ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts,
     ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
     ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
     SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
     StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
-    TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
+    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
+    TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
     ToggleGroupOpts, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
     TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts,
     VizItem, WaterfallOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE,
@@ -656,6 +656,18 @@ const DEMOS: &[Demo] = &[
         title: "Comment thread",
         group: "Content",
         w: 560,
+    },
+    Demo {
+        id: "text-effects",
+        title: "Text effects",
+        group: "Content",
+        w: 620,
+    },
+    Demo {
+        id: "text-motion",
+        title: "Text motion",
+        group: "Content",
+        w: 620,
     },
     Demo {
         id: "agent-plan",
@@ -2853,6 +2865,40 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
             if event.send {
                 state.chat = TextBuffer::new("");
             }
+        }
+        "text-effects" => {
+            ui.gradient_text(
+                "Ryuko",
+                GradientTextOpts::new()
+                    .size(44.0)
+                    .from(Color::rgb(0x0E, 0x9F, 0x6E))
+                    .to(Color::rgb(0x38, 0xBD, 0xF8))
+                    .animate(true)
+                    .width(Size::Fill),
+            );
+            ui.shimmer_text(
+                "Wrapping the last of the C API",
+                TextFxOpts::new().size(18.0).speed(1.2),
+            );
+        }
+        "text-motion" => {
+            ui.typewriter(
+                "typed",
+                "Typed one character at a time, then it stays.",
+                TextFxOpts::new().speed(32.0).caret(true),
+            );
+            ui.text_reveal(
+                "reveal",
+                "Words rise into place one after another.",
+                TextFxOpts::new().size(18.0),
+            );
+            ui.word_rotate(
+                "rotate",
+                &["safe", "small", "fast"],
+                2.0,
+                TextFxOpts::new().size(28.0),
+            );
+            ui.number_roll("roll", "$64,210", TextFxOpts::new().size(36.0));
         }
         "agent-plan" => {
             let steps = [

@@ -3607,6 +3607,92 @@ pub fn filter_bar( &mut self, id: &str, fields: &[FilterField], selected: &mut [
 ```
 A row of filter chips with a search field; returns true when anything changed. `selected` holds one 32-bit mask per field.
 
+## `ryuko::textfx`
+
+### `TextFxOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Point size; `0.0` keeps the theme's body size.
+
+### `TextFxOpts::nowrap`
+```rust
+pub fn nowrap(mut self, nowrap: bool) -> Self
+```
+Keeps the text on one line instead of wrapping it.
+
+### `TextFxOpts::speed`
+```rust
+pub fn speed(mut self, speed: f32) -> Self
+```
+Shimmer: sweeps per second. Typewriter: characters per second.
+
+### `TextFxOpts::delay`
+```rust
+pub fn delay(mut self, delay: f32) -> Self
+```
+Seconds before the effect starts.
+
+### `TextFxOpts::caret`
+```rust
+pub fn caret(mut self, caret: bool) -> Self
+```
+Typewriter: a blinking caret while typing.
+
+### `GradientTextOpts::from`
+```rust
+pub fn from(mut self, from: Color) -> Self
+```
+Color at the left edge; the default is the accent, or the text color under the neutral accent.
+
+### `GradientTextOpts::to`
+```rust
+pub fn to(mut self, to: Color) -> Self
+```
+Color at the right edge; the default blends `from` toward the foreground color.
+
+### `GradientTextOpts::animate`
+```rust
+pub fn animate(mut self, animate: bool) -> Self
+```
+The gradient drifts along the text.
+
+### `Ui::shimmer_text`
+```rust
+pub fn shimmer_text(&mut self, text: &str, opts: TextFxOpts)
+```
+Text with a highlight sweeping across it, for "Thinking..." states.
+
+### `Ui::typewriter`
+```rust
+pub fn typewriter(&mut self, id: &str, text: &str, opts: TextFxOpts) -> bool
+```
+Types the text out. When the text grows (streamed tokens) it carries on; other changes start over. Returns true once complete.
+
+### `Ui::text_reveal`
+```rust
+pub fn text_reveal(&mut self, id: &str, text: &str, opts: TextFxOpts)
+```
+Words fade and rise into place one after another, again whenever the text changes.
+
+### `Ui::word_rotate`
+```rust
+pub fn word_rotate(&mut self, id: &str, words: &[&str], interval: f32, opts: TextFxOpts)
+```
+One word at a time; the next rolls up into place and the width follows.
+
+### `Ui::number_roll`
+```rust
+pub fn number_roll(&mut self, id: &str, text: &str, opts: TextFxOpts)
+```
+A figure whose changed digits roll into place, up when the value rises and down when it falls. Pass the formatted text, e.g. `"$64,210"`.
+
+### `Ui::gradient_text`
+```rust
+pub fn gradient_text(&mut self, text: &str, opts: GradientTextOpts)
+```
+Text painted with a gradient from one color to another.
+
 ## `ryuko::theme`
 
 ### `Accent::name`

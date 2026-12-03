@@ -31,6 +31,7 @@ mod runtime;
 mod schedule;
 mod strings;
 mod table;
+mod textfx;
 mod theme;
 mod timeline;
 mod ui;
@@ -117,6 +118,7 @@ pub use table::{
     tree_move, tree_sort, DropWhere, FilterField, GridColumn, GridOpts, GridSort, GridState,
     TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
 };
+pub use textfx::{GradientTextOpts, TextFxOpts};
 pub use theme::{Accent, ThemeChoice, ThemeMode};
 pub use timeline::{
     CurveKey, CurveMode, TimelineClip, TimelineEditorOpts, TimelineEditorResult, TimelineRuler,
