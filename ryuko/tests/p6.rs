@@ -1,11 +1,12 @@
 use ryuko::{
-    cron_next, diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Color,
-    Context, CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind,
-    FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask, HexRange, HexSelection, HexViewOpts,
-    HttpMethod, KanbanColumnOpts, KvPair, Log, LogLevel, LogViewOpts, NetRequest, NodeEditorOpts,
-    NodeOpts, NodeView, PinOpts, RegexTesterOpts, RequestBarOpts, ScheduleOpts, Size, Terminal,
-    TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
-    TraceView, WaterfallOpts, REGEX_ICASE,
+    cron_next, diff_compute, diff_words, http_reason, query_match, query_text, url_params,
+    url_set_params, BoxOpts, Color, Context, CoverageFile, CoverageOpts, Date, DiffHunk, DiffOpts,
+    DiffRange, DiffRow, DiffRowKind, FlameOpts, FlameSpan, FlameView, GanttOpts, GanttTask,
+    HexRange, HexSelection, HexViewOpts, HttpMethod, KanbanColumnOpts, KvPair, Log, LogLevel,
+    LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, QueryBuilderOpts,
+    QueryField, QueryNode, QueryType, RegexTesterOpts, RequestBarOpts, ScheduleOpts, Size,
+    Terminal, TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan,
+    TraceTrack, TraceView, WaterfallOpts, REGEX_ICASE,
 };
 
 #[test]
@@ -607,4 +608,51 @@ fn p6_regex_tester_keeps_the_flags_and_reports_matches() {
         "no input must not edit it"
     );
     assert_eq!(flags, REGEX_ICASE, "the flags stay as given");
+}
+
+#[test]
+fn p6_query_builder_keeps_its_nodes_and_the_helpers_agree() {
+    let mut ctx = Context::headless(460, 320);
+    ctx.set_reduced_motion(true);
+
+    let fields = vec![
+        QueryField::new("Owner", QueryType::Text),
+        QueryField::choice("Status", &["open", "merged", "closed"]),
+    ];
+    let mut nodes: Vec<QueryNode> = vec![
+        QueryNode {
+            group: true,
+            ..QueryNode::default()
+        },
+        QueryNode {
+            depth: 1,
+            field: 1,
+            value: "open".to_string(),
+            ..QueryNode::default()
+        },
+    ];
+    let before = nodes.clone();
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let changed = ui.query_builder(
+                "q",
+                &fields,
+                &mut nodes,
+                QueryBuilderOpts::new().width(Size::Px(380.0)),
+            );
+            assert!(!changed, "no input must not change the tree");
+        });
+    }
+    assert_eq!(nodes, before, "two frames with no input keep the tree");
+
+    let tree = nodes;
+
+    let text = query_text(&fields, &tree);
+    assert!(
+        text.contains("Status"),
+        "the sentence names the field: {text}"
+    );
+    assert!(query_match(&fields, &tree, &["mira", "open"]));
+    assert!(!query_match(&fields, &tree, &["mira", "merged"]));
 }

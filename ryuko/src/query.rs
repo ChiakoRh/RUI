@@ -161,16 +161,16 @@ impl Ui<'_> {
                     .map(|choice| self.arena.cstr(choice))
                     .collect();
                 let array = self.arena.array(pointers);
-                raw.choices = array.ptr;
+                raw.choices = array.as_ptr();
                 raw.choice_count = array.len() as i32;
             }
             raw_fields.push(raw);
         }
 
         let mut raw_nodes: Vec<sys::cui_query_node> = nodes.iter().map(node_to_raw).collect();
-        if raw_nodes.capacity() < capacity as usize {
-            raw_nodes.reserve(capacity as usize - raw_nodes.len());
-        }
+        // CUI writes up to `capacity` nodes through this pointer, so the buffer
+        // must be that long, not just reserved.
+        raw_nodes.resize(capacity as usize, unsafe { mem::zeroed() });
         let mut options: sys::cui_query_opts = unsafe { mem::zeroed() };
         options.width = opts.width.raw();
         options.max_depth = opts.max_depth;

@@ -22,6 +22,7 @@ mod nav;
 mod nodes;
 mod overlay;
 mod profile;
+mod query;
 mod regex;
 mod runtime;
 mod schedule;
@@ -90,6 +91,7 @@ pub use profile::{
     NetRequest, TraceLink, TraceMarker, TraceOpts, TraceResult, TraceSpan, TraceTrack, TraceView,
     WaterfallOpts, WaterfallResult,
 };
+pub use query::{query_match, query_text, QueryBuilderOpts, QueryField, QueryNode, QueryType};
 pub use regex::{RegexTesterOpts, RegexTesterResult, REGEX_DOTALL, REGEX_ICASE, REGEX_MULTILINE};
 pub use runtime::Cursor;
 pub use schedule::{cron_next, ScheduleOpts, ScheduleResult};

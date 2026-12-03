@@ -2773,6 +2773,32 @@ pub fn coverage( &mut self, id: &str, files: &[CoverageFile], opts: CoverageOpts
 ```
 A coverage report: a row per file with its line, branch and function percentages.
 
+## `ryuko::query`
+
+### `QueryBuilderOpts::max_depth`
+```rust
+pub fn max_depth(mut self, max_depth: i32) -> Self
+```
+How deep groups may nest; 0 uses CUI's default of 3.
+
+### `Ui::query_builder`
+```rust
+pub fn query_builder( &mut self, id: &str, fields: &[QueryField], nodes: &mut Vec<QueryNode>, opts: QueryBuilderOpts, ) -> bool
+```
+Nested conditions. `nodes` is in and out, and its capacity is the limit on how many nodes CUI may create, so reserve room for the rules you expect. Returns whether anything changed.
+
+### `Ui::query_text`
+```rust
+pub fn query_text(fields: &[QueryField], nodes: &[QueryNode]) -> String
+```
+The tree as a sentence, e.g. `Status is open all Owner contains al`.
+
+### `Ui::query_match`
+```rust
+pub fn query_match(fields: &[QueryField], nodes: &[QueryNode], values: &[&str]) -> bool
+```
+Whether one record passes the tree. `values[i]` is the record's value for field `i`, as text: `"1"`, `"true"`, `"open"`.
+
 ## `ryuko::regex`
 
 ### `RegexTesterOpts::height`
