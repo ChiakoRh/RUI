@@ -1833,6 +1833,38 @@ pub fn contains(self, other: Mods) -> bool
 ```
 True when every bit in `other` is set.
 
+## `ryuko::kanban`
+
+### `KanbanColumnOpts::dot`
+```rust
+pub fn dot(mut self, dot: Color) -> Self
+```
+A small dot of this color before the title.
+
+### `KanbanColumnOpts::limit`
+```rust
+pub fn limit(mut self, limit: i32) -> Self
+```
+Work in progress limit: the count reads "3 / 5" and turns red above it.
+
+### `Ui::kanban`
+```rust
+pub fn kanban<F: FnOnce(&mut Ui)>(&mut self, id: &str, f: F) -> Option<KanbanMove>
+```
+A board of columns. Returns where a card was dropped, if one was.
+
+### `Ui::kanban_column`
+```rust
+pub fn kanban_column<F: FnOnce(&mut Ui)>( &mut self, title: &str, card_count: i32, opts: KanbanColumnOpts, f: F, ) -> bool
+```
+One column of the board. Returns true when its "+" was clicked.
+
+### `Ui::kanban_card`
+```rust
+pub fn kanban_card<F: FnOnce(&mut Ui)>(&mut self, card_id: i32, f: F) -> bool
+```
+One card. Returns true when it was clicked.
+
 ## `ryuko::layout`
 
 ### `CardOpts::hoverable`
@@ -1858,6 +1890,12 @@ Side by side instead of stacked.
 pub fn avatar(mut self, avatar: impl Into<String>) -> Self
 ```
 A name: shows that person's avatar instead of the icon.
+
+### `Column::descending_first`
+```rust
+pub fn descending_first(mut self, descending_first: bool) -> Self
+```
+The first click on this header sorts high to low: counts, sizes and dates are read that way.
 
 ### `TableOpts::height`
 ```rust
@@ -2912,6 +2950,12 @@ Initial width in points; CUI defaults to 150.
 pub fn sortable(mut self, sortable: bool) -> Self
 ```
 A click on the header updates `GridState::sort`.
+
+### `GridColumn::descending_first`
+```rust
+pub fn descending_first(mut self, descending_first: bool) -> Self
+```
+The first click on this header sorts high to low.
 
 ### `GridColumn::fixed`
 ```rust

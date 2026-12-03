@@ -14,16 +14,16 @@ use ryuko::{
     DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FilterField, FlameOpts, FlameSpan,
     FlameView, FunnelOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
     HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
-    Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts, NetRequest, NodeEditorOpts,
-    NodeOpts, NodeView, PinOpts, ProgressOpts, PropOpts, RadioCardsOpts, Reaction, RequestBarOpts,
-    ResultCardOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, ShortcutRecorderOpts, Size,
-    SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts, Status, StatusButtonOpts,
-    StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal,
-    TerminalOpts, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
-    TocItem, ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
-    TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts,
-    VizItem, WaterfallOpts, WheelOpts,
+    KanbanColumnOpts, Key, KeyCombo, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
+    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MultiSelectOpts,
+    NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, ProgressOpts, PropOpts,
+    RadioCardsOpts, Reaction, RequestBarOpts, ResultCardOpts, ScrollOpts, SegmentedOpts,
+    SelectOpts, Series, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    SplitButtonOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction,
+    TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TextAlign, TextBuffer, Texture,
+    ThemeMode, TickerItem, TickerOpts, TimeOpts, TocItem, ToggleGroupOpts, Tone, TraceLink,
+    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
+    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts, WheelOpts,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -473,6 +473,12 @@ const DEMOS: &[Demo] = &[
         title: "Node editor",
         group: "Profilers",
         w: 720,
+    },
+    Demo {
+        id: "kanban",
+        title: "Kanban board",
+        group: "Data",
+        w: 760,
     },
     Demo {
         id: "list",
@@ -1693,6 +1699,37 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
         }
         "coverage" => {
             ui.coverage("cov", &state.files, CoverageOpts::new().height(300.0));
+        }
+        "kanban" => {
+            let cols: [(&str, Color, &[&str]); 3] = [
+                (
+                    "Backlog",
+                    Color::rgb(120, 130, 150),
+                    &["Wire the data grid", "Dark theme pass"],
+                ),
+                ("In progress", Color::rgb(90, 140, 220), &["Kanban board"]),
+                ("Done", Color::rgb(90, 170, 120), &["Fuzzy search"]),
+            ];
+            let mut id = 1;
+            ui.kanban("board", |ui| {
+                for (title, dot, cards) in cols {
+                    let count = cards.len() as i32;
+                    ui.kanban_column(
+                        title,
+                        count,
+                        KanbanColumnOpts::new().dot(dot).limit(3).width(240.0),
+                        |ui| {
+                            for card in cards {
+                                let this = id;
+                                id += 1;
+                                ui.kanban_card(this, |ui| {
+                                    ui.label(card);
+                                });
+                            }
+                        },
+                    );
+                }
+            });
         }
         "node-editor" => {
             let mut pos = state.node_pos;

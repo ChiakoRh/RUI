@@ -1,10 +1,10 @@
 use ryuko::{
-    diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Context,
+    diff_compute, diff_words, http_reason, url_params, url_set_params, BoxOpts, Color, Context,
     CoverageFile, CoverageOpts, DiffHunk, DiffOpts, DiffRange, DiffRow, DiffRowKind, FlameOpts,
-    FlameSpan, FlameView, HexRange, HexSelection, HexViewOpts, HttpMethod, KvPair, Log, LogLevel,
-    LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts, RequestBarOpts, Size,
-    Terminal, TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan,
-    TraceTrack, TraceView, WaterfallOpts,
+    FlameSpan, FlameView, HexRange, HexSelection, HexViewOpts, HttpMethod, KanbanColumnOpts,
+    KvPair, Log, LogLevel, LogViewOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
+    RequestBarOpts, Size, Terminal, TerminalOpts, TextBuffer, Tone, TraceLink, TraceMarker,
+    TraceOpts, TraceSpan, TraceTrack, TraceView, WaterfallOpts,
 };
 
 #[test]
@@ -480,4 +480,35 @@ fn p6_node_editor_closed_editor_reports_nothing() {
     }
     assert_eq!(seen, 0, "an empty editor must report no events");
     assert_eq!((view.x, view.y, view.zoom), (12.0, -8.0, 1.0));
+}
+
+#[test]
+fn p6_kanban_builds_columns_and_cards() {
+    let mut ctx = Context::headless(720, 400);
+    ctx.set_reduced_motion(true);
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            let moved = ui.kanban("board", |ui| {
+                for (i, title) in ["Todo", "Doing"].iter().enumerate() {
+                    let added = ui.kanban_column(
+                        title,
+                        2,
+                        KanbanColumnOpts::new()
+                            .limit(3)
+                            .dot(Color::rgb(80, 120, 200)),
+                        |ui| {
+                            ui.kanban_card(i as i32 * 10, |ui| ui.label("One"));
+                            ui.kanban_card(i as i32 * 10 + 1, |ui| ui.label("Two"));
+                        },
+                    );
+                    assert!(!added, "no input must not click the column's +");
+                }
+            });
+            assert!(moved.is_none(), "no input must not move a card");
+        });
+    }
+
+    let (vertices, commands) = ctx.draw_counts();
+    assert!(vertices > 0 && commands > 0, "nothing was drawn");
 }

@@ -14,6 +14,7 @@ mod forms;
 mod http;
 pub mod icons;
 mod input;
+mod kanban;
 mod layout;
 mod media;
 mod nav;
@@ -65,6 +66,7 @@ pub use http::{
     http_reason, url_params, url_set_params, HttpMethod, RequestBarOpts, RequestBarResult,
 };
 pub use input::{Key, KeyCombo, Mods};
+pub use kanban::{KanbanColumnOpts, KanbanMove};
 pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
     TabsVariant, TextAlign, VeilOpts,
