@@ -247,7 +247,7 @@ impl InputResult {
 
 /// The text of an `input` or `textarea`: a NUL-terminated, fixed-capacity buffer.
 pub struct TextBuffer {
-    bytes: Vec<u8>,
+    pub(crate) bytes: Vec<u8>,
 }
 
 impl TextBuffer {

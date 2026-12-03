@@ -327,6 +327,19 @@ pub struct MarkdownResult {
     pub height: f32,
 }
 
+impl MarkdownResult {
+    pub(crate) fn from_raw(result: sys::cui_markdown_result) -> Self {
+        Self {
+            link: cstr_option(result.link),
+            hovered_link: cstr_option(result.hovered_link),
+            task_offset: result.task_offset,
+            task_line: result.task_line,
+            task_checked: result.task_checked,
+            height: result.height,
+        }
+    }
+}
+
 /// Writes a reported task toggle into `text` ('x' or ' ' between its brackets).
 /// Returns false when nothing was toggled or `text` no longer has a box there.
 pub fn markdown_apply_task(text: &mut String, result: &MarkdownResult) -> bool {
@@ -666,14 +679,7 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
         let text = self.arena.cstr(text);
         let result = unsafe { sys::cui_markdown_ex(self.raw, id, text, &raw) };
-        MarkdownResult {
-            link: cstr_option(result.link),
-            hovered_link: cstr_option(result.hovered_link),
-            task_offset: result.task_offset,
-            task_line: result.task_line,
-            task_checked: result.task_checked,
-            height: result.height,
-        }
+        MarkdownResult::from_raw(result)
     }
 
     /// A collapsible JSON tree; returns false when the text is not valid JSON.

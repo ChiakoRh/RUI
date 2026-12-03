@@ -9,28 +9,28 @@
 use ryuko::{
     icons, markdown_apply_task, Accent, AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam,
     AvatarOpts, BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, CheckOpts, CheckStep, ChecklistOpts,
-    ChipOpts, Choice, CodeOpts, Color, Command, CommitEntry, CommitGraphOpts, ConfirmOpts, Context,
-    CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange,
-    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
-    ExpandableTextOpts, FeatureFlag, FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan,
-    FlameView, FunnelOpts, GanttOpts, GanttTask, GraphEdge, GraphNode, GraphViewOpts, GridColumn,
-    GridOpts, GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts,
-    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
-    KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
-    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Mods, MoneyOpts, MonthCalendarOpts,
-    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, PinOpts,
-    PipelineJob, PipelineOpts, ProblemsOpts, ProgressOpts, PropOpts, QueryBuilderOpts, QueryField,
-    QueryNode, QueryType, RadioCardsOpts, Reaction, RegexTesterOpts, RequestBarOpts,
-    ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
-    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts, SplitButtonOpts,
-    StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts,
-    SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem,
-    TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TimelineClip,
-    TimelineEditorOpts, TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Tone, TraceLink,
-    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
-    TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, WaterfallOpts,
-    WeekCalendarOpts, WheelOpts, REGEX_ICASE,
+    CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep,
+    ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry,
+    CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, CountdownOpts, CounterOpts, CoverageFile,
+    CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts,
+    DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag, FeatureFlagsOpts,
+    FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts, GanttTask, GraphEdge,
+    GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
+    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
+    JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair,
+    ListItemOpts, Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Model, Mods,
+    MoneyOpts, MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts,
+    NodeOpts, NodeView, PinOpts, PipelineJob, PipelineOpts, ProblemsOpts, ProgressOpts, PropOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction, RegexTesterOpts,
+    RequestBarOpts, ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series,
+    Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, SpinnerOpts,
+    SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
+    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, Terminal, TerminalOpts,
+    TestExplorerOpts, TestItem, TextAlign, TextBuffer, Texture, ThemeMode, TickerItem, TickerOpts,
+    TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
+    ToggleGroupOpts, Tone, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
+    TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem,
+    WaterfallOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -644,6 +644,24 @@ const DEMOS: &[Demo] = &[
         w: 520,
     },
     Demo {
+        id: "chat-thread",
+        title: "Chat thread",
+        group: "Content",
+        w: 560,
+    },
+    Demo {
+        id: "comment-thread",
+        title: "Comment thread",
+        group: "Content",
+        w: 560,
+    },
+    Demo {
+        id: "chat-composer",
+        title: "Chat composer",
+        group: "Content",
+        w: 640,
+    },
+    Demo {
         id: "code",
         title: "Code block",
         group: "Content",
@@ -690,6 +708,10 @@ const DEMOS: &[Demo] = &[
 struct State {
     text: TextBuffer,
     notes: TextBuffer,
+    chat: TextBuffer,
+    chat_model: i32,
+    comment_likes: i32,
+    comment_liked: bool,
     flag: bool,
     choice: i32,
     item: i32,
@@ -794,6 +816,10 @@ impl State {
         Self {
             text: TextBuffer::new("Ryuko"),
             notes: TextBuffer::new("Safe Rust over CUI"),
+            chat: TextBuffer::new(""),
+            chat_model: 1,
+            comment_likes: 12,
+            comment_liked: false,
             flag: true,
             choice: 1,
             item: 0,
@@ -2718,6 +2744,92 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 markdown_apply_task(&mut state.md_text, &out);
             }
         }
+        "chat-thread" => {
+            ui.chat_divider("Today");
+            ui.chat_message(
+                "Shipped **0.2.0** today. The calendars are in.",
+                ChatOpts::new()
+                    .author("Ada Lovelace")
+                    .time("09:20")
+                    .last_in_group(true),
+            );
+            ui.chat_message(
+                "Nice. The week view drag is the part I wanted.",
+                ChatOpts::new()
+                    .mine(true)
+                    .last_in_group(false)
+                    .grouped(true),
+            );
+            ui.chat_message(
+                "Same. I moved the release into it and nothing broke.",
+                ChatOpts::new()
+                    .mine(true)
+                    .time("09:24")
+                    .status("Read")
+                    .last_in_group(true),
+            );
+            ui.chat_message(
+                "Then a *month* view, with **bars** for the multi day events.",
+                ChatOpts::new()
+                    .author("Ada Lovelace")
+                    .time("09:31")
+                    .markdown(true)
+                    .last_in_group(true),
+            );
+            ui.typing_indicator("Ada Lovelace");
+        }
+        "comment-thread" => {
+            let mut likes = state.comment_likes;
+            let mut liked = state.comment_liked;
+            ui.comment(
+                "comment-1",
+                "Ada Lovelace",
+                "The arena owns every string the frame hands to C, so a temporary array is fine.",
+                Some(&mut likes),
+                Some(&mut liked),
+                CommentOpts::new().time("2h ago").badge("Author"),
+            );
+            ui.comment(
+                "comment-2",
+                "Grace Hopper",
+                "That is how it should be. Nothing borrowed past the call.",
+                None,
+                None,
+                CommentOpts::new().time("1h ago").depth(1),
+            );
+            ui.comment(
+                "comment-3",
+                "Alan Turing",
+                "Agreed, and the tree move keeps the order.",
+                None,
+                None,
+                CommentOpts::new().time("40m ago").depth(1).edited(true),
+            );
+            state.comment_likes = likes;
+            state.comment_liked = liked;
+        }
+        "chat-composer" => {
+            let models = [
+                Model::new("Fast").detail("quick answers, small context"),
+                Model::new("Deep")
+                    .detail("slower, reasons in more steps")
+                    .badge("New"),
+            ];
+            let event = ui.chat_composer(
+                "composer",
+                &mut state.chat,
+                &models,
+                &mut state.chat_model,
+                ComposerOpts::new()
+                    .placeholder("Ask anything")
+                    .attachments(["calendars.rs"])
+                    .mic(true),
+                &[],
+            );
+            if event.send {
+                state.chat = TextBuffer::new("");
+            }
+        }
         "code" => {
             ui.code_block(
                 "code",
@@ -2862,7 +2974,7 @@ fn main() {
         });
     let width = if args.width > 0 { args.width } else { demo.w };
     // Tall enough for any demo; the crop below removes the empty part.
-    let height = if args.height > 0 { args.height } else { 320 };
+    let height = if args.height > 0 { args.height } else { 620 };
 
     let scale = args.scale.max(1.0);
     let mut ctx = Context::headless(

@@ -5,6 +5,7 @@ mod arena;
 mod calendars;
 mod canvas;
 mod charts;
+mod chat;
 mod chrome;
 mod content;
 mod data;
@@ -41,6 +42,7 @@ pub use calendars::{
 };
 pub use canvas::{Canvas, CanvasOpts, CanvasResult, Color, Token};
 pub use charts::{AnnotationKind, ChartAnnotation, ChartOpts, Series};
+pub use chat::{ChatOpts, CommentOpts, CommentResult, ComposerEvent, ComposerOpts, Model};
 pub use chrome::{
     DocTab, DocTabsOpts, DocTabsResult, DockItemOpts, DockOpts, MenuBarMenuOpts, MenuBarOpts,
     StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem, TabBarOpts, ToolOpts,

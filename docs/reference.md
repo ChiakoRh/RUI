@@ -389,6 +389,146 @@ pub fn gauge(&mut self, label: &str, value: f32, size: f32)
 ```
 A dial with a value in the middle.
 
+## `ryuko::chat`
+
+### `ChatOpts::mine`
+```rust
+pub fn mine(mut self, mine: bool) -> Self
+```
+Right aligned in the accent bubble.
+
+### `ChatOpts::author`
+```rust
+pub fn author(mut self, author: impl Into<String>) -> Self
+```
+The sender's name, shown above the first bubble of a group.
+
+### `ChatOpts::time`
+```rust
+pub fn time(mut self, time: impl Into<String>) -> Self
+```
+Shown after the author's name; on your own messages after `status`.
+
+### `ChatOpts::status`
+```rust
+pub fn status(mut self, status: impl Into<String>) -> Self
+```
+Under your own last message, e.g. `"Read"`.
+
+### `ChatOpts::grouped`
+```rust
+pub fn grouped(mut self, grouped: bool) -> Self
+```
+Continues the previous message: tight stacking, avatar shown once.
+
+### `ChatOpts::last_in_group`
+```rust
+pub fn last_in_group(mut self, last: bool) -> Self
+```
+Shows the avatar (others) or the status (yours).
+
+### `ChatOpts::avatar`
+```rust
+pub fn avatar(mut self, avatar: Texture) -> Self
+```
+A picture for the sender's avatar instead of initials.
+
+### `ChatOpts::markdown`
+```rust
+pub fn markdown(mut self, markdown: bool) -> Self
+```
+Renders the text as Markdown, as wide as it needs.
+
+### `CommentOpts::time`
+```rust
+pub fn time(mut self, time: impl Into<String>) -> Self
+```
+Muted text after the author's name, e.g. `"2h ago"`.
+
+### `CommentOpts::depth`
+```rust
+pub fn depth(mut self, depth: i32) -> Self
+```
+`0` for a top level comment; each level indents a reply by 44 points.
+
+### `CommentOpts::edited`
+```rust
+pub fn edited(mut self, edited: bool) -> Self
+```
+Adds "edited" after the time.
+
+### `CommentOpts::badge`
+```rust
+pub fn badge(mut self, badge: impl Into<String>) -> Self
+```
+A small badge after the author's name, e.g. `"Author"`.
+
+### `ComposerOpts::busy`
+```rust
+pub fn busy(mut self, busy: bool) -> Self
+```
+A reply is being generated: send becomes stop and Enter does not send.
+
+### `ComposerOpts::attachments`
+```rust
+pub fn attachments<I, S>(mut self, attachments: I) -> Self where I: IntoIterator<Item = S>, S: Into<String>,
+```
+Names of the attached files, shown as chips each with an x.
+
+### `ComposerOpts::max_lines`
+```rust
+pub fn max_lines(mut self, max_lines: i32) -> Self
+```
+Lines the text area grows to before it scrolls; `0` is the default 8.
+
+### `ComposerOpts::mic`
+```rust
+pub fn mic(mut self, mic: bool) -> Self
+```
+Adds a microphone button that returns `ComposerEvent::record`.
+
+### `ComposerOpts::recording`
+```rust
+pub fn recording(mut self, recording: bool) -> Self
+```
+Shows the recorder instead of the text while a take is running.
+
+### `ComposerOpts::record_seconds`
+```rust
+pub fn record_seconds(mut self, seconds: f32) -> Self
+```
+How long the take is so far, beside the recording dot.
+
+### `Ui::chat_message`
+```rust
+pub fn chat_message(&mut self, text: &str, opts: ChatOpts) -> Option<MarkdownResult>
+```
+One chat bubble. Returns the Markdown report when `ChatOpts::markdown` is set, otherwise `None`.
+
+### `Ui::chat_divider`
+```rust
+pub fn chat_divider(&mut self, label: &str)
+```
+A day divider in a conversation, e.g. `"Today"`.
+
+### `Ui::typing_indicator`
+```rust
+pub fn typing_indicator(&mut self, name: &str)
+```
+Bouncing dots with the name of who is typing. Still while reduced motion is on.
+
+### `Ui::comment`
+```rust
+pub fn comment( &mut self, id: &str, author: &str, text: &str, likes: Option<&mut i32>, liked: Option<&mut bool>, opts: CommentOpts, ) -> CommentResult
+```
+A comment with replies; `depth` indents it under a connector line. CUI keeps `likes` and `liked` up to date when they are given.
+
+### `Ui::chat_composer`
+```rust
+pub fn chat_composer( &mut self, id: &str, buffer: &mut TextBuffer, models: &[Model], model: &mut i32, opts: ComposerOpts, levels: &[f32], ) -> ComposerEvent
+```
+A growing chat composer with attachments, an optional model picker and send/stop. Enter sends, Shift+Enter adds a line. `model` is the chosen index in `models`, read and written; pass an empty `models` for no picker.
+
 ## `ryuko::chrome`
 
 ### `MenuBarMenuOpts::mnemonic`
@@ -681,7 +821,7 @@ pub fn compact(mut self, compact: bool) -> Self
 ```
 Smaller headings and tighter spacing, for chat bubbles.
 
-### `MarkdownOpts::markdown_apply_task`
+### `MarkdownResult::markdown_apply_task`
 ```rust
 pub fn markdown_apply_task(text: &mut String, result: &MarkdownResult) -> bool
 ```
