@@ -2567,6 +2567,30 @@ pub fn image_compare( &mut self, id: &str, before: Texture, after: Texture, posi
 ```
 Two pictures with a draggable divider; `position` is `0..1`. Returns true when it moved.
 
+### `Ui::waveform`
+```rust
+pub fn waveform( &mut self, id: &str, peaks: &[f32], progress: Option<&mut f32>, opts: WaveformOpts, ) -> bool
+```
+Bars from peaks in `0..=1`. With a progress out-pointer the played part is tinted and clicking or dragging seeks. Returns true when it sought.
+
+### `Ui::now_playing`
+```rust
+pub fn now_playing( &mut self, id: &str, now_playing: &mut NowPlaying, opts: NowPlayingOpts, ) -> PlayerEvent
+```
+Artwork, title, artist, a scrubber and the transport buttons. Writes the position and the playing flag back when the user seeks or flips them.
+
+### `WaveformOpts::bar`
+```rust
+pub fn bar(mut self, bar: f32) -> Self
+```
+Width of each bar in points; `0.0` keeps the default.
+
+### `NowPlayingOpts::compact`
+```rust
+pub fn compact(mut self, compact: bool) -> Self
+```
+Smaller artwork and padding, and no previous button.
+
 ## `ryuko::nav`
 
 ### `NavOpts::badge`
@@ -3070,6 +3094,38 @@ CUI defaults to "Cancel".
 pub fn delay(mut self, delay: f32) -> Self
 ```
 Seconds the pointer must rest before the card shows; CUI defaults to 0.45.
+
+## `ryuko::presence`
+
+### `PresencePillOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Avatar size in points; `0.0` keeps the default of 26.
+
+### `PresencePillOpts::max_visible`
+```rust
+pub fn max_visible(mut self, max_visible: usize) -> Self
+```
+How many avatars show before the rest become "+n"; `0` keeps 5.
+
+### `Ui::presence`
+```rust
+pub fn presence( &mut self, id: &str, users: &[PresenceUser<'_>], max_visible: usize, size: f32, )
+```
+Who is here now: overlapping avatars with a colored ring each, spreading out on hover with a tooltip name.
+
+### `Ui::presence_pill`
+```rust
+pub fn presence_pill(&mut self, id: &str, users: &[LiveUser<'_>], opts: PresencePillOpts)
+```
+Voice levels and a name for whoever is speaking, as a row of avatars.
+
+### `Ui::live_cursors`
+```rust
+pub fn live_cursors(&mut self, id: &str, users: &[LiveUser<'_>], opts: LiveCursorsOpts)
+```
+Other people's pointers over the previous component: an arrow in their color, a name flag and an optional chat bubble. Cursors only draw.
 
 ## `ryuko::profile`
 
@@ -4344,3 +4400,95 @@ One color per node, in node order; the rest fall back to the palette.
 pub fn sankey( &mut self, id: &str, nodes: &[&str], links: &[SankeyLink], opts: SankeyOpts, ) -> i32
 ```
 Flows between nodes; columns follow the links from the sources. Returns the clicked node index, `node_count` plus the clicked input link index, or `-1`.
+
+## `ryuko::voice`
+
+### `VoiceWaveOpts::clip`
+```rust
+pub fn clip(mut self, clip: bool) -> Self
+```
+Resamples the whole clip to the width instead of scrolling the newest levels in.
+
+### `VoiceWaveOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+Lit dots in this color instead of the owner's.
+
+### `VoiceWaveOpts::pitch`
+```rust
+pub fn pitch(mut self, pitch: f32) -> Self
+```
+Distance between dot centers in points; `0.0` keeps the default.
+
+### `VoiceWaveOpts::step`
+```rust
+pub fn step(mut self, step: f32) -> Self
+```
+How far an arrow key seeks, as a fraction of the clip.
+
+### `VoiceNoteOpts::mine`
+```rust
+pub fn mine(mut self, mine: bool) -> Self
+```
+A message you sent: tinted with the accent and placed at the end.
+
+### `VoiceSessionOpts::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+Text for the state instead of "Listening" and friends.
+
+### `VoiceSessionOpts::transcript`
+```rust
+pub fn transcript(mut self, transcript: impl Into<String>) -> Self
+```
+The words of the current turn spoken so far.
+
+### `VoiceSessionOpts::upcoming`
+```rust
+pub fn upcoming(mut self, upcoming: impl Into<String>) -> Self
+```
+The rest of the turn, dimmed after the transcript.
+
+### `VoiceSessionOpts::speaker`
+```rust
+pub fn speaker(mut self, speaker: VoiceOwner) -> Self
+```
+Whose turn the transcript is, named before it.
+
+### `VoiceSessionOpts::no_end`
+```rust
+pub fn no_end(mut self, no_end: bool) -> Self
+```
+Leaves the End button out.
+
+### `Ui::voice_orb`
+```rust
+pub fn voice_orb( &mut self, id: &str, state: VoiceState, level: f32, opts: VoiceOrbOpts, ) -> bool
+```
+A living shape for voice modes; `level` is the loudness in `0..=1`. Returns true when clicked.
+
+### `Ui::voice_wave`
+```rust
+pub fn voice_wave( &mut self, id: &str, levels: &[f32], owners: Option<&[VoiceOwner]>, progress: Option<&mut f32>, opts: VoiceWaveOpts, ) -> bool
+```
+A voice as fine dots: one column per level, newest last, with the owners when two voices share the timeline. A level below zero is `SILENT`. With a progress out-pointer the played part is accented and seeking works; returns true when it seeked.
+
+### `Ui::voice_note`
+```rust
+pub fn voice_note( &mut self, id: &str, levels: &[f32], note: &mut VoiceNote, opts: VoiceNoteOpts, ) -> PlayerEvent
+```
+A recorded message in a bubble with play, pause, a seek bar, the time and a speed chip. Writes the position, the speed and the playing flag back to `note`.
+
+### `Ui::voice_session`
+```rust
+pub fn voice_session( &mut self, id: &str, state: VoiceState, levels: &[f32], owners: Option<&[VoiceOwner]>, muted: Option<&mut bool>, opts: VoiceSessionOpts, ) -> VoiceSessionEvent
+```
+A spoken conversation on one timeline: both voices, the state label, a legend, the live transcript and Mute and End buttons. While the assistant thinks push `SILENT`.
+
+### `Ui::voice_resample`
+```rust
+pub fn voice_resample(levels: &[f32], columns: usize) -> Vec<f32>
+```
+Resamples a clip to `columns` levels the way the clip strip does: the loudest of each stretch, and `SILENT` where there is no audio.

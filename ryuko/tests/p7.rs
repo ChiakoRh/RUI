@@ -1,8 +1,10 @@
 use ryuko::{
-    AgentPlanOpts, AgentStatusOpts, ChatOpts, CommentOpts, ComposerOpts, Context, ContextOpts,
-    GradientTextOpts, Model, ModelPickerOpts, PlanStep, PromptSuggestion, PromptSuggestionsOpts,
-    ReasoningOpts, ResponseActionsOpts, Source, TaskStatus, TextBuffer, TextFxOpts, ToolCallOpts,
-    VizItem,
+    voice_resample, AgentPlanOpts, AgentStatusOpts, ChatOpts, CommentOpts, ComposerOpts, Context,
+    ContextOpts, GradientTextOpts, LiveCursorsOpts, LiveUser, Model, ModelPickerOpts, NowPlaying,
+    NowPlayingOpts, PlanStep, PresencePillOpts, PresenceUser, PromptSuggestion,
+    PromptSuggestionsOpts, ReasoningOpts, ResponseActionsOpts, Source, TaskStatus, TextBuffer,
+    TextFxOpts, ToolCallOpts, VizItem, VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner,
+    VoiceSessionOpts, VoiceState, VoiceWaveOpts, WaveformOpts,
 };
 
 #[test]
@@ -185,4 +187,96 @@ fn p7_text_effects_show_their_final_state_with_reduced_motion() {
         [true, true],
         "reduced motion shows the finished line at once"
     );
+}
+
+#[test]
+fn p7_voice_and_presence_leave_the_callers_state_alone() {
+    let mut ctx = Context::headless(720, 720);
+    ctx.set_reduced_motion(true);
+
+    let levels = [0.1, 0.4, 0.9, 0.3, -1.0, 0.6];
+    let owners = [VoiceOwner::You, VoiceOwner::Reply, VoiceOwner::Reply];
+    let mut progress = 0.25_f32;
+    let mut muted = false;
+    let mut note = VoiceNote {
+        position: 1.5,
+        duration: 12.0,
+        speed: 1.0,
+        playing: true,
+    };
+    let mut track = NowPlaying {
+        title: "Kite".into(),
+        artist: "Sora".into(),
+        duration: 180.0,
+        playing: true,
+        ..NowPlaying::default()
+    };
+    let peaks = [0.2, 0.5, 0.8, 0.3];
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            ui.voice_orb("orb", VoiceState::Listening, 0.5, VoiceOrbOpts::new());
+            assert!(!ui.voice_wave(
+                "wave",
+                &levels,
+                Some(&owners),
+                Some(&mut progress),
+                VoiceWaveOpts::new(),
+            ));
+            assert!(ui
+                .voice_note("note", &levels, &mut note, VoiceNoteOpts::new())
+                .is_empty());
+            assert!(ui
+                .voice_session(
+                    "session",
+                    VoiceState::Speaking,
+                    &levels,
+                    Some(&owners),
+                    Some(&mut muted),
+                    VoiceSessionOpts::new().transcript("hello"),
+                )
+                .is_empty());
+            assert!(!ui.waveform("peaks", &peaks, Some(&mut progress), WaveformOpts::new()));
+            assert!(ui
+                .now_playing("track", &mut track, NowPlayingOpts::new())
+                .is_empty());
+
+            ui.presence(
+                "here",
+                &[PresenceUser {
+                    name: "Ada",
+                    ..PresenceUser::default()
+                }],
+                5,
+                30.0,
+            );
+            ui.presence_pill(
+                "pill",
+                &[LiveUser {
+                    name: "Ada",
+                    speaking: true,
+                    ..LiveUser::default()
+                }],
+                PresencePillOpts::new(),
+            );
+            ui.live_cursors(
+                "cursors",
+                &[LiveUser {
+                    name: "Ada",
+                    x: 10.0,
+                    y: 20.0,
+                    ..LiveUser::default()
+                }],
+                LiveCursorsOpts::new(),
+            );
+        });
+    }
+
+    assert_eq!(progress, 0.25, "nothing was dragged");
+    assert!(!muted, "the mute button was not pressed");
+    assert_eq!(note.position, 1.5);
+    assert!(note.playing);
+    assert_eq!(track.position, 0.0);
+    assert!(track.playing);
+    assert_eq!(voice_resample(&levels, 3).len(), 3);
 }

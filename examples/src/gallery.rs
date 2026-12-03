@@ -7,32 +7,35 @@
 //! ```
 
 use ryuko::{
-    icons, markdown_apply_task, Accent, AgentPlanOpts, AgentStatusOpts, AlertOpts, ApiEndpoint,
-    ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts,
-    ButtonOpts, ButtonVariant, CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts,
-    CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts,
-    CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, CountdownOpts,
-    CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange, DateRangeOpts, Diagnostic,
-    DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts, ExpandableTextOpts, FeatureFlag,
-    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
-    GanttTask, GradientTextOpts, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
-    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts,
-    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
-    KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair, ListItemOpts, Log, LogLevel,
-    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts,
-    MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView,
-    PinOpts, PipelineJob, PipelineOpts, PlanStep, ProblemsOpts, ProgressOpts, PromptSuggestion,
-    PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType,
-    RadioCardsOpts, Reaction, ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts,
-    ResultCardOpts, ScheduleOpts, ScrollOpts, SegmentedOpts, SelectOpts, Series, Severity,
-    ShortcutRecorderOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts,
-    SplitButtonOpts, StackFrame, StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts,
-    StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
-    TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
-    ToggleGroupOpts, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack,
-    TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts,
-    VizItem, WaterfallOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE,
+    icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts, AlertOpts,
+    ApiEndpoint, ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts, BannerOpts, BlameCommit,
+    BlameOpts, BoxOpts, ButtonOpts, ButtonVariant, CalendarEvent, CardStackOpts, CarouselOpts,
+    ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color,
+    Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context,
+    ContextOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange,
+    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
+    ExpandableTextOpts, FeatureFlag, FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan,
+    FlameView, FunnelOpts, GanttOpts, GanttTask, GradientTextOpts, GraphEdge, GraphNode,
+    GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
+    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
+    JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair,
+    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
+    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
+    NowPlayingOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
+    ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction, ReasoningOpts,
+    RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts, ScheduleOpts, ScrollOpts,
+    SegmentedOpts, SelectOpts, Series, Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts,
+    SliderOpts, Source, SpinnerOpts, SplitButtonOpts, StackFrame, StackTraceOpts, Status,
+    StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, SwipeAction, TabsOpts, TagOpts, TagStatus,
+    TaskStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem, TextAlign, TextBuffer,
+    TextFxOpts, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts, TimelineClip,
+    TimelineEditorOpts, TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Token, Tone,
+    ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode,
+    TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem, VoiceNote,
+    VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts,
+    WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -670,6 +673,30 @@ const DEMOS: &[Demo] = &[
         w: 620,
     },
     Demo {
+        id: "voice-session",
+        title: "Voice session",
+        group: "Content",
+        w: 640,
+    },
+    Demo {
+        id: "voice-note",
+        title: "Voice note",
+        group: "Content",
+        w: 560,
+    },
+    Demo {
+        id: "now-playing",
+        title: "Now playing",
+        group: "Content",
+        w: 400,
+    },
+    Demo {
+        id: "presence",
+        title: "Presence",
+        group: "Content",
+        w: 560,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -843,6 +870,11 @@ struct State {
     node_selected: i32,
     endpoint_selected: i32,
     flags: Vec<FeatureFlag>,
+    voice_progress: f32,
+    voice_muted: bool,
+    voice: VoiceNote,
+    voice_reply: VoiceNote,
+    track: NowPlaying,
 }
 
 impl State {
@@ -1187,6 +1219,24 @@ impl State {
                     rollout: [100, 0, 0, 0, 0, 0, 0, 0],
                 },
             ],
+            voice_progress: 0.35,
+            voice_muted: false,
+            voice: VoiceNote {
+                duration: 18.0,
+                ..VoiceNote::default()
+            },
+            voice_reply: VoiceNote {
+                duration: 9.5,
+                ..VoiceNote::default()
+            },
+            track: NowPlaying {
+                title: "Kite".to_string(),
+                artist: "Sora".to_string(),
+                position: 42.0,
+                duration: 186.0,
+                playing: true,
+                ..NowPlaying::default()
+            },
         }
     }
 }
@@ -2900,6 +2950,129 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
             );
             ui.number_roll("roll", "$64,210", TextFxOpts::new().size(36.0));
         }
+        "voice-session" => {
+            let levels = voice_levels();
+            let owners = voice_owners();
+            ui.voice_session(
+                "call",
+                VoiceState::Listening,
+                &levels,
+                Some(&owners),
+                Some(&mut state.voice_muted),
+                VoiceSessionOpts::new()
+                    .transcript("So the wrapper owns the strings and the levels stay yours.")
+                    .you("Mira")
+                    .assistant("Ryuko"),
+            );
+            ui.voice_wave(
+                "strip",
+                &levels,
+                None,
+                Some(&mut state.voice_progress),
+                VoiceWaveOpts::new().width(Size::Fill),
+            );
+            ui.voice_orb(
+                "orb",
+                VoiceState::Listening,
+                0.6,
+                VoiceOrbOpts::new().size(56.0),
+            );
+        }
+        "voice-note" => {
+            let levels = voice_levels();
+            ui.voice_note(
+                "vn-you",
+                &levels,
+                &mut state.voice,
+                VoiceNoteOpts::new().mine(true),
+            );
+            ui.voice_note(
+                "vn-reply",
+                &levels,
+                &mut state.voice_reply,
+                VoiceNoteOpts::new(),
+            );
+            let short = voice_resample(&levels, 32);
+            ui.waveform(
+                "wf",
+                &short,
+                Some(&mut state.voice_progress),
+                WaveformOpts::new().height(36.0).width(Size::Fill),
+            );
+        }
+        "now-playing" => {
+            ui.now_playing("np", &mut state.track, NowPlayingOpts::new());
+        }
+        "presence" => {
+            let here = [
+                PresenceUser {
+                    name: "Mira",
+                    color: Color::rgb(0x8B, 0x5C, 0xF6),
+                    ..PresenceUser::default()
+                },
+                PresenceUser {
+                    name: "Ada",
+                    color: Color::rgb(0x22, 0xC5, 0x5E),
+                    ..PresenceUser::default()
+                },
+                PresenceUser {
+                    name: "Jon",
+                    color: Color::rgb(0xF5, 0x9E, 0x0B),
+                    idle: true,
+                    ..PresenceUser::default()
+                },
+            ];
+            ui.presence("here", &here, 5, 32.0);
+            ui.presence_pill(
+                "pill",
+                &[
+                    LiveUser {
+                        name: "Mira",
+                        speaking: true,
+                        ..LiveUser::default()
+                    },
+                    LiveUser {
+                        name: "Ada",
+                        ..LiveUser::default()
+                    },
+                    LiveUser {
+                        name: "Jon",
+                        away: true,
+                        ..LiveUser::default()
+                    },
+                ],
+                PresencePillOpts::new(),
+            );
+            ui.boxed(
+                BoxOpts::new()
+                    .width(Size::Fill)
+                    .height(Size::Px(150.0))
+                    .radius(12.0)
+                    .border(1.0, Color::token(Token::Border)),
+                |_| {},
+            );
+            ui.live_cursors(
+                "cursors",
+                &[
+                    LiveUser {
+                        name: "Mira",
+                        tone: Some(Tone::Accent),
+                        x: 90.0,
+                        y: 60.0,
+                        says: Some("this line"),
+                        ..LiveUser::default()
+                    },
+                    LiveUser {
+                        name: "Ada",
+                        tone: Some(Tone::Success),
+                        x: 210.0,
+                        y: 110.0,
+                        ..LiveUser::default()
+                    },
+                ],
+                LiveCursorsOpts::new(),
+            );
+        }
         "agent-plan" => {
             let steps = [
                 PlanStep::new("Read the request")
@@ -3230,4 +3403,24 @@ fn crop(pixels: &[u8], width: i32, height: i32, margin: i32) -> (Vec<u8>, i32, i
         out.extend_from_slice(&pixels[start..start + (out_w * 4) as usize]);
     }
     (out, out_w, out_h)
+}
+
+fn voice_levels() -> [f32; 40] {
+    let mut levels = [0.0; 40];
+    for (i, level) in levels.iter_mut().enumerate() {
+        *level = if (18..21).contains(&i) {
+            SILENT
+        } else {
+            (i as f32 * 0.55).sin().abs() * 0.85 + 0.1
+        };
+    }
+    levels
+}
+
+fn voice_owners() -> [VoiceOwner; 40] {
+    let mut owners = [VoiceOwner::You; 40];
+    for owner in owners.iter_mut().skip(22) {
+        *owner = VoiceOwner::Reply;
+    }
+    owners
 }

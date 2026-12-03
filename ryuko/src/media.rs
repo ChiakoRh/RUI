@@ -378,4 +378,185 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
         unsafe { sys::cui_image_compare_ex(self.raw, id, before.0, after.0, position, &raw) }
     }
+
+    /// Bars from peaks in `0..=1`. With a progress out-pointer the played part
+    /// is tinted and clicking or dragging seeks. Returns true when it sought.
+    pub fn waveform(
+        &mut self,
+        id: &str,
+        peaks: &[f32],
+        progress: Option<&mut f32>,
+        opts: WaveformOpts,
+    ) -> bool {
+        let mut raw: sys::cui_waveform_opts = unsafe { mem::zeroed() };
+        raw.width = opts.width.raw();
+        raw.height = opts.height;
+        raw.bar = opts.bar;
+        raw.gap = opts.gap;
+        if let Some(color) = opts.color {
+            raw.color = color.0;
+        }
+        let id = self.arena.cstr(id);
+        let progress = match progress {
+            Some(p) => p as *mut f32,
+            None => std::ptr::null_mut(),
+        };
+        unsafe {
+            sys::cui_waveform_ex(
+                self.raw,
+                id,
+                peaks.as_ptr(),
+                peaks.len() as i32,
+                progress,
+                &raw,
+            )
+        }
+    }
+
+    /// Artwork, title, artist, a scrubber and the transport buttons. Writes the
+    /// position and the playing flag back when the user seeks or flips them.
+    pub fn now_playing(
+        &mut self,
+        id: &str,
+        now_playing: &mut NowPlaying,
+        opts: NowPlayingOpts,
+    ) -> PlayerEvent {
+        let mut raw: sys::cui_now_playing = unsafe { mem::zeroed() };
+        raw.title = self.arena.cstr(&now_playing.title);
+        raw.artist = self.arena.cstr(&now_playing.artist);
+        raw.art = now_playing.art.0;
+        raw.art_color = now_playing.art_color.0;
+        raw.position = now_playing.position;
+        raw.duration = now_playing.duration;
+        raw.playing = now_playing.playing;
+
+        let mut raw_opts: sys::cui_now_playing_opts = unsafe { mem::zeroed() };
+        raw_opts.width = opts.width.raw();
+        raw_opts.compact = opts.compact;
+
+        let id = self.arena.cstr(id);
+        let flags = unsafe { sys::cui_now_playing_ex(self.raw, id, &mut raw, &raw_opts) };
+        now_playing.position = raw.position;
+        now_playing.playing = raw.playing;
+        PlayerEvent::from_raw(flags)
+    }
+}
+
+/// Options for `waveform`. Mirrors `cui_waveform_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct WaveformOpts {
+    width: Size,
+    height: f32,
+    bar: f32,
+    gap: f32,
+    color: Option<Color>,
+}
+
+impl WaveformOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    pub fn height(mut self, height: f32) -> Self {
+        self.height = height;
+        self
+    }
+
+    /// Width of each bar in points; `0.0` keeps the default.
+    pub fn bar(mut self, bar: f32) -> Self {
+        self.bar = bar;
+        self
+    }
+
+    pub fn gap(mut self, gap: f32) -> Self {
+        self.gap = gap;
+        self
+    }
+
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+}
+
+/// A track in the now playing card. `position` and `playing` are read and
+/// written each frame.
+#[derive(Clone, Debug)]
+pub struct NowPlaying {
+    pub title: String,
+    pub artist: String,
+    pub art: Texture,
+    pub art_color: Color,
+    pub position: f32,
+    pub duration: f32,
+    pub playing: bool,
+}
+
+impl Default for NowPlaying {
+    fn default() -> Self {
+        Self {
+            title: String::new(),
+            artist: String::new(),
+            art: Texture::NONE,
+            art_color: Color::TRANSPARENT,
+            position: 0.0,
+            duration: 0.0,
+            playing: false,
+        }
+    }
+}
+
+/// Options for `now_playing`. Mirrors `cui_now_playing_opts`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NowPlayingOpts {
+    width: Size,
+    compact: bool,
+}
+
+impl NowPlayingOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn width(mut self, width: Size) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// Smaller artwork and padding, and no previous button.
+    pub fn compact(mut self, compact: bool) -> Self {
+        self.compact = compact;
+        self
+    }
+}
+
+/// What the user did to a player, from the `CUI_PLAYER_*` flags.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PlayerEvent {
+    pub toggle: bool,
+    pub prev: bool,
+    pub next: bool,
+    pub seek: bool,
+    pub speed: bool,
+}
+
+impl PlayerEvent {
+    pub(crate) fn from_raw(flags: i32) -> Self {
+        Self {
+            toggle: flags & sys::CUI_PLAYER_TOGGLE != 0,
+            prev: flags & sys::CUI_PLAYER_PREV != 0,
+            next: flags & sys::CUI_PLAYER_NEXT != 0,
+            seek: flags & sys::CUI_PLAYER_SEEK != 0,
+            speed: flags & sys::CUI_PLAYER_SPEED != 0,
+        }
+    }
+
+    pub fn is_empty(self) -> bool {
+        self == Self::default()
+    }
 }

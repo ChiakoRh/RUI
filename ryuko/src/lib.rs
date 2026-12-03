@@ -24,6 +24,7 @@ mod media;
 mod nav;
 mod nodes;
 mod overlay;
+mod presence;
 mod profile;
 mod query;
 mod regex;
@@ -37,6 +38,7 @@ mod timeline;
 mod ui;
 mod views;
 mod viz;
+mod voice;
 
 pub use agent::{
     AgentPlanOpts, AgentStatusOpts, ContextOpts, ModelPickerOpts, PlanStep, PromptSuggestion,
@@ -94,7 +96,10 @@ pub use layout::{
     CardOpts, Column, ListItemOpts, Row, ScrollOpts, SplitOpts, Table, TableOpts, TabsOpts,
     TabsVariant, TextAlign, VeilOpts,
 };
-pub use media::{CompareOpts, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, Texture};
+pub use media::{
+    CompareOpts, CropperOpts, ImageOpts, ImageView, ImageViewerOpts, NowPlaying, NowPlayingOpts,
+    PlayerEvent, Texture, WaveformOpts,
+};
 pub use nav::{
     CardStackOpts, CarouselOpts, DockPanelOpts, DockspaceOpts, NavOpts, SwipeAction, TocItem,
     TreeOpts, UserMenuOpts,
@@ -104,6 +109,7 @@ pub use overlay::{
     AlertOpts, Command, ConfirmPopoverOpts, HoverCardOpts, MenuItemOpts, MenuOpts, Placement,
     PopoverOpts, SheetOpts, Side, SpotlightOpts, TourAction, TourOpts, TourStep,
 };
+pub use presence::{LiveCursorsOpts, LiveUser, PresencePillOpts, PresenceUser};
 pub use profile::{
     CoverageFile, CoverageOpts, CoverageResult, FlameOpts, FlameResult, FlameSpan, FlameView,
     NetRequest, TraceLink, TraceMarker, TraceOpts, TraceResult, TraceSpan, TraceTrack, TraceView,
@@ -139,6 +145,10 @@ pub use views::{
 pub use viz::{
     BarListOpts, CalendarHeatmapOpts, FunnelOpts, HeatmapOpts, MeterPart, PatternMeterOpts,
     RadarOpts, RingsOpts, SankeyLink, SankeyOpts, ScatterOpts, ScatterSeries, TreemapOpts, VizItem,
+};
+pub use voice::{
+    voice_resample, VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionEvent,
+    VoiceSessionOpts, VoiceState, VoiceWaveOpts, SILENT,
 };
 
 pub use ryuko_sys as sys;
