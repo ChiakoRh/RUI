@@ -2255,6 +2255,284 @@ pub fn contains(self, other: Mods) -> bool
 ```
 True when every bit in `other` is set.
 
+## `ryuko::instruments`
+
+### `RadialGaugeOpts::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+Text under the value.
+
+### `RadialGaugeOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+A `printf` format for the value; the default shortens large numbers.
+
+### `RadialGaugeOpts::unit`
+```rust
+pub fn unit(mut self, unit: impl Into<String>) -> Self
+```
+Smaller, muted text after the value.
+
+### `RadialGaugeOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Width in points; `0.0` keeps the default of 200 and the height follows the sweep.
+
+### `RadialGaugeOpts::sweep`
+```rust
+pub fn sweep(mut self, sweep: f32) -> Self
+```
+Degrees of arc, `0.0` for 270.
+
+### `RadialGaugeOpts::ticks`
+```rust
+pub fn ticks(mut self, ticks: i32) -> Self
+```
+`-1` hides the min and max labels at the ends of the arc.
+
+### `RadialGaugeOpts::target`
+```rust
+pub fn target(mut self, target: f32) -> Self
+```
+A marker on the arc, shown with `show_target`.
+
+### `RadialGaugeOpts::detail`
+```rust
+pub fn detail(mut self, detail: impl Into<String>) -> Self
+```
+A muted line under the gauge, e.g. "190 of 500 GB".
+
+### `RadialGaugeOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+The value's color; unset uses the band the value is in, else the accent.
+
+### `KnobOpts::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+Text under the knob; unset repeats the id.
+
+### `KnobOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+A `printf` format for the value; the default is `"%.0f"`.
+
+### `KnobOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Diameter in points; `0.0` keeps the default of 48.
+
+### `KnobOpts::step`
+```rust
+pub fn step(mut self, step: f32) -> Self
+```
+`0.0` is continuous; the keys then move 1% of the range.
+
+### `KnobOpts::reset`
+```rust
+pub fn reset(mut self, reset: f32) -> Self
+```
+Double-click value; the default is 0, clamped to the range.
+
+### `KnobOpts::bipolar`
+```rust
+pub fn bipolar(mut self, bipolar: bool) -> Self
+```
+The arc grows from the middle: pan, EQ gain.
+
+### `KnobOpts::log_scale`
+```rust
+pub fn log_scale(mut self, log_scale: bool) -> Self
+```
+Equal turns multiply the value; the minimum must be above zero.
+
+### `FaderOpts::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+Text under a vertical fader, before a horizontal one; unset repeats the id.
+
+### `FaderOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+A `printf` format for the value; the default is `"%.1f"`.
+
+### `FaderOpts::length`
+```rust
+pub fn length(mut self, length: f32) -> Self
+```
+Track length in points; `0.0` keeps the default of 160.
+
+### `FaderOpts::horizontal`
+```rust
+pub fn horizontal(mut self, horizontal: bool) -> Self
+```
+The track runs left to right, with the label before it.
+
+### `FaderOpts::reset`
+```rust
+pub fn reset(mut self, reset: f32) -> Self
+```
+Double-click value; the default is 0, clamped to the range.
+
+### `FaderOpts::ticks`
+```rust
+pub fn ticks(mut self, ticks: impl IntoIterator<Item = f32>) -> Self
+```
+Values to mark and label beside the track, e.g. dB marks.
+
+### `FaderOpts::meter`
+```rust
+pub fn meter(mut self, meter: impl IntoIterator<Item = f32>) -> Self
+```
+Linear sample peaks, one per channel, for a level meter beside the track.
+
+### `LevelMeterOpts::min_db`
+```rust
+pub fn min_db(mut self, min_db: f32) -> Self
+```
+The bottom of the scale; `0.0` keeps -60 dB.
+
+### `LevelMeterOpts::max_db`
+```rust
+pub fn max_db(mut self, max_db: f32) -> Self
+```
+The top of the scale; `0.0` keeps +6 dB.
+
+### `LevelMeterOpts::length`
+```rust
+pub fn length(mut self, length: f32) -> Self
+```
+Bar length in points; `0.0` keeps the default of 160.
+
+### `LevelMeterOpts::thickness`
+```rust
+pub fn thickness(mut self, thickness: f32) -> Self
+```
+Each channel's bar width; `0.0` keeps the default of 6.
+
+### `LevelMeterOpts::horizontal`
+```rust
+pub fn horizontal(mut self, horizontal: bool) -> Self
+```
+Bars run left to right instead of bottom to top.
+
+### `LevelMeterOpts::scale`
+```rust
+pub fn scale(mut self, scale: bool) -> Self
+```
+dB labels beside the bars.
+
+### `LevelMeterOpts::segmented`
+```rust
+pub fn segmented(mut self, segmented: bool) -> Self
+```
+LED segments instead of a solid bar.
+
+### `LevelMeterOpts::hold`
+```rust
+pub fn hold(mut self, hold: f32) -> Self
+```
+Peak hold in seconds; `0.0` keeps 1.5, negative drops it.
+
+### `LevelMeterOpts::decay`
+```rust
+pub fn decay(mut self, decay: f32) -> Self
+```
+Fall rate in dB per second; `0.0` keeps 20.
+
+### `ReadoutOpts::unit`
+```rust
+pub fn unit(mut self, unit: impl Into<String>) -> Self
+```
+Smaller, muted text after the value.
+
+### `ReadoutOpts::detail`
+```rust
+pub fn detail(mut self, detail: impl Into<String>) -> Self
+```
+A muted line of context under the value.
+
+### `ReadoutOpts::accent`
+```rust
+pub fn accent(mut self, accent: bool) -> Self
+```
+The value in the accent color.
+
+### `DotDisplayOpts::pitch`
+```rust
+pub fn pitch(mut self, pitch: f32) -> Self
+```
+Distance between dot centers in points; `0.0` keeps the default of 4.
+
+### `DotDisplayOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+Lit dots in this color instead of the foreground.
+
+### `DotDisplayOpts::accent`
+```rust
+pub fn accent(mut self, accent: bool) -> Self
+```
+Lit dots in the accent color.
+
+### `DotDisplayOpts::no_dim`
+```rust
+pub fn no_dim(mut self, no_dim: bool) -> Self
+```
+Hides the dim unlit dots.
+
+### `DotDisplayOpts::marquee`
+```rust
+pub fn marquee(mut self, marquee: bool) -> Self
+```
+Scrolls text wider than the box instead of shrinking it.
+
+### `Ui::radial_gauge`
+```rust
+pub fn radial_gauge( &mut self, id: &str, value: f32, min: f32, max: f32, opts: RadialGaugeOpts, )
+```
+An arc, segments or a ring up to `value` between `min` and `max`.
+
+### `Ui::knob`
+```rust
+pub fn knob(&mut self, id: &str, value: &mut f32, min: f32, max: f32, opts: KnobOpts) -> bool
+```
+A dial; dragging turns it and the keys step it. Returns true when the value changed.
+
+### `Ui::fader`
+```rust
+pub fn fader( &mut self, id: &str, value: &mut f32, min: f32, max: f32, opts: FaderOpts, ) -> bool
+```
+A track with a handle, vertical or horizontal, with optional tick marks and a level meter beside it. Returns true when the value changed.
+
+### `Ui::level_meter`
+```rust
+pub fn level_meter(&mut self, id: &str, levels: &[f32], opts: LevelMeterOpts) -> bool
+```
+Bars that jump to each new peak and fall back, with a held peak mark and a clip light. Returns true when the clip light was cleared.
+
+### `Ui::readout`
+```rust
+pub fn readout(&mut self, label: &str, value: &str, opts: ReadoutOpts)
+```
+One figure as an instrument shows it: a label, the value in the monospaced font with its unit, and a muted line under it.
+
+### `Ui::dot_display`
+```rust
+pub fn dot_display(&mut self, text: &str, opts: DotDisplayOpts)
+```
+Text drawn with a 5 by 7 dot font, for clocks and counters.
+
 ## `ryuko::kanban`
 
 ### `KanbanColumnOpts::dot`

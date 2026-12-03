@@ -13,18 +13,19 @@ use ryuko::{
     ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color,
     Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context,
     ContextOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, Date, DateRange,
-    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, ExpandableCardOpts,
-    ExpandableTextOpts, FeatureFlag, FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan,
-    FlameView, FunnelOpts, GanttOpts, GanttTask, GradientTextOpts, GraphEdge, GraphNode,
-    GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
-    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
-    JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KvEditorOpts, KvPair,
-    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
-    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
-    NowPlayingOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
-    ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadioCardsOpts, Reaction, ReasoningOpts,
+    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotDisplayOpts,
+    ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FilterField,
+    FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts, GanttTask, GaugeBand, GaugeStyle,
+    GradientTextOpts, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState,
+    HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts, HttpMethod,
+    InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo,
+    KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts, ListItemOpts,
+    LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts,
+    Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts, MonthEvent, MultiSelectOpts,
+    NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying, NowPlayingOpts, PinOpts,
+    PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts,
+    ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField,
+    QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, Reaction, ReadoutOpts, ReasoningOpts,
     RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts, ScheduleOpts, ScrollOpts,
     SegmentedOpts, SelectOpts, Series, Severity, ShortcutRecorderOpts, Size, SkeletonGroupOpts,
     SliderOpts, Source, SpinnerOpts, SplitButtonOpts, StackFrame, StackTraceOpts, Status,
@@ -697,6 +698,18 @@ const DEMOS: &[Demo] = &[
         w: 560,
     },
     Demo {
+        id: "gauges",
+        title: "Gauges",
+        group: "Display",
+        w: 620,
+    },
+    Demo {
+        id: "dial-controls",
+        title: "Dials and meters",
+        group: "Display",
+        w: 620,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -875,6 +888,9 @@ struct State {
     voice: VoiceNote,
     voice_reply: VoiceNote,
     track: NowPlaying,
+    gain: f32,
+    pan: f32,
+    channels: [f32; 2],
 }
 
 impl State {
@@ -1237,6 +1253,9 @@ impl State {
                 playing: true,
                 ..NowPlaying::default()
             },
+            gain: 0.6,
+            pan: -0.2,
+            channels: [0.82, 0.54],
         }
     }
 }
@@ -3072,6 +3091,124 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 ],
                 LiveCursorsOpts::new(),
             );
+        }
+        "gauges" => {
+            let bands = [
+                GaugeBand::new(60.0, Tone::Success),
+                GaugeBand::new(85.0, Tone::Warning).name("Elevated"),
+                GaugeBand::new(100.0, Tone::Danger),
+            ];
+            ui.row(BoxOpts::new().gap(16.0), |ui| {
+                ui.radial_gauge(
+                    "cpu",
+                    62.0,
+                    0.0,
+                    100.0,
+                    RadialGaugeOpts::new()
+                        .label("CPU load")
+                        .unit("%")
+                        .size(170.0)
+                        .bands(bands),
+                );
+                ui.radial_gauge(
+                    "disk",
+                    38.0,
+                    0.0,
+                    100.0,
+                    RadialGaugeOpts::new()
+                        .label("Disk")
+                        .unit("%")
+                        .size(170.0)
+                        .style(GaugeStyle::Ring)
+                        .detail("190 of 500 GB"),
+                );
+                ui.radial_gauge(
+                    "temp",
+                    54.0,
+                    0.0,
+                    120.0,
+                    RadialGaugeOpts::new()
+                        .label("Board")
+                        .unit("°C")
+                        .size(170.0)
+                        .style(GaugeStyle::Segments)
+                        .ticks(-1),
+                );
+            });
+            ui.row(BoxOpts::new().gap(24.0), |ui| {
+                ui.readout(
+                    "TOTAL",
+                    "1,842",
+                    ReadoutOpts::new()
+                        .unit("ms")
+                        .detail("p95 over the last hour"),
+                );
+                ui.readout(
+                    "THROUGHPUT",
+                    "312",
+                    ReadoutOpts::new()
+                        .unit("req/s")
+                        .accent(true)
+                        .detail("peak 418 at 09:12"),
+                );
+            });
+            ui.dot_display(
+                "12:04",
+                DotDisplayOpts::new()
+                    .accent(true)
+                    .pitch(5.0)
+                    .width(Size::Fill),
+            );
+        }
+        "dial-controls" => {
+            ui.row(BoxOpts::new().gap(24.0), |ui| {
+                ui.knob(
+                    "gain",
+                    &mut state.gain,
+                    -60.0,
+                    6.0,
+                    KnobOpts::new().label("Gain").unit("dB").size(72.0),
+                );
+                ui.knob(
+                    "pan",
+                    &mut state.pan,
+                    -1.0,
+                    1.0,
+                    KnobOpts::new()
+                        .label("Pan")
+                        .bipolar(true)
+                        .format("%.2f")
+                        .size(72.0),
+                );
+            });
+            ui.fader(
+                "level",
+                &mut state.value,
+                0.0,
+                100.0,
+                FaderOpts::new()
+                    .label("Level")
+                    .horizontal(true)
+                    .length(280.0)
+                    .ticks([0.0, 25.0, 50.0, 75.0, 100.0])
+                    .meter([0.82, 0.54]),
+            );
+            ui.row(BoxOpts::new().gap(24.0), |ui| {
+                ui.level_meter(
+                    "stereo",
+                    &state.channels,
+                    LevelMeterOpts::new()
+                        .segmented(true)
+                        .scale(true)
+                        .length(140.0)
+                        .thickness(10.0),
+                );
+                ui.level_meter(
+                    "master",
+                    &state.channels[..1],
+                    LevelMeterOpts::new().length(140.0).thickness(14.0),
+                );
+            });
         }
         "agent-plan" => {
             let steps = [

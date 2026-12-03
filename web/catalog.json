@@ -106,6 +106,8 @@
   { "id": "voice-note", "title": "Voice note", "group": "Content", "fn": "voice_note", "tags": ["voice", "waveform", "playback"] },
   { "id": "now-playing", "title": "Now playing", "group": "Content", "fn": "now_playing", "tags": ["track", "artwork", "scrubber"] },
   { "id": "presence", "title": "Presence", "group": "Content", "fn": "presence", "tags": ["avatars", "cursors", "collaboration"] },
+  { "id": "gauges", "title": "Gauges", "group": "Display", "fn": "radial_gauge", "tags": ["gauge", "readout", "dot-display"] },
+  { "id": "dial-controls", "title": "Dials and meters", "group": "Display", "fn": "knob", "tags": ["knob", "fader", "level-meter"] },
   { "id": "chat-thread", "title": "Chat thread", "group": "Content", "fn": "chat_message", "tags": ["bubbles", "divider", "typing"] },
   { "id": "comment-thread", "title": "Comment thread", "group": "Content", "fn": "comment", "tags": ["replies", "likes", "thread"] },
   { "id": "chat-composer", "title": "Chat composer", "group": "Content", "fn": "chat_composer", "tags": ["attachments", "models", "mic"] },
