@@ -8,6 +8,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use ryuko_sys as sys;
 
 use crate::arena::PaintFn;
+use crate::font::FontRole;
 use crate::ui::{Rect, Size, Ui};
 
 /// A theme token, as CUI's `cui_token`.
@@ -230,6 +231,18 @@ impl Canvas {
 
     /// Draws a line of body text at `position` (the baseline start).
     pub fn text(&mut self, text: &str, position: (f32, f32), size: f32, color: Color) {
+        self.text_font(text, position, size, color, FontRole::Body);
+    }
+
+    /// Draws a line of text in `font` at `position` (the baseline start).
+    pub fn text_font(
+        &mut self,
+        text: &str,
+        position: (f32, f32),
+        size: f32,
+        color: Color,
+        font: FontRole,
+    ) {
         let text = CString::new(text.replace('\0', "")).unwrap_or_default();
         let position = sys::cui_vec2 {
             x: position.0,
@@ -239,7 +252,7 @@ impl Canvas {
         unsafe {
             sys::cui_draw_text(
                 self.raw,
-                sys::CUI_FONT_BODY,
+                font.raw(),
                 size,
                 position,
                 color.0,

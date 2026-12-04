@@ -14,6 +14,8 @@ pub enum FontRole {
     Display = 2,
     Mono = 3,
     Icons = 4,
+    /// OpenMono, the sixth embedded role.
+    MonoOpen = 5,
 }
 
 impl FontRole {

@@ -480,7 +480,8 @@ enum {
     CUI_FONT_MEDIUM = 1,   /* Inter Medium   */
     CUI_FONT_DISPLAY = 2,  /* Geist Medium, for headings 28pt and up */
     CUI_FONT_MONO = 3,     /* Geist Mono     */
-    CUI_FONT_ICONS = 4     /* Lucide icons   */
+    CUI_FONT_ICONS = 4,    /* Lucide icons   */
+    CUI_FONT_MONO_OPEN = 5 /* OpenMono       */
 };
 
 /* Load a TrueType/OpenType font. The data must stay alive if copy is false.

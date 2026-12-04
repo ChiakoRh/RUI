@@ -2,7 +2,7 @@ use std::cell::Cell;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::rc::Rc;
 
-use ryuko::{CanvasOpts, Color, Context, Rect, Size};
+use ryuko::{CanvasOpts, Color, Context, FontRole, Rect, Size};
 
 #[test]
 fn canvas_paints_a_rect() {
@@ -61,4 +61,34 @@ fn canvas_panic_is_re_raised_after_the_frame() {
     }));
 
     assert!(result.is_err(), "the paint panic was swallowed");
+}
+
+#[test]
+fn canvas_draws_text_in_every_font_role() {
+    let mut ctx = Context::headless(240, 240);
+
+    for _ in 0..2 {
+        ctx.frame(1.0 / 60.0, |ui| {
+            ui.canvas(
+                "roles",
+                Size::Px(200.0),
+                Size::Px(200.0),
+                CanvasOpts::new(),
+                |canvas| {
+                    let roles = [
+                        FontRole::Body,
+                        FontRole::Medium,
+                        FontRole::Display,
+                        FontRole::Mono,
+                        FontRole::Icons,
+                        FontRole::MonoOpen,
+                    ];
+                    for (i, role) in roles.iter().enumerate() {
+                        let y = 24.0 + i as f32 * 26.0;
+                        canvas.text_font("Ryuko 0123", (8.0, y), 16.0, Color::rgb(0, 0, 0), *role);
+                    }
+                },
+            );
+        });
+    }
 }

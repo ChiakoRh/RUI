@@ -631,7 +631,7 @@ struct cui_ctx {
 #endif
     bool text_unshaped;             /* editing keeps logical glyph positions */
     cui_font_data *fonts; int font_count, font_cap;
-    cui_font roles[5];
+    cui_font roles[6];
     cui_glyph *glyphs; int glyph_count, glyph_cap;
     int glyph_buckets[4096];
     uint64_t atlas_check_frame;   /* when the atlas last looked at shrinking */

@@ -10,26 +10,27 @@ use ryuko::{
     curve_eval, icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts,
     AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, Aspect, AspectPickerOpts, AvatarOpts,
     BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CalendarEvent, Candle, CandlestickOpts, CanvasControlsOpts, CanvasToggle, CardStackOpts,
-    CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice,
-    CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts,
-    Context, ContextOpts, ControlTileOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts,
-    CurveKey, CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts,
-    DockspaceOpts, DotChartOpts, DotDisplayOpts, DotSeries, DropzoneOpts, EmojiPickerOpts,
-    EventTrackOpts, ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag,
-    FeatureFlagsOpts, FileBrowserOpts, FilePickerOpts, FilterField, FlameOpts, FlameSpan,
-    FlameView, Format, FormatBarOpts, FunnelOpts, GanttOpts, GanttTask, GaugeBand, GaugeStyle,
-    GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts, GradientTrack, GraphEdge,
-    GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
-    HexViewOpts, HistogramOpts, HistogramSeries, HoldOpts, HttpMethod, InlineEditOpts, InputOpts,
-    InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts,
-    KvEditorOpts, KvPair, LevelMeterOpts, ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel,
-    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts,
-    MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView,
-    NowPlaying, NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PathBarOpts, PinOpts,
-    PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts,
-    ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField,
-    QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts,
+    CalendarEvent, Candle, CandlestickOpts, CanvasControlsOpts, CanvasOpts, CanvasToggle,
+    CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts,
+    ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts,
+    ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts, CountdownOpts, CounterOpts,
+    CoverageFile, CoverageOpts, CurveKey, CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic,
+    DiffOpts, DockPanelOpts, DockspaceOpts, DotChartOpts, DotDisplayOpts, DotSeries, DropzoneOpts,
+    EmojiPickerOpts, EventTrackOpts, ExpandableCardOpts, ExpandableTextOpts, FaderOpts,
+    FeatureFlag, FeatureFlagsOpts, FileBrowserOpts, FilePickerOpts, FilterField, FlameOpts,
+    FlameSpan, FlameView, FontRole, Format, FormatBarOpts, FunnelOpts, GanttOpts, GanttTask,
+    GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts,
+    GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState,
+    HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HistogramSeries, HoldOpts,
+    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
+    KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
+    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
+    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
+    NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PathBarOpts, PinOpts, PipelineJob,
+    PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts, ProgressOpts,
+    PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode,
+    QueryType, RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts,
     ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts,
     RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts,
     SelectionAction, SelectionBarOpts, SelectionRingOpts, Series, Severity, ShortcutRecorderOpts,
@@ -813,6 +814,12 @@ const DEMOS: &[Demo] = &[
         w: 400,
     },
     Demo {
+        id: "fonts",
+        title: "Font roles",
+        group: "Content",
+        w: 620,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -1037,6 +1044,7 @@ struct State {
     emoji_picked: String,
     path_segment: i32,
     path_clicked: Option<usize>,
+    font_role: i32,
 }
 
 impl State {
@@ -1469,6 +1477,7 @@ impl State {
             emoji_picked: String::new(),
             path_segment: -1,
             path_clicked: None,
+            font_role: 0,
         }
     }
 }
@@ -3683,6 +3692,48 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                     ui.emoji(&picked, 24.0);
                 }
             });
+        }
+        "fonts" => {
+            let roles = [
+                (FontRole::Body, "Body", 16.0),
+                (FontRole::Medium, "Medium", 16.0),
+                (FontRole::Display, "Display", 24.0),
+                (FontRole::Mono, "Mono", 16.0),
+                (FontRole::MonoOpen, "OpenMono", 18.0),
+            ];
+            let picked = ui.segmented(
+                "role",
+                &["Body", "Medium", "Display", "Mono", "OpenMono"],
+                &mut state.font_role,
+                SegmentedOpts::new(),
+            );
+            let active = state.font_role as usize;
+            ui.canvas(
+                "font-samples",
+                Size::Fill,
+                Size::Px(252.0),
+                CanvasOpts::new(),
+                move |c| {
+                    for (i, (role, name, size)) in roles.iter().enumerate() {
+                        let y = 58.0 + i as f32 * 46.0;
+                        let color = if i == active {
+                            Color::token(Token::Accent)
+                        } else {
+                            Color::token(Token::Foreground)
+                        };
+                        c.text_font(
+                            name,
+                            (22.0, y),
+                            13.0,
+                            Color::token(Token::TextMuted),
+                            FontRole::Body,
+                        );
+                        c.text_font("The quick brown fox 0123", (160.0, y), *size, color, *role);
+                    }
+                },
+            );
+            let _ = picked;
+            ui.muted("Icons keep their own role and are drawn with ui.icon().");
         }
         "waffle-split" => {
             let share = [

@@ -104,6 +104,7 @@ CUI__EMBEDDED(cui_font_inter_medium)
 CUI__EMBEDDED(cui_font_geist_medium)
 CUI__EMBEDDED(cui_font_geist_mono)
 CUI__EMBEDDED(cui_font_lucide)
+CUI__EMBEDDED(cui_font_openmono)
 #endif
 
 struct cui_font_data {
@@ -134,11 +135,11 @@ static cui_font_data *cui__fd(cui_ctx *ui, cui_font f) {
     return &ui->fonts[f];
 }
 
-/* Public font ids: 0..4 are the roles (body, medium, display, mono, icons),
- * loaded fonts are 16 + index. Internally fonts are plain indices. */
+/* Public font ids: 0..5 are the roles (body, medium, display, mono, icons,
+ * openmono), loaded fonts are 16 + index. Internally fonts are plain indices. */
 #define CUI__USER_FONT_BASE 16
 cui_font cui__resolve_font(cui_ctx *ui, cui_font f) {
-    if (f >= 0 && f < 5) f = ui->roles[f];
+    if (f >= 0 && f < 6) f = ui->roles[f];
     else if (f >= CUI__USER_FONT_BASE) f -= CUI__USER_FONT_BASE;
     else f = -1;
     if (f < 0 || f >= ui->font_count) f = ui->font_count > 0 ? 0 : -1;
@@ -218,7 +219,7 @@ cui_font cui_font_load_file(cui_ctx *ui, const char *path) {
 }
 
 void cui_font_set_role(cui_ctx *ui, cui_font role, cui_font font) {
-    if (role < 0 || role >= 5) return;
+    if (role < 0 || role >= 6) return;
     int real = cui__resolve_font(ui, font);
     if (real < 0) return;
 #ifdef CUI_TEXT_SHAPING
@@ -244,16 +245,16 @@ void cui__fonts_init(cui_ctx *ui, bool defaults) {
     ui->atlas = cui__alloc(ui, (size_t)ui->atlas_w * (size_t)ui->atlas_h);
     memset(ui->atlas, 0, (size_t)ui->atlas_w * (size_t)ui->atlas_h);
     ui->pack_x = 1; ui->pack_y = 1; ui->pack_row_h = 0;
-    for (int i = 0; i < 5; i++) ui->roles[i] = -1;
+    for (int i = 0; i < 6; i++) ui->roles[i] = -1;
 #ifndef CUI_NO_DEFAULT_FONTS
     if (defaults) {
-        const unsigned char *data[5] = { cui_font_inter_regular, cui_font_inter_medium, cui_font_geist_medium,
-                                         cui_font_geist_mono, cui_font_lucide };
-        unsigned int size[5] = { cui_font_inter_regular_size, cui_font_inter_medium_size, cui_font_geist_medium_size,
-                                 cui_font_geist_mono_size, cui_font_lucide_size };
-        unsigned int packed[5] = { cui_font_inter_regular_packed, cui_font_inter_medium_packed, cui_font_geist_medium_packed,
-                                   cui_font_geist_mono_packed, cui_font_lucide_packed };
-        for (int i = 0; i < 5; i++) {
+        const unsigned char *data[6] = { cui_font_inter_regular, cui_font_inter_medium, cui_font_geist_medium,
+                                         cui_font_geist_mono, cui_font_lucide, cui_font_openmono };
+        unsigned int size[6] = { cui_font_inter_regular_size, cui_font_inter_medium_size, cui_font_geist_medium_size,
+                                 cui_font_geist_mono_size, cui_font_lucide_size, cui_font_openmono_size };
+        unsigned int packed[6] = { cui_font_inter_regular_packed, cui_font_inter_medium_packed, cui_font_geist_medium_packed,
+                                   cui_font_geist_mono_packed, cui_font_lucide_packed, cui_font_openmono_packed };
+        for (int i = 0; i < 6; i++) {
             /* the embedded fonts are compressed; unpack each into a buffer the font owns */
             unsigned char *buf = cui__alloc(ui, size[i]);
             cui_font f = -1;
@@ -267,6 +268,7 @@ void cui__fonts_init(cui_ctx *ui, bool defaults) {
         /* Geist and Geist Mono fall back to Inter for characters they lack */
         cui_font_add_fallback(ui, CUI_FONT_DISPLAY, CUI_FONT_MEDIUM);
         cui_font_add_fallback(ui, CUI_FONT_MONO, CUI_FONT_BODY);
+        cui_font_add_fallback(ui, CUI_FONT_MONO_OPEN, CUI_FONT_BODY);
     }
 #else
     (void)defaults;

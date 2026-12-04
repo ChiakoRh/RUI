@@ -547,6 +547,12 @@ pub fn text(&mut self, text: &str, position: (f32, f32), size: f32, color: Color
 ```
 Draws a line of body text at `position` (the baseline start).
 
+### `Canvas::text_font`
+```rust
+pub fn text_font( &mut self, text: &str, position: (f32, f32), size: f32, color: Color, font: FontRole, )
+```
+Draws a line of text in `font` at `position` (the baseline start).
+
 ### `Ui::canvas`
 ```rust
 pub fn canvas<F: FnMut(&mut Canvas) + 'static>( &mut self, id: &str, width: Size, height: Size, opts: CanvasOpts, mut f: F, ) -> CanvasResult

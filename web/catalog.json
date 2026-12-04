@@ -123,6 +123,7 @@
   { "id": "canvas-chrome", "title": "Canvas controls", "group": "Display", "fn": "canvas_controls", "tags": ["zoom", "selection", "ring"] },
   { "id": "file-browser", "title": "File browser", "group": "Navigation", "fn": "file_browser", "tags": ["files", "folders", "path bar"] },
   { "id": "file-picker", "title": "Dropzone and picker", "group": "Forms", "fn": "dropzone", "tags": ["upload", "open", "avatar"] },
+  { "id": "fonts", "title": "Font roles", "group": "Content", "fn": "font_set_role", "tags": ["font", "type", "openmono"] },
   { "id": "emoji", "title": "Emoji", "group": "Content", "fn": "emoji_picker", "tags": ["emoji", "picker", "search"] },
   { "id": "chat-thread", "title": "Chat thread", "group": "Content", "fn": "chat_message", "tags": ["bubbles", "divider", "typing"] },
   { "id": "comment-thread", "title": "Comment thread", "group": "Content", "fn": "comment", "tags": ["replies", "likes", "thread"] },

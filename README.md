@@ -115,7 +115,7 @@ does not add one.
 
 ```
 ryuko-sys/            raw FFI, the native build (cc), bindgen at build time
-  upstream/cui/     vendored CUI 1.5.0, never edited
+  upstream/cui/     vendored CUI 1.5.0 at a86276d, never edited
 ryuko/                the safe API: App, Context, Ui, option types, widgets
 examples/           runnable demos; all but `hello` write a PNG
 assets/             the Ryuko mark and the screenshots on this page
@@ -210,8 +210,9 @@ cargo test --workspace
   accessible to blind users.
 - **Windows first.** Linux and macOS have build paths in `build.rs` and CUI
   supports both, but no one has run Ryuko there yet.
-- **CUI is pinned.** `ryuko-sys/upstream/cui` is CUI 1.5.0. Updating it means
-  replacing that copy deliberately and regenerating the bindings.
+- **CUI is pinned.** `ryuko-sys/upstream/cui` is CUI 1.5.0 at commit
+  `a86276d`. Updating it means replacing that copy deliberately and regenerating
+  the bindings.
 - **One thread.** `App`, `Context` and `Ui` are `!Send` and `!Sync`, because CUI
   is not thread-safe.
 

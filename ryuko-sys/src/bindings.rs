@@ -980,6 +980,7 @@ pub const CUI_FONT_MEDIUM: _bindgen_ty_1 = 1;
 pub const CUI_FONT_DISPLAY: _bindgen_ty_1 = 2;
 pub const CUI_FONT_MONO: _bindgen_ty_1 = 3;
 pub const CUI_FONT_ICONS: _bindgen_ty_1 = 4;
+pub const CUI_FONT_MONO_OPEN: _bindgen_ty_1 = 5;
 pub type _bindgen_ty_1 = ::std::os::raw::c_int;
 unsafe extern "C" {
     pub fn cui_font_load_memory(
