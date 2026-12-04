@@ -112,6 +112,8 @@
   { "id": "gradient-editor", "title": "Gradient editor", "group": "Display", "fn": "gradient_editor", "tags": ["stops", "ramp", "gradient-slider"] },
   { "id": "signature-pad", "title": "Signature pad", "group": "Content", "fn": "signature_pad", "tags": ["canvas", "strokes", "capture"] },
   { "id": "adjusters", "title": "Adjusters", "group": "Forms", "fn": "range_slider", "tags": ["ratio", "ruler", "scrub", "step"] },
+  { "id": "pickers", "title": "Pickers", "group": "Forms", "fn": "control_tile", "tags": ["aspect", "palette", "seed", "speed-dial", "time-dial"] },
+  { "id": "tiles-dial", "title": "Tiles and dial", "group": "Forms", "fn": "control_tile", "tags": ["time-dial", "speed-dial", "toggle"] },
   { "id": "chat-thread", "title": "Chat thread", "group": "Content", "fn": "chat_message", "tags": ["bubbles", "divider", "typing"] },
   { "id": "comment-thread", "title": "Comment thread", "group": "Content", "fn": "comment", "tags": ["replies", "likes", "thread"] },
   { "id": "chat-composer", "title": "Chat composer", "group": "Content", "fn": "chat_composer", "tags": ["attachments", "models", "mic"] },

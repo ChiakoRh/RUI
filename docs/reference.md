@@ -3635,6 +3635,158 @@ pub fn delay(mut self, delay: f32) -> Self
 ```
 Seconds the pointer must rest before the card shows; CUI defaults to 0.45.
 
+## `ryuko::pickers`
+
+### `ControlTileOpts::detail`
+```rust
+pub fn detail(mut self, detail: impl Into<String>) -> Self
+```
+The state line under the label; the default is "On" or "Off".
+
+### `ControlTileOpts::color`
+```rust
+pub fn color(mut self, color: Color) -> Self
+```
+Icon colour; the default follows the tone of the tile.
+
+### `ControlTileOpts::wide`
+```rust
+pub fn wide(mut self, wide: bool) -> Self
+```
+Puts the icon beside the text instead of above it.
+
+### `SpeedDialOpts::icon`
+```rust
+pub fn icon(mut self, icon: impl Into<String>) -> Self
+```
+Icon of the round button.
+
+### `PaletteStripOpts::value`
+```rust
+pub fn value(mut self, value: impl Into<String>) -> Self
+```
+Text at the right of the label.
+
+### `PaletteStripOpts::no_shuffle`
+```rust
+pub fn no_shuffle(mut self, no_shuffle: bool) -> Self
+```
+Drops the shuffle button.
+
+### `PaletteStripOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points; `0.0` keeps the default of 32.
+
+### `Aspect::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+Overrides the "w:h" text drawn under the rectangle.
+
+### `AspectPickerOpts::ratios`
+```rust
+pub fn ratios(mut self, ratios: impl IntoIterator<Item = Aspect>) -> Self
+```
+The choices; the default set is 1:1, 4:5, 3:2, 16:9, 9:16 and 21:9.
+
+### `AspectPickerOpts::custom`
+```rust
+pub fn custom(mut self, custom: bool) -> Self
+```
+Adds a dashed "Custom" choice; selecting it sets `index` to the choice count.
+
+### `AspectPickerOpts::custom_label`
+```rust
+pub fn custom_label(mut self, label: impl Into<String>) -> Self
+```
+Text of the custom choice; the default is "Custom".
+
+### `AspectPickerOpts::base`
+```rust
+pub fn base(mut self, base: i32) -> Self
+```
+Short side in pixels used for the size beside the label; `0` keeps the default of 1080, negative hides the size.
+
+### `AspectPickerOpts::value`
+```rust
+pub fn value(mut self, value: impl Into<String>) -> Self
+```
+Text at the right of the label instead of the size.
+
+### `OptionActionOpts::action_on`
+```rust
+pub fn action_on(mut self, action_on: bool) -> Self
+```
+Shows the action button pressed.
+
+### `OptionActionOpts::value`
+```rust
+pub fn value(mut self, value: impl Into<String>) -> Self
+```
+Text at the right of the label.
+
+### `SeedFieldOpts::value`
+```rust
+pub fn value(mut self, value: impl Into<String>) -> Self
+```
+Text at the right of the label.
+
+### `SeedFieldOpts::random_text`
+```rust
+pub fn random_text(mut self, text: impl Into<String>) -> Self
+```
+The mode word while unlocked; the default is "random".
+
+### `SeedFieldOpts::fixed_text`
+```rust
+pub fn fixed_text(mut self, text: impl Into<String>) -> Self
+```
+The mode word while locked; the default is "fixed".
+
+### `Ui::control_tile`
+```rust
+pub fn control_tile(&mut self, label: &str, on: &mut bool, opts: ControlTileOpts) -> bool
+```
+A large toggle with an icon, a label and a state line.
+
+### `Ui::speed_dial`
+```rust
+pub fn speed_dial( &mut self, id: &str, actions: &[SpeedAction], opts: SpeedDialOpts, ) -> Option<usize>
+```
+A round button that fans out `actions`; returns the chosen index.
+
+### `Ui::time_dial`
+```rust
+pub fn time_dial(&mut self, id: &str, hour: &mut i32, minute: &mut i32, size: f32) -> bool
+```
+A clock face; drag the hand to set the hour, then the minutes.
+
+### `Ui::palette_strip`
+```rust
+pub fn palette_strip( &mut self, label: &str, colors: &mut [Color], locked: &mut [bool], seed: Option<&mut u32>, opts: PaletteStripOpts, ) -> WellEvent
+```
+A joined row of colour swatches; a click locks one and shuffle recolours the unlocked ones. `seed` is the caller's shuffle state.
+
+### `Ui::aspect_picker`
+```rust
+pub fn aspect_picker(&mut self, label: &str, index: &mut i32, opts: AspectPickerOpts) -> bool
+```
+Rectangles of their own proportions, one per choice.
+
+### `Ui::option_action`
+```rust
+pub fn option_action( &mut self, label: &str, items: &[&str], index: &mut i32, icon: &str, opts: OptionActionOpts, ) -> WellEvent
+```
+A compact segmented choice and the icon button of the action it feeds.
+
+### `Ui::seed_field`
+```rust
+pub fn seed_field( &mut self, label: &str, seed: &mut u32, locked: &mut bool, opts: SeedFieldOpts, ) -> WellEvent
+```
+A random seed with a dice to roll a new one and a lock to keep it.
+
 ## `ryuko::presence`
 
 ### `PresencePillOpts::size`

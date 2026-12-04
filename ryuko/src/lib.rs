@@ -27,6 +27,7 @@ mod media;
 mod nav;
 mod nodes;
 mod overlay;
+mod pickers;
 mod presence;
 mod profile;
 mod query;
@@ -121,6 +122,10 @@ pub use nodes::{NodeEditorOpts, NodeEvent, NodeOpts, NodeView, PinOpts};
 pub use overlay::{
     AlertOpts, Command, ConfirmPopoverOpts, HoverCardOpts, MenuItemOpts, MenuOpts, Placement,
     PopoverOpts, SheetOpts, Side, SpotlightOpts, TourAction, TourOpts, TourStep,
+};
+pub use pickers::{
+    Aspect, AspectPickerOpts, ControlTileOpts, OptionActionOpts, PaletteStripOpts, SeedFieldOpts,
+    SpeedAction, SpeedDialOpts,
 };
 pub use presence::{LiveCursorsOpts, LiveUser, PresencePillOpts, PresenceUser};
 pub use profile::{

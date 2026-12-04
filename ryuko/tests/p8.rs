@@ -1,8 +1,9 @@
 use ryuko::{
-    curve_eval, gradient_eval, Color, Context, CurveKey, CurveOpts, DotDisplayOpts, FaderOpts,
-    GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, KnobOpts,
-    LevelMeterOpts, RadialGaugeOpts, RatioSliderOpts, ReadoutOpts, RulerSliderOpts, ScrubOpts,
-    SignatureOpts, StepSliderOpts, Tone,
+    curve_eval, gradient_eval, icons, AspectPickerOpts, Color, Context, ControlTileOpts, CurveKey,
+    CurveOpts, DotDisplayOpts, FaderOpts, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts,
+    GradientStop, KnobOpts, LevelMeterOpts, OptionActionOpts, PaletteStripOpts, RadialGaugeOpts,
+    RatioSliderOpts, ReadoutOpts, RulerSliderOpts, ScrubOpts, SeedFieldOpts, SignatureOpts,
+    SpeedAction, SpeedDialOpts, StepSliderOpts, Tone,
 };
 
 #[test]
@@ -197,4 +198,74 @@ fn p8_adjusters_leave_their_values_alone_without_input() {
     assert!((size - 12.0).abs() < 0.01);
     assert!((blur - 4.0).abs() < 0.01);
     assert_eq!(variations, 2);
+}
+
+#[test]
+fn p8_pickers_leave_their_state_alone_without_input() {
+    let mut ctx = Context::headless(720, 900);
+    ctx.set_reduced_motion(true);
+
+    let mut on = true;
+    let mut aspect = 1_i32;
+    let mut format = 0_i32;
+    let mut seed = 7_u32;
+    let mut locked = false;
+    let mut hour = 9_i32;
+    let mut minute = 30_i32;
+    let mut palette = [
+        Color::rgb(0x0E, 0x9F, 0x6E),
+        Color::rgb(0x38, 0xBD, 0xF8),
+        Color::rgb(0x8B, 0x5C, 0xF6),
+        Color::rgb(0xF5, 0x9E, 0x0B),
+    ];
+    let mut palette_locked = [false; 4];
+    let mut shuffle = 3_u32;
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            assert!(!ui.control_tile(
+                "Grid",
+                &mut on,
+                ControlTileOpts::new().detail("Snap to 8 px"),
+            ));
+            assert_eq!(
+                ui.speed_dial(
+                    "create",
+                    &[SpeedAction::new("Note"), SpeedAction::new("Image")],
+                    SpeedDialOpts::new(),
+                ),
+                None
+            );
+            assert!(!ui.time_dial("clock", &mut hour, &mut minute, 120.0));
+            let event = ui.palette_strip(
+                "palette",
+                &mut palette,
+                &mut palette_locked,
+                Some(&mut shuffle),
+                PaletteStripOpts::new(),
+            );
+            assert!(event.is_empty(), "no swatch was clicked");
+            assert!(!ui.aspect_picker("ratio", &mut aspect, AspectPickerOpts::new().custom(true),));
+            let event = ui.option_action(
+                "save",
+                &["PNG", "JPG"],
+                &mut format,
+                icons::DOWNLOAD,
+                OptionActionOpts::new(),
+            );
+            assert!(event.is_empty(), "no action was clicked");
+            let event = ui.seed_field("seed", &mut seed, &mut locked, SeedFieldOpts::new());
+            assert!(event.is_empty(), "the dice was not rolled");
+        });
+    }
+
+    assert!(on);
+    assert_eq!(aspect, 1);
+    assert_eq!(format, 0);
+    assert_eq!(seed, 7);
+    assert!(!locked);
+    assert_eq!((hour, minute), (9, 30));
+    assert_eq!(shuffle, 3);
+    assert_eq!(palette[0], Color::rgb(0x0E, 0x9F, 0x6E));
+    assert!(palette_locked.iter().all(|locked| !locked));
 }

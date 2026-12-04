@@ -8,38 +8,38 @@
 
 use ryuko::{
     curve_eval, icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts,
-    AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, AvatarOpts, BadgeOpts, BannerOpts,
-    BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant, CalendarEvent, CardStackOpts,
-    CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice,
-    CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts,
-    Context, ContextOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey,
-    CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts,
-    DotDisplayOpts, ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag,
-    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
-    GanttTask, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop,
-    GradientTextOpts, GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
-    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HoldOpts,
-    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
-    KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
-    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
-    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
-    NowPlayingOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
-    ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts,
-    RatioSliderOpts, Reaction, ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts,
-    ResponseActionsOpts, ResultCardOpts, RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts,
-    SegmentedOpts, SelectOpts, Series, Severity, ShortcutRecorderOpts, SignatureOpts, Size,
-    SkeletonGroupOpts, SliderOpts, Source, SpinnerOpts, SplitButtonOpts, StackFrame,
-    StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts,
-    SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
-    TickerOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem,
-    ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan,
-    TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts,
-    VeilOpts, VizItem, VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts,
-    VoiceState, VoiceWaveOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts,
-    REGEX_ICASE, SILENT,
+    AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, Aspect, AspectPickerOpts, AvatarOpts,
+    BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
+    CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep,
+    ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry,
+    CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts,
+    CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, CurveOpts, Date, DateRange,
+    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotDisplayOpts,
+    ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FilterField,
+    FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts, GanttTask, GaugeBand, GaugeStyle,
+    GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts, GradientTrack, GraphEdge,
+    GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
+    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
+    JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts,
+    KvPair, LevelMeterOpts, ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts,
+    MarkdownOpts, MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts,
+    MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView,
+    NowPlaying, NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PinOpts, PipelineJob,
+    PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts, ProgressOpts,
+    PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode,
+    QueryType, RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts,
+    ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts,
+    RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts,
+    Series, Severity, ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts,
+    Source, SpeedAction, SpeedDialOpts, SpinnerOpts, SplitButtonOpts, StackFrame, StackTraceOpts,
+    Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts, SwipeAction,
+    TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem,
+    TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
+    TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Token,
+    Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
+    TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem,
+    VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState,
+    VoiceWaveOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -737,6 +737,18 @@ const DEMOS: &[Demo] = &[
         w: 560,
     },
     Demo {
+        id: "pickers",
+        title: "Pickers",
+        group: "Forms",
+        w: 600,
+    },
+    Demo {
+        id: "tiles-dial",
+        title: "Tiles and dial",
+        group: "Forms",
+        w: 520,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -934,6 +946,16 @@ struct State {
     ruler_size: f32,
     blur: f32,
     variations: i32,
+    tile_on: bool,
+    aspect_pick: i32,
+    save_format: i32,
+    seed: u32,
+    seed_locked: bool,
+    palette: [Color; 5],
+    palette_locked: [bool; 5],
+    palette_seed: u32,
+    dial_hour: i32,
+    dial_minute: i32,
 }
 
 impl State {
@@ -1328,6 +1350,22 @@ impl State {
             ruler_size: 12.0,
             blur: 4.0,
             variations: 2,
+            tile_on: true,
+            aspect_pick: 2,
+            save_format: 0,
+            seed: 7,
+            seed_locked: false,
+            palette: [
+                Color::rgb(0x0E, 0x9F, 0x6E),
+                Color::rgb(0x38, 0xBD, 0xF8),
+                Color::rgb(0x8B, 0x5C, 0xF6),
+                Color::rgb(0xF5, 0x9E, 0x0B),
+                Color::rgb(0xEF, 0x44, 0x44),
+            ],
+            palette_locked: [false; 5],
+            palette_seed: 11,
+            dial_hour: 9,
+            dial_minute: 30,
         }
     }
 }
@@ -3338,6 +3376,58 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 10000.0,
                 None,
                 GradientSliderOpts::new().track(GradientTrack::Temperature),
+            );
+        }
+        "pickers" => {
+            ui.aspect_picker(
+                "ASPECT RATIO",
+                &mut state.aspect_pick,
+                AspectPickerOpts::new()
+                    .ratios([Aspect::new(1, 1), Aspect::new(3, 2), Aspect::new(16, 9)])
+                    .custom(true),
+            );
+            ui.option_action(
+                "SAVE AS",
+                &["PNG", "JPG", "WebP"],
+                &mut state.save_format,
+                icons::DOWNLOAD,
+                OptionActionOpts::new().tooltip("Download"),
+            );
+            let same_every_run = state.seed_locked;
+            ui.seed_field(
+                "SEED",
+                &mut state.seed,
+                &mut state.seed_locked,
+                SeedFieldOpts::new().value(if same_every_run {
+                    "Same image every run"
+                } else {
+                    "Random each run"
+                }),
+            );
+            ui.palette_strip(
+                "PALETTE",
+                &mut state.palette,
+                &mut state.palette_locked,
+                Some(&mut state.palette_seed),
+                PaletteStripOpts::new().value("Click a swatch to lock it"),
+            );
+        }
+        "tiles-dial" => {
+            ui.control_tile(
+                "Grid",
+                &mut state.tile_on,
+                ControlTileOpts::new()
+                    .icon(icons::GRID_3X3)
+                    .detail("Snap to 8 px"),
+            );
+            ui.time_dial("clock", &mut state.dial_hour, &mut state.dial_minute, 180.0);
+            ui.speed_dial(
+                "create",
+                &[
+                    SpeedAction::new("Note").icon(icons::FILE_TEXT),
+                    SpeedAction::new("Image").icon(icons::IMAGE),
+                ],
+                SpeedDialOpts::new().icon(icons::PLUS).tooltip("Create"),
             );
         }
         "adjusters" => {
