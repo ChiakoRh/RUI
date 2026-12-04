@@ -10,38 +10,40 @@ use ryuko::{
     curve_eval, icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts,
     AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, Aspect, AspectPickerOpts, AvatarOpts,
     BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CalendarEvent, Candle, CandlestickOpts, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts,
-    CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts,
-    CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts,
-    CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, CurveOpts, Date, DateRange,
-    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotChartOpts,
-    DotDisplayOpts, DotSeries, ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag,
-    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
-    GanttTask, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop,
-    GradientTextOpts, GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
-    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HistogramSeries,
-    HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts,
-    Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
-    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
-    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
-    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
-    NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PinOpts, PipelineJob, PipelineOpts,
-    PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts, ProgressOpts, PromptSuggestion,
-    PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType,
-    RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts, ReasoningOpts,
-    RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts, RulerSliderOpts,
-    ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts, Series,
-    Severity, ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts, Source,
-    SpeedAction, SpeedDialOpts, SpinnerOpts, SplitBarOpts, SplitButtonOpts, StackFrame,
+    CalendarEvent, Candle, CandlestickOpts, CanvasControlsOpts, CanvasToggle, CardStackOpts,
+    CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice,
+    CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts,
+    Context, ContextOpts, ControlTileOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts,
+    CurveKey, CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts,
+    DockspaceOpts, DotChartOpts, DotDisplayOpts, DotSeries, EventTrackOpts, ExpandableCardOpts,
+    ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FilterField, FlameOpts,
+    FlameSpan, FlameView, Format, FormatBarOpts, FunnelOpts, GanttOpts, GanttTask, GaugeBand,
+    GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts, GradientTrack,
+    GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange,
+    HexSelection, HexViewOpts, HistogramOpts, HistogramSeries, HoldOpts, HttpMethod,
+    InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo,
+    KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts, ListItemOpts,
+    LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts,
+    Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts, MonthEvent, MultiSelectOpts,
+    NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying, NowPlayingOpts, OptionActionOpts,
+    PaletteStripOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
+    ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
+    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts,
+    RatioSliderOpts, Reaction, ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts,
+    ResponseActionsOpts, ResultCardOpts, RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts,
+    SeedFieldOpts, SegmentedOpts, SelectOpts, SelectionAction, SelectionBarOpts, SelectionRingOpts,
+    Series, Severity, ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts,
+    Source, SpeedAction, SpeedDialOpts, SpinnerOpts, SplitBarOpts, SplitButtonOpts, StackFrame,
     StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts,
     SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
-    TickerOpts, TimeHistogramOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack,
-    TimelineView, TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker,
-    TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState,
-    TreemapOpts, Ui, UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem, VoiceNote,
-    VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts,
-    WaffleOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
+    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, TextStyle, Texture, ThemeMode,
+    TickerItem, TickerOpts, TimeHistogramOpts, TimeOpts, TimelineClip, TimelineEditorOpts,
+    TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink,
+    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
+    TreeTableState, TreemapOpts, Ui, UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem,
+    VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState,
+    VoiceWaveOpts, WaffleOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts,
+    REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -775,6 +777,24 @@ const DEMOS: &[Demo] = &[
         w: 600,
     },
     Demo {
+        id: "event-track",
+        title: "Event track",
+        group: "Charts",
+        w: 680,
+    },
+    Demo {
+        id: "format-bar",
+        title: "Format bar",
+        group: "Display",
+        w: 560,
+    },
+    Demo {
+        id: "canvas-chrome",
+        title: "Canvas controls",
+        group: "Display",
+        w: 600,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -982,6 +1002,15 @@ struct State {
     palette_seed: u32,
     dial_hour: i32,
     dial_minute: i32,
+    track_times: [f64; 16],
+    track_count: usize,
+    track_selected: i32,
+    format: Format,
+    format_link: bool,
+    canvas_view: NodeView,
+    canvas_grid: bool,
+    canvas_snaps: bool,
+    selected_rows: [bool; 4],
 }
 
 impl State {
@@ -1392,6 +1421,20 @@ impl State {
             palette_seed: 11,
             dial_hour: 9,
             dial_minute: 30,
+            track_times: [0.5, 2.25, 5.0, 8.5, 12.0, 15.75, 19.0, 21.5, 0.0, 0.0, 0.0, 0.0,
+                0.0, 0.0, 0.0, 0.0],
+            track_count: 8,
+            track_selected: -1,
+            format: Format::default(),
+            format_link: false,
+            canvas_view: NodeView {
+                x: 0.0,
+                y: 0.0,
+                zoom: 1.0,
+            },
+            canvas_grid: true,
+            canvas_snaps: false,
+            selected_rows: [true, true, false, false],
         }
     }
 }
@@ -3436,6 +3479,103 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 &mut state.palette_locked,
                 Some(&mut state.palette_seed),
                 PaletteStripOpts::new().value("Click a swatch to lock it"),
+            );
+        }
+        "event-track" => {
+            let count = state.track_count as i32;
+            ui.text(&format!("{count} markers on the day"));
+            let track = ui.event_track(
+                "events",
+                &mut state.track_times,
+                &mut state.track_count,
+                Some(&mut state.track_selected),
+                EventTrackOpts::new()
+                    .width(Size::Fill)
+                    .step(0.25)
+                    .range(0.0, 24.0)
+                    .format("%.0f:00"),
+            );
+            if track.changed {
+                ui.text("the track changed this frame");
+            }
+        }
+        "format-bar" => {
+            ui.boxed(BoxOpts::new().width(Size::Fill).pad(12.0), |ui| {
+                ui.heading("Release notes", 3);
+                ui.secondary("Select a line and the bar edits its weight, colour and list.");
+                ui.muted("The bar follows the selection, never the whole page.");
+            });
+            let event = ui.format_bar(
+                "format",
+                &mut state.format,
+                FormatBarOpts::new()
+                    .styles([
+                        TextStyle::new("Title").size(32.0).preview_size(20.0),
+                        TextStyle::new("Body").size(16.0).preview_size(16.0),
+                    ])
+                    .footer("Text options")
+                    .footer_keys("Ctrl Alt 0"),
+            );
+            if event.changed {
+                state.format_link = state.format.link;
+            }
+            ui.secondary(if state.format.bold {
+                "the selection is bold"
+            } else {
+                "the selection is plain"
+            });
+        }
+        "canvas-chrome" => {
+            ui.boxed(
+                BoxOpts::new()
+                    .width(Size::Px(520.0))
+                    .height(Size::Px(220.0))
+                    .bg(Color::rgb(0x14, 0x14, 0x16))
+                    .radius(12.0)
+                    .pad(16.0),
+                |ui| {
+                    ui.muted("a canvas with three nodes");
+                    ui.gap(6.0);
+                    ui.secondary("the rail floats over it");
+                },
+            );
+            let event = ui.canvas_controls(
+                "zoom",
+                &mut state.canvas_view,
+                CanvasControlsOpts::new()
+                    .steps([0.5, 1.0, 2.0])
+                    .content(0.0, 0.0, 280.0, 220.0)
+                    .toggles([
+                        CanvasToggle::new(&mut state.canvas_grid)
+                            .icon(icons::GRID_3X3)
+                            .label("Grid"),
+                        CanvasToggle::new(&mut state.canvas_snaps)
+                            .icon(icons::MOVE)
+                            .label("Snap"),
+                    ]),
+            );
+            if event.fit {
+                state.canvas_view.zoom = 1.0;
+            }
+            let actions = [
+                SelectionAction::new("Copy").icon(icons::COPY),
+                SelectionAction::new("Delete")
+                    .icon(icons::TRASH_2)
+                    .tone(Tone::Danger),
+            ];
+            let picked = ui.selection_bar(
+                "selection",
+                2,
+                &actions,
+                Some(&mut state.selected_rows),
+                SelectionBarOpts::new(),
+            );
+            if picked.cleared {
+                state.selected_rows = [false; 4];
+            }
+            ui.selection_ring(
+                Color::rgb(0x8B, 0x5C, 0xF6),
+                SelectionRingOpts::new().name("Ada").radius(12.0),
             );
         }
         "waffle-split" => {

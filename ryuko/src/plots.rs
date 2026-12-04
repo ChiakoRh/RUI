@@ -24,7 +24,7 @@ pub enum AxisUnits {
 }
 
 impl AxisUnits {
-    fn raw(self) -> sys::cui_axis_units {
+    pub(crate) fn raw(self) -> sys::cui_axis_units {
         match self {
             AxisUnits::Number => sys::cui_axis_units_CUI_AXIS_NUMBER,
             AxisUnits::Hours => sys::cui_axis_units_CUI_AXIS_HOURS,

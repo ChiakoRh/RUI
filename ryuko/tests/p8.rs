@@ -1,11 +1,13 @@
 use ryuko::{
-    curve_eval, gradient_eval, icons, AspectPickerOpts, Candle, CandlestickOpts, Color, Context,
-    ControlTileOpts, CurveKey, CurveOpts, Date, DotChartOpts, DotDisplayOpts, DotSeries, FaderOpts,
+    curve_eval, gradient_eval, icons, AspectPickerOpts, ButtonOpts, Candle, CandlestickOpts,
+    CanvasControlsOpts, CanvasToggle, Color, Context, ControlTileOpts, CurveKey, CurveOpts, Date,
+    DotChartOpts, DotDisplayOpts, DotSeries, EventTrackOpts, FaderOpts, Format, FormatBarOpts,
     GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, HistogramSeries,
-    KnobOpts, LevelMeterOpts, OptionActionOpts, PaletteStripOpts, RadialGaugeOpts, RatioSliderOpts,
-    ReadoutOpts, RulerSliderOpts, ScrubOpts, SeedFieldOpts, SignatureOpts, SpeedAction,
-    SpeedDialOpts, SplitBarOpts, StepSliderOpts, TimeHistogramOpts, Tone, UptimeOpts,
-    UptimeService, VizItem, WaffleOpts,
+    KnobOpts, LevelMeterOpts, NodeView, OptionActionOpts, PaletteStripOpts, RadialGaugeOpts,
+    RatioSliderOpts, ReadoutOpts, RulerSliderOpts, ScrubOpts, SeedFieldOpts, SelectionAction,
+    SelectionBarOpts, SelectionRingOpts, SignatureOpts, SpeedAction, SpeedDialOpts, SplitBarOpts,
+    StepSliderOpts, TextStyle, TimeHistogramOpts, Tone, UptimeOpts, UptimeService, VizItem,
+    WaffleOpts,
 };
 
 #[test]
@@ -330,4 +332,76 @@ fn p8_plots_leave_their_arrays_alone_without_input() {
     }
 
     assert_eq!((sel_start, sel_end), (0.0, 0.0));
+}
+
+#[test]
+fn p8_canvas_chrome_leaves_the_caller_state_alone_without_input() {
+    let mut ctx = Context::headless(720, 900);
+    ctx.set_reduced_motion(true);
+
+    let mut times = [10.0_f64, 20.0, 30.0, 40.0, 50.0, 60.0];
+    let mut count = 4_usize;
+    let mut selected = -1_i32;
+    let mut format = Format::default();
+    let mut view = NodeView {
+        x: 0.0,
+        y: 0.0,
+        zoom: 1.0,
+    };
+    let mut grid_on = true;
+    let mut picked = [false; 3];
+    let actions = [SelectionAction::new("Copy"), SelectionAction::new("Delete")];
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            let track = ui.event_track(
+                "events",
+                &mut times,
+                &mut count,
+                Some(&mut selected),
+                EventTrackOpts::new().step(1.0).range(0.0, 60.0),
+            );
+            assert!(!track.changed);
+            assert_eq!(track.selected, None);
+            assert!(!track.dragging);
+
+            let bar = ui.format_bar(
+                "format",
+                &mut format,
+                FormatBarOpts::new().styles([TextStyle::new("Body").size(16.0)]),
+            );
+            assert!(!bar.changed && !bar.link && !bar.delete && !bar.more);
+
+            ui.button("Canvas", ButtonOpts::new());
+            let event = ui.canvas_controls(
+                "zoom",
+                &mut view,
+                CanvasControlsOpts::new().toggles([CanvasToggle::new(&mut grid_on)
+                    .icon(icons::GRID_3X3)
+                    .label("Grid")]),
+            );
+            assert!(!event.zoomed && !event.fit && !event.toggled);
+            ui.selection_ring(
+                Color::rgb(0x38, 0xBD, 0xF8),
+                SelectionRingOpts::new().name("Ada"),
+            );
+            let picked_bar = ui.selection_bar(
+                "bar",
+                2,
+                &actions,
+                Some(&mut picked),
+                SelectionBarOpts::new(),
+            );
+            assert_eq!(picked_bar.action, None);
+            assert!(!picked_bar.cleared);
+        });
+    }
+
+    assert_eq!(count, 4);
+    assert_eq!(selected, -1);
+    assert_eq!(times, [10.0, 20.0, 30.0, 40.0, 50.0, 60.0]);
+    assert_eq!(view.zoom, 1.0);
+    assert!(grid_on);
+    assert!(picked.iter().all(|picked| !picked));
+    assert!(!format.bold);
 }

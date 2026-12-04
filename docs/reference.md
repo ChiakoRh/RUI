@@ -553,6 +553,182 @@ pub fn canvas<F: FnMut(&mut Canvas) + 'static>( &mut self, id: &str, width: Size
 ```
 A box of the given size that the closure paints. The closure runs when the frame renders, so it may be called after `canvas` returns.
 
+## `ryuko::canvas_chrome`
+
+### `EventTrackOpts::step`
+```rust
+pub fn step(mut self, step: f64) -> Self
+```
+Events snap to multiples of this from `min`; `0.0` does not snap.
+
+### `EventTrackOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+Labels with `AxisUnits::Number`; the default is `"%g"`.
+
+### `EventTrackOpts::label_step`
+```rust
+pub fn label_step(mut self, label_step: f64) -> Self
+```
+Spacing of the axis labels; `0.0` picks one that fits.
+
+### `EventTrackOpts::no_add`
+```rust
+pub fn no_add(mut self, no_add: bool) -> Self
+```
+Clicks and Enter do not add events.
+
+### `EventTrackOpts::no_remove`
+```rust
+pub fn no_remove(mut self, no_remove: bool) -> Self
+```
+Double-clicks and Delete do not remove events.
+
+### `EventTrackOpts::no_axis`
+```rust
+pub fn no_axis(mut self, no_axis: bool) -> Self
+```
+Hides the axis labels under the dots.
+
+### `EventTrackOpts::range`
+```rust
+pub fn range(mut self, min: f64, max: f64) -> Self
+```
+The time range the track covers.
+
+### `TextStyle::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+The size it sets in the document, shown in the readout.
+
+### `TextStyle::preview_size`
+```rust
+pub fn preview_size(mut self, preview_size: f32) -> Self
+```
+The size of its name in the menu, in points.
+
+### `FormatBarOpts::styles`
+```rust
+pub fn styles(mut self, styles: impl IntoIterator<Item = TextStyle>) -> Self
+```
+The styles of the menu; empty keeps Header, Title, Subtitle and Normal text.
+
+### `FormatBarOpts::colors`
+```rust
+pub fn colors(mut self, colors: impl IntoIterator<Item = Tone>) -> Self
+```
+The colour grid; empty keeps eight tones, the text colour first.
+
+### `FormatBarOpts::footer`
+```rust
+pub fn footer(mut self, footer: impl Into<String>) -> Self
+```
+A muted line under the styles; the default is "Text options".
+
+### `FormatBarOpts::footer_keys`
+```rust
+pub fn footer_keys(mut self, keys: impl Into<String>) -> Self
+```
+Keycaps beside the footer; the default is "Ctrl Alt 0".
+
+### `CanvasToggle::new`
+```rust
+pub fn new(on: &'a mut bool) -> Self
+```
+`on` is flipped on click and shown pressed while true.
+
+### `CanvasToggle::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+The tooltip.
+
+### `CanvasControlsOpts::steps`
+```rust
+pub fn steps(mut self, steps: impl IntoIterator<Item = f32>) -> Self
+```
+Zoom presets, ascending; empty keeps 25% to 400%.
+
+### `CanvasControlsOpts::content`
+```rust
+pub fn content(mut self, x: f32, y: f32, w: f32, h: f32) -> Self
+```
+The content's bounds in canvas points, as `(x, y, w, h)`, for fit.
+
+### `CanvasControlsOpts::no_fit`
+```rust
+pub fn no_fit(mut self, no_fit: bool) -> Self
+```
+Leaves out the fit button.
+
+### `CanvasControlsOpts::start_side`
+```rust
+pub fn start_side(mut self, start_side: bool) -> Self
+```
+Puts the rail at the start edge.
+
+### `SelectionRingOpts::name`
+```rust
+pub fn name(mut self, name: impl Into<String>) -> Self
+```
+A small flag at the top end corner.
+
+### `SelectionRingOpts::radius`
+```rust
+pub fn radius(mut self, radius: f32) -> Self
+```
+Corner radius; `0.0` follows the component's corners.
+
+### `SelectionAction::tone`
+```rust
+pub fn tone(mut self, tone: Tone) -> Self
+```
+`Tone::Danger` for a destructive action.
+
+### `SelectionBarOpts::count_format`
+```rust
+pub fn count_format(mut self, format: impl Into<String>) -> Self
+```
+The default is `"%d selected"`.
+
+### `SelectionBarOpts::no_escape`
+```rust
+pub fn no_escape(mut self, no_escape: bool) -> Self
+```
+Esc no longer clears the selection.
+
+### `Ui::event_track`
+```rust
+pub fn event_track( &mut self, id: &str, times: &mut [f64], count: &mut usize, selected: Option<&mut i32>, opts: EventTrackOpts, ) -> EventTrackResult
+```
+Moments on a time axis that drag along it; the track keeps `times` sorted and never grows it past its length.
+
+### `Ui::format_bar`
+```rust
+pub fn format_bar( &mut self, id: &str, format: &mut Format, opts: FormatBarOpts, ) -> FormatEvent
+```
+A floating bar that edits the format of a text selection.
+
+### `Ui::canvas_controls`
+```rust
+pub fn canvas_controls( &mut self, id: &str, view: &mut NodeView, mut opts: CanvasControlsOpts<'_>, ) -> CanvasEvent
+```
+A floating rail of zoom controls over the previous component.
+
+### `Ui::selection_ring`
+```rust
+pub fn selection_ring(&mut self, color: Color, opts: SelectionRingOpts)
+```
+A ring in someone's colour around the previous component.
+
+### `Ui::selection_bar`
+```rust
+pub fn selection_bar( &mut self, id: &str, count: i32, actions: &[SelectionAction], selected: Option<&mut [bool]>, opts: SelectionBarOpts, ) -> SelectionBarResult
+```
+A floating bar under the previous component while something is selected.
+
 ## `ryuko::charts`
 
 ### `Series::name`

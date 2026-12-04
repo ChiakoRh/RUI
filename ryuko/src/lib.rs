@@ -6,6 +6,7 @@ mod app;
 mod arena;
 mod calendars;
 mod canvas;
+mod canvas_chrome;
 mod charts;
 mod chat;
 mod chrome;
@@ -57,6 +58,11 @@ pub use calendars::{
     CalendarEvent, MonthCalendarOpts, MonthCalendarResult, MonthEvent, WeekCalendarOpts,
 };
 pub use canvas::{Canvas, CanvasOpts, CanvasResult, Color, Token};
+pub use canvas_chrome::{
+    CanvasControlsOpts, CanvasEvent, CanvasToggle, EventTrackOpts, EventTrackResult, Format,
+    FormatAlign, FormatBarOpts, FormatEvent, FormatList, SelectionAction, SelectionBarOpts,
+    SelectionBarResult, SelectionRingOpts, TextStyle,
+};
 pub use charts::{AnnotationKind, ChartAnnotation, ChartOpts, Series};
 pub use chat::{ChatOpts, CommentOpts, CommentResult, ComposerEvent, ComposerOpts, Model};
 pub use chrome::{
