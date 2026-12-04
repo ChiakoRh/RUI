@@ -8,7 +8,7 @@ pointer and the keyboard, and draws it.
 
 ```toml
 [dependencies]
-ryuko = "0.1"
+ryuko = "0.3"
 ```
 
 - Rust 1.75 or newer.

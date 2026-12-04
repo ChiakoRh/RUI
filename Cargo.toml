@@ -3,11 +3,11 @@ resolver = "2"
 members = ["ryuko-sys", "ryuko", "examples"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 rust-version = "1.75"
 
 [workspace.dependencies]
-ryuko-sys = { path = "ryuko-sys", version = "0.2.0" }
-ryuko = { path = "ryuko", version = "0.2.0" }
+ryuko-sys = { path = "ryuko-sys", version = "0.3.0" }
+ryuko = { path = "ryuko", version = "0.3.0" }

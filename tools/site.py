@@ -300,7 +300,7 @@ def build_catalog() -> dict:
     ]
 
     return {
-        "version": "0.1.0",
+        "version": "0.3.0",
         "reference": ref_sections,
         "categories": categories,
         "items": items,

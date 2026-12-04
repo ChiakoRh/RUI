@@ -3,7 +3,7 @@
 All notable changes to Ryuko. The format follows Keep a Changelog; versions use
 semantic versioning.
 
-## Unreleased
+## 0.3.0 - 2026-12-04
 
 ### Added
 
@@ -21,7 +21,7 @@ semantic versioning.
 - `Canvas::text_font` draws text in any font role.
 - `FontRole::MonoOpen`, the sixth embedded role.
 
-### Added (tools and tests)
+### Tools and tests
 
 - `tools/build_fonts.py`, `tools/gen_emoji.py`, `tools/gen_bidi.py`,
   `tools/gen_joining.py`, `tools/check_shape_size.py` and `tools/check_site.py`.
