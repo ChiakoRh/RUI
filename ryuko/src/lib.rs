@@ -28,6 +28,7 @@ mod nav;
 mod nodes;
 mod overlay;
 mod pickers;
+mod plots;
 mod presence;
 mod profile;
 mod query;
@@ -126,6 +127,11 @@ pub use overlay::{
 pub use pickers::{
     Aspect, AspectPickerOpts, ControlTileOpts, OptionActionOpts, PaletteStripOpts, SeedFieldOpts,
     SpeedAction, SpeedDialOpts,
+};
+pub use plots::{
+    AxisUnits, Candle, CandlestickOpts, DotChartOpts, DotChartResult, DotSeries, HistogramSeries,
+    SplitBarOpts, TimeHistogramOpts, TimeHistogramResult, UptimeOpts, UptimeResult, UptimeService,
+    WaffleOpts,
 };
 pub use presence::{LiveCursorsOpts, LiveUser, PresencePillOpts, PresenceUser};
 pub use profile::{

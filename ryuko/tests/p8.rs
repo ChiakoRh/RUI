@@ -1,9 +1,11 @@
 use ryuko::{
-    curve_eval, gradient_eval, icons, AspectPickerOpts, Color, Context, ControlTileOpts, CurveKey,
-    CurveOpts, DotDisplayOpts, FaderOpts, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts,
-    GradientStop, KnobOpts, LevelMeterOpts, OptionActionOpts, PaletteStripOpts, RadialGaugeOpts,
-    RatioSliderOpts, ReadoutOpts, RulerSliderOpts, ScrubOpts, SeedFieldOpts, SignatureOpts,
-    SpeedAction, SpeedDialOpts, StepSliderOpts, Tone,
+    curve_eval, gradient_eval, icons, AspectPickerOpts, Candle, CandlestickOpts, Color, Context,
+    ControlTileOpts, CurveKey, CurveOpts, Date, DotChartOpts, DotDisplayOpts, DotSeries, FaderOpts,
+    GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, HistogramSeries,
+    KnobOpts, LevelMeterOpts, OptionActionOpts, PaletteStripOpts, RadialGaugeOpts, RatioSliderOpts,
+    ReadoutOpts, RulerSliderOpts, ScrubOpts, SeedFieldOpts, SignatureOpts, SpeedAction,
+    SpeedDialOpts, SplitBarOpts, StepSliderOpts, TimeHistogramOpts, Tone, UptimeOpts,
+    UptimeService, VizItem, WaffleOpts,
 };
 
 #[test]
@@ -268,4 +270,64 @@ fn p8_pickers_leave_their_state_alone_without_input() {
     assert_eq!(shuffle, 3);
     assert_eq!(palette[0], Color::rgb(0x0E, 0x9F, 0x6E));
     assert!(palette_locked.iter().all(|locked| !locked));
+}
+
+#[test]
+fn p8_plots_leave_their_arrays_alone_without_input() {
+    let mut ctx = Context::headless(720, 900);
+    ctx.set_reduced_motion(true);
+
+    let items = [VizItem::new("Passing", 72.0), VizItem::new("Failing", 28.0)];
+    let candles = [
+        Candle::new(10.0, 12.0, 9.5, 11.5).volume(120.0),
+        Candle::new(11.5, 13.0, 11.0, 12.4).volume(90.0),
+        Candle::new(12.4, 12.8, 10.2, 10.6).volume(140.0),
+        Candle::new(10.6, 11.9, 10.1, 11.7).volume(80.0),
+    ];
+    let dots = [1.0, 3.0, 2.0, 4.0];
+    let counts = [3.0, 5.0, 2.0];
+    let days = [1.0, 0.99, 0.5, -1.0];
+    let mut sel_start = 0.0_f64;
+    let mut sel_end = 0.0_f64;
+
+    for _ in 0..2 {
+        ctx.frame(0.016, |ui| {
+            assert_eq!(ui.waffle("waffle", &items, WaffleOpts::new()), None);
+            assert_eq!(ui.split_bar("split", &items, SplitBarOpts::new()), None);
+            assert_eq!(
+                ui.candlestick(
+                    "prices",
+                    &candles,
+                    CandlestickOpts::new().labels(["Mon", "Tue", "Wed", "Thu"]),
+                ),
+                None
+            );
+            let dot = ui.dot_chart(
+                "dots",
+                &[DotSeries::new(&dots)],
+                dots.len(),
+                DotChartOpts::new(),
+            );
+            assert_eq!(dot.hovered, None);
+            assert!(!dot.clicked);
+            let hist = ui.time_histogram(
+                "hist",
+                &[HistogramSeries::new(&counts)],
+                &mut sel_start,
+                &mut sel_end,
+                TimeHistogramOpts::new().start(0.0).bucket_seconds(60.0),
+            );
+            assert!(!hist.selection_changed);
+            assert_eq!(hist.hovered, None);
+            let uptime = ui.uptime(
+                "status",
+                &[UptimeService::new(&days).name("API")],
+                UptimeOpts::new().last_day(Date::new(2026, 12, 4)),
+            );
+            assert_eq!(uptime.service, None);
+            assert_eq!(uptime.day, None);
+        });
+    }
+
+    assert_eq!((sel_start, sel_end), (0.0, 0.0));
 }

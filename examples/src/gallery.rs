@@ -10,36 +10,38 @@ use ryuko::{
     curve_eval, icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts,
     AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, Aspect, AspectPickerOpts, AvatarOpts,
     BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CalendarEvent, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep,
-    ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry,
-    CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts,
+    CalendarEvent, Candle, CandlestickOpts, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts,
+    CheckOpts, CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts,
+    CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts,
     CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, CurveOpts, Date, DateRange,
-    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotDisplayOpts,
-    ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FilterField,
-    FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts, GanttTask, GaugeBand, GaugeStyle,
-    GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts, GradientTrack, GraphEdge,
-    GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
-    HexViewOpts, HistogramOpts, HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts,
-    JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts,
-    KvPair, LevelMeterOpts, ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts,
-    MarkdownOpts, MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts,
-    MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView,
-    NowPlaying, NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PinOpts, PipelineJob,
-    PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts, ProgressOpts,
-    PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode,
-    QueryType, RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts,
-    ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts,
-    RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts,
-    Series, Severity, ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts,
-    Source, SpeedAction, SpeedDialOpts, SpinnerOpts, SplitButtonOpts, StackFrame, StackTraceOpts,
-    Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts, SwipeAction,
-    TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem,
-    TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem, TickerOpts, TimeOpts,
-    TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Token,
-    Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView,
-    TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui, UserMenuOpts, VeilOpts, VizItem,
-    VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState,
-    VoiceWaveOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
+    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotChartOpts,
+    DotDisplayOpts, DotSeries, ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag,
+    FeatureFlagsOpts, FilterField, FlameOpts, FlameSpan, FlameView, FunnelOpts, GanttOpts,
+    GanttTask, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop,
+    GradientTextOpts, GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
+    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HistogramSeries,
+    HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts,
+    Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
+    ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
+    MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
+    MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
+    NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PinOpts, PipelineJob, PipelineOpts,
+    PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts, ProgressOpts, PromptSuggestion,
+    PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode, QueryType,
+    RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts, ReasoningOpts,
+    RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts, RulerSliderOpts,
+    ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts, Series,
+    Severity, ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts, Source,
+    SpeedAction, SpeedDialOpts, SpinnerOpts, SplitBarOpts, SplitButtonOpts, StackFrame,
+    StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts,
+    SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
+    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, Texture, ThemeMode, TickerItem,
+    TickerOpts, TimeHistogramOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack,
+    TimelineView, TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker,
+    TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState,
+    TreemapOpts, Ui, UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem, VoiceNote,
+    VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts,
+    WaffleOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -747,6 +749,30 @@ const DEMOS: &[Demo] = &[
         title: "Tiles and dial",
         group: "Forms",
         w: 520,
+    },
+    Demo {
+        id: "waffle-split",
+        title: "Waffle and split bar",
+        group: "Charts",
+        w: 480,
+    },
+    Demo {
+        id: "candlestick",
+        title: "Candlestick",
+        group: "Charts",
+        w: 720,
+    },
+    Demo {
+        id: "dot-chart",
+        title: "Dot chart and histogram",
+        group: "Charts",
+        w: 640,
+    },
+    Demo {
+        id: "uptime",
+        title: "Uptime board",
+        group: "Charts",
+        w: 600,
     },
     Demo {
         id: "agent-plan",
@@ -3410,6 +3436,84 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 &mut state.palette_locked,
                 Some(&mut state.palette_seed),
                 PaletteStripOpts::new().value("Click a swatch to lock it"),
+            );
+        }
+        "waffle-split" => {
+            let share = [
+                VizItem::new("Shipped", 68.0),
+                VizItem::new("In review", 22.0),
+                VizItem::new("Blocked", 10.0),
+            ];
+            ui.waffle("waffle", &share, WaffleOpts::new().cell(16.0));
+            ui.split_bar("split", &share, SplitBarOpts::new().height(18.0));
+        }
+        "candlestick" => {
+            let candles = [
+                Candle::new(96.0, 101.0, 94.0, 99.0).volume(120.0),
+                Candle::new(99.0, 104.0, 97.0, 102.0).volume(98.0),
+                Candle::new(102.0, 103.0, 96.0, 97.5).volume(141.0),
+                Candle::new(97.5, 100.5, 95.0, 100.0).volume(87.0),
+                Candle::new(100.0, 108.0, 99.0, 106.0).volume(160.0),
+                Candle::new(106.0, 107.5, 101.0, 102.5).volume(112.0),
+                Candle::new(102.5, 105.0, 100.0, 104.5).volume(76.0),
+                Candle::new(104.5, 112.0, 104.0, 110.5).volume(173.0),
+                Candle::new(110.5, 113.0, 108.0, 109.0).volume(95.0),
+                Candle::new(109.0, 111.0, 103.0, 104.0).volume(128.0),
+                Candle::new(104.0, 109.5, 103.5, 108.5).volume(104.0),
+                Candle::new(108.5, 115.0, 108.0, 114.0).volume(152.0),
+            ];
+            let labels = [
+                "Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6", "Dec 7", "Dec 8", "Dec 9",
+                "Dec 10", "Dec 11", "Dec 12",
+            ];
+            ui.candlestick(
+                "prices",
+                &candles,
+                CandlestickOpts::new()
+                    .height(300.0)
+                    .labels(labels)
+                    .format("$%.0f"),
+            );
+        }
+        "dot-chart" => {
+            let traffic = [4.0, 6.0, 3.0, 8.0, 5.0, 9.0, 2.0, 6.0, 7.0, 4.0, 8.0, 5.0];
+            ui.dot_chart(
+                "traffic",
+                &[DotSeries::new(&traffic).name("Requests")],
+                traffic.len(),
+                DotChartOpts::new()
+                    .height(170.0)
+                    .x_range(0.0, 11.0)
+                    .unit("k"),
+            );
+            let buckets = [12.0, 30.0, 18.0, 44.0, 26.0, 52.0];
+            let mut sel_start = 0.0;
+            let mut sel_end = 0.0;
+            ui.time_histogram(
+                "logs",
+                &[HistogramSeries::new(&buckets)
+                    .name("Errors")
+                    .tone(Tone::Danger)],
+                &mut sel_start,
+                &mut sel_end,
+                TimeHistogramOpts::new()
+                    .height(140.0)
+                    .start(1_700_000_000.0)
+                    .bucket_seconds(3600.0),
+            );
+        }
+        "uptime" => {
+            let api = [1.0, 1.0, 0.99, 1.0, 0.94, 1.0, 1.0, 0.98, 1.0, 1.0];
+            let web = [1.0, 0.97, 1.0, 1.0, 1.0, 0.88, 1.0, 1.0, 0.99, 1.0];
+            let workers = [1.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 1.0, 1.0, 0.91];
+            ui.uptime(
+                "status",
+                &[
+                    UptimeService::new(&api).name("API"),
+                    UptimeService::new(&web).name("Web"),
+                    UptimeService::new(&workers).name("Workers"),
+                ],
+                UptimeOpts::new().last_day(Date::new(2026, 12, 4)),
             );
         }
         "tiles-dial" => {

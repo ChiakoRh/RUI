@@ -3787,6 +3787,188 @@ pub fn seed_field( &mut self, label: &str, seed: &mut u32, locked: &mut bool, op
 ```
 A random seed with a dice to roll a new one and a lock to keep it.
 
+## `ryuko::plots`
+
+### `WaffleOpts::cell`
+```rust
+pub fn cell(mut self, cell: f32) -> Self
+```
+Size of a square in points; `0.0` keeps the default of 18.
+
+### `WaffleOpts::columns`
+```rust
+pub fn columns(mut self, columns: i32) -> Self
+```
+Squares per row, at most 60; `0` keeps the default of 10.
+
+### `WaffleOpts::rows`
+```rust
+pub fn rows(mut self, rows: i32) -> Self
+```
+Rows of squares, at most 60; `0` keeps the default of 10.
+
+### `SplitBarOpts::no_legend`
+```rust
+pub fn no_legend(mut self, no_legend: bool) -> Self
+```
+Drops the legend under the bar.
+
+### `CandlestickOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points; `0.0` keeps the default of 320.
+
+### `CandlestickOpts::labels`
+```rust
+pub fn labels(mut self, labels: impl IntoIterator<Item = impl Into<String>>) -> Self
+```
+One label per candle: the time axis and the tooltip.
+
+### `CandlestickOpts::format`
+```rust
+pub fn format(mut self, format: impl Into<String>) -> Self
+```
+printf format for prices; the default is `"%.2f"`.
+
+### `CandlestickOpts::overlays`
+```rust
+pub fn overlays(mut self, overlays: impl IntoIterator<Item = Series<'a>>) -> Self
+```
+Lines drawn over the candles, such as moving averages.
+
+### `CandlestickOpts::no_volume`
+```rust
+pub fn no_volume(mut self, no_volume: bool) -> Self
+```
+Keeps the volume bars out even when candles carry volume.
+
+### `CandlestickOpts::ohlc`
+```rust
+pub fn ohlc(mut self, ohlc: bool) -> Self
+```
+Draws OHLC bars instead of candle bodies.
+
+### `CandlestickOpts::up`
+```rust
+pub fn up(mut self, up: Color) -> Self
+```
+Colour of a rising period; the default is the success colour.
+
+### `CandlestickOpts::down`
+```rust
+pub fn down(mut self, down: Color) -> Self
+```
+Colour of a falling period; the default is the danger colour.
+
+### `DotChartOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+The plot and its labels in points; `0.0` keeps the default of 200.
+
+### `DotChartOpts::x_range`
+```rust
+pub fn x_range(mut self, x_min: f64, x_max: f64) -> Self
+```
+What the first and last sample stand for; equal values mean 0 to count-1.
+
+### `DotChartOpts::x_step`
+```rust
+pub fn x_step(mut self, x_step: f64) -> Self
+```
+Spacing of the x labels in x units; `0.0` picks one that fits.
+
+### `DotChartOpts::range`
+```rust
+pub fn range(mut self, min: f32, max: f32) -> Self
+```
+Value range; equal values fit the largest stacked value.
+
+### `DotChartOpts::pitch`
+```rust
+pub fn pitch(mut self, pitch: f32) -> Self
+```
+Distance between dot centres in points; `0.0` keeps the default of 6.
+
+### `DotChartOpts::no_grid`
+```rust
+pub fn no_grid(mut self, no_grid: bool) -> Self
+```
+Hides the dim dots of the empty grid.
+
+### `TimeHistogramOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points; `0.0` keeps the default of 140.
+
+### `TimeHistogramOpts::utc`
+```rust
+pub fn utc(mut self, utc: bool) -> Self
+```
+Labels the times in UTC instead of local time.
+
+### `TimeHistogramOpts::start`
+```rust
+pub fn start(mut self, start: f64) -> Self
+```
+Unix seconds of the first bucket.
+
+### `TimeHistogramOpts::bucket_seconds`
+```rust
+pub fn bucket_seconds(mut self, seconds: f64) -> Self
+```
+Width of one bucket in seconds.
+
+### `UptimeService::new`
+```rust
+pub fn new(days: &'a [f32]) -> Self
+```
+`days` is oldest first: the fraction of the day it was up, 0..1, or negative for no data.
+
+### `UptimeOpts::last_day`
+```rust
+pub fn last_day(mut self, last_day: Date) -> Self
+```
+The date of the last value, used in the tooltips.
+
+### `Ui::waffle`
+```rust
+pub fn waffle(&mut self, id: &str, items: &[VizItem<'_>], opts: WaffleOpts) -> Option<usize>
+```
+A 10 x 10 grid of squares split by share, with a legend.
+
+### `Ui::split_bar`
+```rust
+pub fn split_bar( &mut self, id: &str, items: &[VizItem<'_>], opts: SplitBarOpts, ) -> Option<usize>
+```
+One bar split into parts, with a legend of values and shares.
+
+### `Ui::candlestick`
+```rust
+pub fn candlestick( &mut self, id: &str, candles: &[Candle], opts: CandlestickOpts<'_>, ) -> Option<usize>
+```
+A price chart with volume, zoom and a crosshair.
+
+### `Ui::dot_chart`
+```rust
+pub fn dot_chart( &mut self, id: &str, series: &[DotSeries<'_>], count: usize, opts: DotChartOpts, ) -> DotChartResult
+```
+A grid of dots per sample, stacked by series.
+
+### `Ui::time_histogram`
+```rust
+pub fn time_histogram( &mut self, id: &str, series: &[HistogramSeries<'_>], sel_start: &mut f64, sel_end: &mut f64, opts: TimeHistogramOpts, ) -> TimeHistogramResult
+```
+Event counts over time, stacked by series, with drag selection.
+
+### `Ui::uptime`
+```rust
+pub fn uptime( &mut self, id: &str, services: &[UptimeService<'_>], opts: UptimeOpts, ) -> UptimeResult
+```
+A status board: each service with its uptime and one bar per day.
+
 ## `ryuko::presence`
 
 ### `PresencePillOpts::size`
