@@ -15,35 +15,35 @@ use ryuko::{
     CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts, ComposerOpts, ConfirmOpts,
     Context, ContextOpts, ControlTileOpts, CountdownOpts, CounterOpts, CoverageFile, CoverageOpts,
     CurveKey, CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts,
-    DockspaceOpts, DotChartOpts, DotDisplayOpts, DotSeries, EventTrackOpts, ExpandableCardOpts,
-    ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FilterField, FlameOpts,
-    FlameSpan, FlameView, Format, FormatBarOpts, FunnelOpts, GanttOpts, GanttTask, GaugeBand,
-    GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts, GradientTrack,
-    GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange,
-    HexSelection, HexViewOpts, HistogramOpts, HistogramSeries, HoldOpts, HttpMethod,
-    InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo,
-    KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts, ListItemOpts,
-    LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts,
-    Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts, MonthEvent, MultiSelectOpts,
-    NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying, NowPlayingOpts, OptionActionOpts,
-    PaletteStripOpts, PinOpts, PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser,
-    ProblemsOpts, ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts,
-    QueryBuilderOpts, QueryField, QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts,
-    RatioSliderOpts, Reaction, ReadoutOpts, ReasoningOpts, RegexTesterOpts, RequestBarOpts,
-    ResponseActionsOpts, ResultCardOpts, RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts,
-    SeedFieldOpts, SegmentedOpts, SelectOpts, SelectionAction, SelectionBarOpts, SelectionRingOpts,
-    Series, Severity, ShortcutRecorderOpts, SignatureOpts, Size, SkeletonGroupOpts, SliderOpts,
-    Source, SpeedAction, SpeedDialOpts, SpinnerOpts, SplitBarOpts, SplitButtonOpts, StackFrame,
-    StackTraceOpts, Status, StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts,
-    SwipeAction, TabsOpts, TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts,
-    TestExplorerOpts, TestItem, TextAlign, TextBuffer, TextFxOpts, TextStyle, Texture, ThemeMode,
-    TickerItem, TickerOpts, TimeHistogramOpts, TimeOpts, TimelineClip, TimelineEditorOpts,
-    TimelineTrack, TimelineView, TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink,
-    TraceMarker, TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts,
-    TreeTableState, TreemapOpts, Ui, UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem,
-    VoiceNote, VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState,
-    VoiceWaveOpts, WaffleOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts,
-    REGEX_ICASE, SILENT,
+    DockspaceOpts, DotChartOpts, DotDisplayOpts, DotSeries, DropzoneOpts, EmojiPickerOpts,
+    EventTrackOpts, ExpandableCardOpts, ExpandableTextOpts, FaderOpts, FeatureFlag,
+    FeatureFlagsOpts, FileBrowserOpts, FilePickerOpts, FilterField, FlameOpts, FlameSpan,
+    FlameView, Format, FormatBarOpts, FunnelOpts, GanttOpts, GanttTask, GaugeBand, GaugeStyle,
+    GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts, GradientTrack, GraphEdge,
+    GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState, HeatmapOpts, HexRange, HexSelection,
+    HexViewOpts, HistogramOpts, HistogramSeries, HoldOpts, HttpMethod, InlineEditOpts, InputOpts,
+    InspectorOpts, JobStatus, KanbanColumnOpts, Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts,
+    KvEditorOpts, KvPair, LevelMeterOpts, ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel,
+    LogViewOpts, MarkdownOpts, MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts,
+    MonthCalendarOpts, MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView,
+    NowPlaying, NowPlayingOpts, OptionActionOpts, PaletteStripOpts, PathBarOpts, PinOpts,
+    PipelineJob, PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts,
+    ProgressOpts, PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField,
+    QueryNode, QueryType, RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts,
+    ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts,
+    RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts,
+    SelectionAction, SelectionBarOpts, SelectionRingOpts, Series, Severity, ShortcutRecorderOpts,
+    SignatureOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpeedAction, SpeedDialOpts,
+    SpinnerOpts, SplitBarOpts, SplitButtonOpts, StackFrame, StackTraceOpts, Status,
+    StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, StepSliderOpts, SwipeAction, TabsOpts,
+    TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem, TextAlign,
+    TextBuffer, TextFxOpts, TextStyle, Texture, ThemeMode, TickerItem, TickerOpts,
+    TimeHistogramOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView,
+    TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts,
+    TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui,
+    UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem, VoiceNote, VoiceNoteOpts,
+    VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts, WaffleOpts,
+    WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -795,6 +795,24 @@ const DEMOS: &[Demo] = &[
         w: 600,
     },
     Demo {
+        id: "file-browser",
+        title: "File browser",
+        group: "Navigation",
+        w: 720,
+    },
+    Demo {
+        id: "file-picker",
+        title: "Dropzone and picker",
+        group: "Forms",
+        w: 560,
+    },
+    Demo {
+        id: "emoji",
+        title: "Emoji",
+        group: "Content",
+        w: 400,
+    },
+    Demo {
         id: "agent-plan",
         title: "Agent plan",
         group: "Agent",
@@ -1011,6 +1029,14 @@ struct State {
     canvas_grid: bool,
     canvas_snaps: bool,
     selected_rows: [bool; 4],
+    browser_path: String,
+    picker_open: bool,
+    picker_note: String,
+    avatar: Texture,
+    emoji_tone: i32,
+    emoji_picked: String,
+    path_segment: i32,
+    path_clicked: Option<usize>,
 }
 
 impl State {
@@ -1435,6 +1461,14 @@ impl State {
             canvas_grid: true,
             canvas_snaps: false,
             selected_rows: [true, true, false, false],
+            browser_path: "web".to_owned(),
+            picker_open: false,
+            picker_note: String::new(),
+            avatar: Texture::NONE,
+            emoji_tone: 0,
+            emoji_picked: String::new(),
+            path_segment: -1,
+            path_clicked: None,
         }
     }
 }
@@ -3577,6 +3611,78 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 Color::rgb(0x8B, 0x5C, 0xF6),
                 SelectionRingOpts::new().name("Ada").radius(12.0),
             );
+        }
+        "file-browser" => {
+            let segments = ["Home", "Projects", "Ryuko", "web"];
+            let bar = ui.path_bar(
+                "path",
+                &segments,
+                PathBarOpts::new().icon(icons::FOLDER).menus(true),
+            );
+            state.path_clicked = bar.clicked;
+            ui.path_bar_menu("path", &mut state.path_segment, |ui| {
+                ui.menu_item("site", MenuItemOpts::new());
+                ui.menu_item("docs", MenuItemOpts::new());
+            });
+            let browser = ui.file_browser(
+                "browse",
+                &state.browser_path,
+                FileBrowserOpts::new()
+                    .filter("*.rs;*.md;*.json")
+                    .height(Size::Px(300.0)),
+            );
+            if browser.navigated {
+                state.browser_path = browser.path;
+            }
+            if let Some(picked) = browser.picked {
+                state.browser_path = picked;
+            }
+        }
+        "file-picker" => {
+            ui.avatar_upload("me", "Ada", &mut state.avatar, 64.0);
+            let zone = ui.dropzone(
+                "drop",
+                DropzoneOpts::new()
+                    .title("Drop a screenshot here")
+                    .description("or click to browse")
+                    .accept("png;jpg;webp")
+                    .icon(icons::UPLOAD),
+            );
+            if zone.clicked {
+                state.picker_open = true;
+            }
+            if let Some(path) = ui.file_picker(
+                "open",
+                &mut state.picker_open,
+                FilePickerOpts::new()
+                    .title("Open a screenshot")
+                    .start(&state.browser_path)
+                    .filter("*.png;*.jpg;*.webp")
+                    .filter_label("Images"),
+            ) {
+                state.picker_note = path;
+            }
+            if !state.picker_note.is_empty() {
+                ui.muted(&state.picker_note);
+            }
+        }
+        "emoji" => {
+            if let Some(picked) = ui.emoji_picker(
+                "emoji",
+                Some(&mut state.emoji_tone),
+                EmojiPickerOpts::new().height(240.0),
+            ) {
+                state.emoji_picked = picked;
+            }
+            ui.row(BoxOpts::new().gap(8.0), |ui| {
+                ui.emoji("\u{1F600}", 24.0);
+                ui.emoji("\u{1F680}", 24.0);
+                ui.emoji("\u{2764}\u{FE0F}", 24.0);
+                if !state.emoji_picked.is_empty() {
+                    let picked = state.emoji_picked.clone();
+                    ui.emoji(&picked, 24.0);
+                }
+            });
         }
         "waffle-split" => {
             let share = [

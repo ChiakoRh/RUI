@@ -2155,6 +2155,242 @@ pub fn fade_to(mut self, fade_to: Color) -> Self
 ```
 The color the last line fades into; defaults to the background.
 
+## `ryuko::files`
+
+### `PathBarOpts::icon`
+```rust
+pub fn icon(mut self, icon: impl Into<String>) -> Self
+```
+An icon before the first segment.
+
+### `PathBarOpts::text`
+```rust
+pub fn text(mut self, text: impl Into<String>) -> Self
+```
+What the text field starts with; the default is the segments joined by `/`.
+
+### `PathBarOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+`Size::Fill` by default.
+
+### `PathBarOpts::menus`
+```rust
+pub fn menus(mut self, menus: bool) -> Self
+```
+A chevron menu after every segment, filled with its siblings.
+
+### `PathBarOpts::no_edit`
+```rust
+pub fn no_edit(mut self, no_edit: bool) -> Self
+```
+Leaves out the type-a-path mode.
+
+### `DropzoneOpts::title`
+```rust
+pub fn title(mut self, title: impl Into<String>) -> Self
+```
+The default is "Drop files here".
+
+### `DropzoneOpts::description`
+```rust
+pub fn description(mut self, description: impl Into<String>) -> Self
+```
+The default is "or click to browse".
+
+### `DropzoneOpts::accept`
+```rust
+pub fn accept(mut self, accept: impl Into<String>) -> Self
+```
+Extensions it takes, separated by semicolons, such as `"png;jpg;pdf"`.
+
+### `DropzoneOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+Height in points; `0.0` keeps the default of 160.
+
+### `DropzoneOpts::compact`
+```rust
+pub fn compact(mut self, compact: bool) -> Self
+```
+One row instead of a tall area.
+
+### `FileBrowserOpts::height`
+```rust
+pub fn height(mut self, height: Size) -> Self
+```
+`Size::Px(380)` by default.
+
+### `FileBrowserOpts::filter`
+```rust
+pub fn filter(mut self, filter: impl Into<String>) -> Self
+```
+Patterns files must match, such as `"*.png;*.jpg"`; folders always show.
+
+### `FileBrowserOpts::no_places`
+```rust
+pub fn no_places(mut self, no_places: bool) -> Self
+```
+Leaves out the sidebar of places.
+
+### `FileBrowserOpts::places`
+```rust
+pub fn places(mut self, places: impl IntoIterator<Item = impl Into<String>>) -> Self
+```
+Full paths for the sidebar, each shown by its last part.
+
+### `FileBrowserOpts::max_entries`
+```rust
+pub fn max_entries(mut self, max_entries: i32) -> Self
+```
+`20_000` by default.
+
+### `FilePickerOpts::title`
+```rust
+pub fn title(mut self, title: impl Into<String>) -> Self
+```
+The default is "Open", "Save" or "Choose a folder".
+
+### `FilePickerOpts::save`
+```rust
+pub fn save(mut self, save: bool) -> Self
+```
+A name field and Save.
+
+### `FilePickerOpts::folders`
+```rust
+pub fn folders(mut self, folders: bool) -> Self
+```
+Chooses a folder instead of a file.
+
+### `FilePickerOpts::start`
+```rust
+pub fn start(mut self, start: impl Into<String>) -> Self
+```
+The folder to start in.
+
+### `FilePickerOpts::name`
+```rust
+pub fn name(mut self, name: impl Into<String>) -> Self
+```
+Save: the name to start with.
+
+### `FilePickerOpts::filter`
+```rust
+pub fn filter(mut self, filter: impl Into<String>) -> Self
+```
+Such as `"*.png;*.jpg"`.
+
+### `FilePickerOpts::filter_label`
+```rust
+pub fn filter_label(mut self, filter_label: impl Into<String>) -> Self
+```
+Such as `"Images"`.
+
+### `EmojiPickerOpts::height`
+```rust
+pub fn height(mut self, height: f32) -> Self
+```
+The grid's height; `0.0` keeps the default of 280.
+
+### `EmojiPickerOpts::size`
+```rust
+pub fn size(mut self, size: f32) -> Self
+```
+Emoji size in points; `0.0` keeps the default of 26.
+
+### `EmojiPickerOpts::hint`
+```rust
+pub fn hint(mut self, hint: impl Into<String>) -> Self
+```
+The preview's text with nothing to show.
+
+### `EmojiPickerOpts::group_names`
+```rust
+pub fn group_names(mut self, names: impl IntoIterator<Item = impl Into<String>>) -> Self
+```
+Ten group names: recent, then Unicode's nine groups.
+
+### `Ui::path_bar`
+```rust
+pub fn path_bar(&mut self, id: &str, segments: &[&str], opts: PathBarOpts) -> PathBarResult
+```
+A breadcrumb of segments, with a menu on every separator when `menus` is set. Clicking the empty part starts typing a path.
+
+### `Ui::path_bar_menu`
+```rust
+pub fn path_bar_menu<F: FnOnce(&mut Ui)>(&mut self, id: &str, segment: &mut i32, f: F) -> bool
+```
+The menu of separator `segment` in a `path_bar` built with `menus`: true while it is open, with the owner segment in `segment`. Fill it with menu items inside the closure.
+
+### `Ui::avatar_upload`
+```rust
+pub fn avatar_upload( &mut self, id: &str, name: &str, image: &mut Texture, size: f32, ) -> AvatarEvent
+```
+A round avatar that takes a dropped image, with a camera badge on hover.
+
+### `Ui::dropzone`
+```rust
+pub fn dropzone(&mut self, id: &str, opts: DropzoneOpts) -> DropzoneResult
+```
+A drop target for files from the OS, or a click to browse.
+
+### `Ui::file_browser`
+```rust
+pub fn file_browser( &mut self, id: &str, path: &str, opts: FileBrowserOpts, ) -> FileBrowserResult
+```
+A folder listing with navigation, a path bar, a filter field and a sidebar of places. `path` is the folder shown; the result carries the one it moved to.
+
+### `Ui::file_picker`
+```rust
+pub fn file_picker( &mut self, id: &str, open: &mut bool, opts: FilePickerOpts, ) -> Option<String>
+```
+An open, save or folder dialog drawn by CUI. `open` is the dialog's state; the chosen path comes back once, when it is confirmed.
+
+### `Ui::emoji`
+```rust
+pub fn emoji(&mut self, emoji: &str, size: f32)
+```
+One emoji as a component. It draws nothing when the font has no glyph.
+
+### `Ui::emoji_supported`
+```rust
+pub fn emoji_supported(&self, emoji: &str) -> bool
+```
+The emoji font, or the platform, can draw this string.
+
+### `Ui::emoji_font_load_file`
+```rust
+pub fn emoji_font_load_file(&mut self, path: impl AsRef<Path>) -> bool
+```
+Loads an emoji font from a file. Later emoji use it.
+
+### `Ui::emoji_font_load_system`
+```rust
+pub fn emoji_font_load_system(&mut self) -> bool
+```
+Loads the system emoji font, which is what the picker falls back to.
+
+### `Ui::emoji_picker`
+```rust
+pub fn emoji_picker( &mut self, id: &str, tone: Option<&mut i32>, opts: EmojiPickerOpts, ) -> Option<String>
+```
+A searchable emoji grid with groups, recents and skin tones; the picked emoji comes back once. `tone` is the skin tone the caller keeps, 0 to 5.
+
+### `Ui::path_has_extension`
+```rust
+pub fn path_has_extension(path: &str, accept: &str) -> bool
+```
+Whether `path` ends in one of the extensions in `accept`, such as `"png;jpg;pdf"`.
+
+### `Ui::fs_list`
+```rust
+pub fn fs_list(path: impl AsRef<Path>, hidden: bool) -> Option<Vec<FileEntry>>
+```
+Lists a folder on the local disk. `None` when it cannot be read.
+
 ## `ryuko::font`
 
 ### `Ui::load_font_file`

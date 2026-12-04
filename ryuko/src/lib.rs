@@ -15,6 +15,7 @@ mod curves;
 mod data;
 mod devtools;
 mod feedback;
+mod files;
 mod font;
 mod forms;
 mod gantt;
@@ -95,6 +96,10 @@ pub use feedback::{
     ExpandableCardOpts, ExpandableTextOpts, ProgressOpts, Reaction, ResultCardOpts, Status,
     StatusButtonOpts, StatusSpinnerOpts, StatusTagOpts, TagStatus, TickerItem, TickerOpts,
     ToastOpts, Tone,
+};
+pub use files::{
+    fs_list, path_has_extension, AvatarEvent, DropzoneOpts, DropzoneResult, EmojiPickerOpts,
+    FileBrowserOpts, FileBrowserResult, FileEntry, FilePickerOpts, PathBarOpts, PathBarResult,
 };
 pub use font::{Font, FontRole, TextMetrics};
 pub use forms::{
