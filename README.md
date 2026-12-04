@@ -164,12 +164,15 @@ radar, pattern meter, loaders, spotlight, reorder.</sub>
 <sub><b>media</b>: an image, a zoomable viewer, a cropper, a before/after compare.</sub>
 
 ```sh
-cargo run -p ryuko-examples --bin hello     # a real window
-cargo run -p ryuko-examples --bin chrome    # the image at the top of this page
-cargo run -p ryuko-examples --bin viz       # the image above
+cargo run -p ryuko-examples --bin hello      # a real window
+cargo run -p ryuko-examples --bin dashboard  # a full dashboard app
+cargo run -p ryuko-examples --bin chrome     # the image at the top of this page
+cargo run -p ryuko-examples --bin viz        # the image above
 ```
 
 The rest: `snapshot`, `layout`, `canvas`, `more`, `charts`, `content`, `media`.
+
+Whole apps: `dashboard`, `todo`, `notes`, `settings`, `mail`, `finance`.
 
 ## Building and testing
 

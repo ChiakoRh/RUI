@@ -21,6 +21,14 @@ semantic versioning.
 - `Canvas::text_font` draws text in any font role.
 - `FontRole::MonoOpen`, the sixth embedded role.
 
+### Added (tools and tests)
+
+- `tools/build_fonts.py`, `tools/gen_emoji.py`, `tools/gen_bidi.py`,
+  `tools/gen_joining.py`, `tools/check_shape_size.py` and `tools/check_site.py`.
+- `golden`, `fuzz`, `soak`, `bench` and `rtl` test suites.
+- Six whole apps in `examples`: `dashboard`, `todo`, `notes`, `settings`,
+  `mail` and `finance`.
+
 ### Changed
 
 - CUI is vendored at `a86276d`, which embeds OpenMono as a sixth font.

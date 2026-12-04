@@ -52,3 +52,27 @@ path = "src/media.rs"
 [[bin]]
 name = "gallery"
 path = "src/gallery.rs"
+
+[[bin]]
+name = "dashboard"
+path = "src/dashboard.rs"
+
+[[bin]]
+name = "todo"
+path = "src/todo.rs"
+
+[[bin]]
+name = "notes"
+path = "src/notes.rs"
+
+[[bin]]
+name = "settings"
+path = "src/settings.rs"
+
+[[bin]]
+name = "mail"
+path = "src/mail.rs"
+
+[[bin]]
+name = "finance"
+path = "src/finance.rs"
