@@ -190,6 +190,7 @@ pub struct cui_vec2 {
     pub y: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_vec2"][::std::mem::size_of::<cui_vec2>() - 8usize];
     ["Alignment of cui_vec2"][::std::mem::align_of::<cui_vec2>() - 4usize];
@@ -205,6 +206,7 @@ pub struct cui_rect {
     pub h: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_rect"][::std::mem::size_of::<cui_rect>() - 16usize];
     ["Alignment of cui_rect"][::std::mem::align_of::<cui_rect>() - 4usize];
@@ -222,6 +224,7 @@ pub struct cui_color {
     pub a: u8,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_color"][::std::mem::size_of::<cui_color>() - 4usize];
     ["Alignment of cui_color"][::std::mem::align_of::<cui_color>() - 1usize];
@@ -314,6 +317,7 @@ pub struct cui_renderer_iface {
     >,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_renderer_iface"][::std::mem::size_of::<cui_renderer_iface>() - 32usize];
     ["Alignment of cui_renderer_iface"][::std::mem::align_of::<cui_renderer_iface>() - 8usize];
@@ -348,6 +352,7 @@ pub struct cui_allocator {
     pub user: *mut ::std::os::raw::c_void,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_allocator"][::std::mem::size_of::<cui_allocator>() - 32usize];
     ["Alignment of cui_allocator"][::std::mem::align_of::<cui_allocator>() - 8usize];
@@ -374,6 +379,7 @@ pub struct cui_ctx_desc {
     pub direction: cui_direction,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_ctx_desc"][::std::mem::size_of::<cui_ctx_desc>() - 80usize];
     ["Alignment of cui_ctx_desc"][::std::mem::align_of::<cui_ctx_desc>() - 8usize];
@@ -553,6 +559,7 @@ pub struct cui_input_event {
     pub text: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_input_event"][::std::mem::size_of::<cui_input_event>() - 48usize];
     ["Alignment of cui_input_event"][::std::mem::align_of::<cui_input_event>() - 8usize];
@@ -694,6 +701,7 @@ pub struct cui_window_frame {
     pub resizable: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_window_frame"][::std::mem::size_of::<cui_window_frame>() - 2usize];
     ["Alignment of cui_window_frame"][::std::mem::align_of::<cui_window_frame>() - 1usize];
@@ -746,6 +754,7 @@ pub struct cui_platform_iface {
     >,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_platform_iface"][::std::mem::size_of::<cui_platform_iface>() - 64usize];
     ["Alignment of cui_platform_iface"][::std::mem::align_of::<cui_platform_iface>() - 8usize];
@@ -824,6 +833,7 @@ pub struct cui_shadow {
     pub alpha: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_shadow"][::std::mem::size_of::<cui_shadow>() - 16usize];
     ["Alignment of cui_shadow"][::std::mem::align_of::<cui_shadow>() - 4usize];
@@ -861,6 +871,7 @@ pub struct cui_theme {
     pub font_scale: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_theme"][::std::mem::size_of::<cui_theme>() - 328usize];
     ["Alignment of cui_theme"][::std::mem::align_of::<cui_theme>() - 4usize];
@@ -939,6 +950,7 @@ pub struct cui_strings {
     pub today: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_strings"][::std::mem::size_of::<cui_strings>() - 368usize];
     ["Alignment of cui_strings"][::std::mem::align_of::<cui_strings>() - 8usize];
@@ -1009,6 +1021,7 @@ pub struct cui_text_metrics {
     pub line_height: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_text_metrics"][::std::mem::size_of::<cui_text_metrics>() - 20usize];
     ["Alignment of cui_text_metrics"][::std::mem::align_of::<cui_text_metrics>() - 4usize];
@@ -1044,6 +1057,7 @@ pub struct cui_size {
     pub value: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_size"][::std::mem::size_of::<cui_size>() - 8usize];
     ["Alignment of cui_size"][::std::mem::align_of::<cui_size>() - 4usize];
@@ -1113,6 +1127,7 @@ pub struct cui_box {
     pub direction: cui_direction,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_box"][::std::mem::size_of::<cui_box>() - 152usize];
     ["Alignment of cui_box"][::std::mem::align_of::<cui_box>() - 8usize];
@@ -1197,6 +1212,7 @@ pub struct cui_card_opts {
     pub selected: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_card_opts"][::std::mem::size_of::<cui_card_opts>() - 72usize];
     ["Alignment of cui_card_opts"][::std::mem::align_of::<cui_card_opts>() - 8usize];
@@ -1247,6 +1263,7 @@ pub struct cui_scroll_opts {
     pub fade_color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_scroll_opts"][::std::mem::size_of::<cui_scroll_opts>() - 56usize];
     ["Alignment of cui_scroll_opts"][::std::mem::align_of::<cui_scroll_opts>() - 8usize];
@@ -1294,6 +1311,7 @@ pub struct cui_split_opts {
     pub height: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_split_opts"][::std::mem::size_of::<cui_split_opts>() - 32usize];
     ["Alignment of cui_split_opts"][::std::mem::align_of::<cui_split_opts>() - 4usize];
@@ -1384,6 +1402,7 @@ pub struct cui_text_opts {
     pub direction: cui_direction,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_text_opts"][::std::mem::size_of::<cui_text_opts>() - 40usize];
     ["Alignment of cui_text_opts"][::std::mem::align_of::<cui_text_opts>() - 4usize];
@@ -1480,6 +1499,7 @@ pub struct cui_button_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_button_opts"][::std::mem::size_of::<cui_button_opts>() - 72usize];
     ["Alignment of cui_button_opts"][::std::mem::align_of::<cui_button_opts>() - 8usize];
@@ -1532,6 +1552,7 @@ pub struct cui_segmented_opts {
     pub icons: *const *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_segmented_opts"][::std::mem::size_of::<cui_segmented_opts>() - 24usize];
     ["Alignment of cui_segmented_opts"][::std::mem::align_of::<cui_segmented_opts>() - 8usize];
@@ -1563,6 +1584,7 @@ pub struct cui_check_opts {
     pub indeterminate: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_check_opts"][::std::mem::size_of::<cui_check_opts>() - 24usize];
     ["Alignment of cui_check_opts"][::std::mem::align_of::<cui_check_opts>() - 8usize];
@@ -1619,6 +1641,7 @@ pub struct cui_slider_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_slider_opts"][::std::mem::size_of::<cui_slider_opts>() - 40usize];
     ["Alignment of cui_slider_opts"][::std::mem::align_of::<cui_slider_opts>() - 8usize];
@@ -1670,6 +1693,7 @@ pub struct cui_chip_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_chip_opts"][::std::mem::size_of::<cui_chip_opts>() - 24usize];
     ["Alignment of cui_chip_opts"][::std::mem::align_of::<cui_chip_opts>() - 8usize];
@@ -1712,6 +1736,7 @@ pub struct cui_input_opts {
     pub suffix: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_input_opts"][::std::mem::size_of::<cui_input_opts>() - 88usize];
     ["Alignment of cui_input_opts"][::std::mem::align_of::<cui_input_opts>() - 8usize];
@@ -1786,6 +1811,7 @@ pub struct cui_number_opts {
     pub suffix: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_number_opts"][::std::mem::size_of::<cui_number_opts>() - 48usize];
     ["Alignment of cui_number_opts"][::std::mem::align_of::<cui_number_opts>() - 8usize];
@@ -1825,6 +1851,7 @@ pub struct cui_select_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_select_opts"][::std::mem::size_of::<cui_select_opts>() - 48usize];
     ["Alignment of cui_select_opts"][::std::mem::align_of::<cui_select_opts>() - 8usize];
@@ -1860,6 +1887,7 @@ pub struct cui_date {
     pub day: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_date"][::std::mem::size_of::<cui_date>() - 12usize];
     ["Alignment of cui_date"][::std::mem::align_of::<cui_date>() - 4usize];
@@ -1886,6 +1914,7 @@ pub struct cui_date_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_date_opts"][::std::mem::size_of::<cui_date_opts>() - 32usize];
     ["Alignment of cui_date_opts"][::std::mem::align_of::<cui_date_opts>() - 8usize];
@@ -1924,6 +1953,7 @@ pub struct cui_tabs_opts {
     pub full_width: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tabs_opts"][::std::mem::size_of::<cui_tabs_opts>() - 24usize];
     ["Alignment of cui_tabs_opts"][::std::mem::align_of::<cui_tabs_opts>() - 8usize];
@@ -1955,6 +1985,7 @@ pub struct cui_nav_opts {
     pub group: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_nav_opts"][::std::mem::size_of::<cui_nav_opts>() - 40usize];
     ["Alignment of cui_nav_opts"][::std::mem::align_of::<cui_nav_opts>() - 8usize];
@@ -2019,6 +2050,7 @@ pub struct cui_popover_opts {
     pub gap: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_popover_opts"][::std::mem::size_of::<cui_popover_opts>() - 20usize];
     ["Alignment of cui_popover_opts"][::std::mem::align_of::<cui_popover_opts>() - 4usize];
@@ -2052,6 +2084,7 @@ pub struct cui_tour_step {
     pub placement: cui_placement,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tour_step"][::std::mem::size_of::<cui_tour_step>() - 32usize];
     ["Alignment of cui_tour_step"][::std::mem::align_of::<cui_tour_step>() - 8usize];
@@ -2076,6 +2109,7 @@ pub struct cui_tour_opts {
     pub count_format: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tour_opts"][::std::mem::size_of::<cui_tour_opts>() - 48usize];
     ["Alignment of cui_tour_opts"][::std::mem::align_of::<cui_tour_opts>() - 8usize];
@@ -2134,6 +2168,7 @@ pub struct cui_menu_opts {
     pub icon_only: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_menu_opts"][::std::mem::size_of::<cui_menu_opts>() - 32usize];
     ["Alignment of cui_menu_opts"][::std::mem::align_of::<cui_menu_opts>() - 8usize];
@@ -2177,6 +2212,7 @@ pub struct cui_menu_item_opts {
     pub text_size: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_menu_item_opts"][::std::mem::size_of::<cui_menu_item_opts>() - 40usize];
     ["Alignment of cui_menu_item_opts"][::std::mem::align_of::<cui_menu_item_opts>() - 8usize];
@@ -2225,6 +2261,7 @@ pub struct cui_dialog_opts {
     pub resizable: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dialog_opts"][::std::mem::size_of::<cui_dialog_opts>() - 24usize];
     ["Alignment of cui_dialog_opts"][::std::mem::align_of::<cui_dialog_opts>() - 8usize];
@@ -2273,6 +2310,7 @@ pub struct cui_sheet_opts {
     pub description: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_sheet_opts"][::std::mem::size_of::<cui_sheet_opts>() - 24usize];
     ["Alignment of cui_sheet_opts"][::std::mem::align_of::<cui_sheet_opts>() - 8usize];
@@ -2316,6 +2354,7 @@ pub struct cui_toast_opts {
     pub show_timer: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_toast_opts"][::std::mem::size_of::<cui_toast_opts>() - 40usize];
     ["Alignment of cui_toast_opts"][::std::mem::align_of::<cui_toast_opts>() - 8usize];
@@ -2354,6 +2393,7 @@ pub struct cui_alert_opts {
     pub dismissible: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_alert_opts"][::std::mem::size_of::<cui_alert_opts>() - 40usize];
     ["Alignment of cui_alert_opts"][::std::mem::align_of::<cui_alert_opts>() - 8usize];
@@ -2387,6 +2427,7 @@ pub struct cui_progress_opts {
     pub dither: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_progress_opts"][::std::mem::size_of::<cui_progress_opts>() - 40usize];
     ["Alignment of cui_progress_opts"][::std::mem::align_of::<cui_progress_opts>() - 8usize];
@@ -2435,6 +2476,7 @@ pub struct cui_spinner_opts {
     pub track: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_spinner_opts"][::std::mem::size_of::<cui_spinner_opts>() - 16usize];
     ["Alignment of cui_spinner_opts"][::std::mem::align_of::<cui_spinner_opts>() - 4usize];
@@ -2465,6 +2507,7 @@ pub struct cui_skeleton_group_opts {
     pub gap: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_skeleton_group_opts"][::std::mem::size_of::<cui_skeleton_group_opts>() - 20usize];
     ["Alignment of cui_skeleton_group_opts"]
@@ -2495,6 +2538,7 @@ pub struct cui_badge_opts {
     pub size: cui_control_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_badge_opts"][::std::mem::size_of::<cui_badge_opts>() - 32usize];
     ["Alignment of cui_badge_opts"][::std::mem::align_of::<cui_badge_opts>() - 8usize];
@@ -2526,6 +2570,7 @@ pub struct cui_avatar_opts {
     pub square: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_avatar_opts"][::std::mem::size_of::<cui_avatar_opts>() - 32usize];
     ["Alignment of cui_avatar_opts"][::std::mem::align_of::<cui_avatar_opts>() - 8usize];
@@ -2564,6 +2609,7 @@ pub struct cui_empty_opts {
     pub action: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_empty_opts"][::std::mem::size_of::<cui_empty_opts>() - 32usize];
     ["Alignment of cui_empty_opts"][::std::mem::align_of::<cui_empty_opts>() - 8usize];
@@ -2596,6 +2642,7 @@ pub struct cui_metric_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_metric_opts"][::std::mem::size_of::<cui_metric_opts>() - 56usize];
     ["Alignment of cui_metric_opts"][::std::mem::align_of::<cui_metric_opts>() - 8usize];
@@ -2653,6 +2700,7 @@ pub struct cui_tree_opts {
     pub selected: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tree_opts"][::std::mem::size_of::<cui_tree_opts>() - 24usize];
     ["Alignment of cui_tree_opts"][::std::mem::align_of::<cui_tree_opts>() - 8usize];
@@ -2687,6 +2735,7 @@ pub struct cui_list_item_opts {
     pub avatar: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_list_item_opts"][::std::mem::size_of::<cui_list_item_opts>() - 48usize];
     ["Alignment of cui_list_item_opts"][::std::mem::align_of::<cui_list_item_opts>() - 8usize];
@@ -2734,6 +2783,7 @@ pub struct cui_table_column {
     pub descending_first: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_table_column"][::std::mem::size_of::<cui_table_column>() - 24usize];
     ["Alignment of cui_table_column"][::std::mem::align_of::<cui_table_column>() - 8usize];
@@ -2755,6 +2805,7 @@ pub struct cui_table_sort {
     pub descending: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_table_sort"][::std::mem::size_of::<cui_table_sort>() - 8usize];
     ["Alignment of cui_table_sort"][::std::mem::align_of::<cui_table_sort>() - 4usize];
@@ -2774,6 +2825,7 @@ pub struct cui_table_opts {
     pub selectable: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_table_opts"][::std::mem::size_of::<cui_table_opts>() - 32usize];
     ["Alignment of cui_table_opts"][::std::mem::align_of::<cui_table_opts>() - 8usize];
@@ -2825,6 +2877,7 @@ pub struct cui_series {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_series"][::std::mem::size_of::<cui_series>() - 24usize];
     ["Alignment of cui_series"][::std::mem::align_of::<cui_series>() - 8usize];
@@ -2849,6 +2902,7 @@ pub struct cui_chart_annotation {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_chart_annotation"][::std::mem::size_of::<cui_chart_annotation>() - 48usize];
     ["Alignment of cui_chart_annotation"][::std::mem::align_of::<cui_chart_annotation>() - 8usize];
@@ -2890,6 +2944,7 @@ pub struct cui_chart_opts {
     pub x_max: f64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_chart_opts"][::std::mem::size_of::<cui_chart_opts>() - 88usize];
     ["Alignment of cui_chart_opts"][::std::mem::align_of::<cui_chart_opts>() - 8usize];
@@ -2977,6 +3032,7 @@ pub struct cui_meter_part {
     pub density: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_meter_part"][::std::mem::size_of::<cui_meter_part>() - 24usize];
     ["Alignment of cui_meter_part"][::std::mem::align_of::<cui_meter_part>() - 8usize];
@@ -3004,6 +3060,7 @@ pub struct cui_pattern_meter_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_pattern_meter_opts"][::std::mem::size_of::<cui_pattern_meter_opts>() - 56usize];
     ["Alignment of cui_pattern_meter_opts"]
@@ -3079,6 +3136,7 @@ pub struct cui_image_opts {
     pub tint: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_image_opts"][::std::mem::size_of::<cui_image_opts>() - 28usize];
     ["Alignment of cui_image_opts"][::std::mem::align_of::<cui_image_opts>() - 4usize];
@@ -3103,6 +3161,7 @@ pub struct cui_image_view {
     pub cy: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_image_view"][::std::mem::size_of::<cui_image_view>() - 12usize];
     ["Alignment of cui_image_view"][::std::mem::align_of::<cui_image_view>() - 4usize];
@@ -3122,6 +3181,7 @@ pub struct cui_image_viewer_opts {
     pub checkerboard: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_image_viewer_opts"][::std::mem::size_of::<cui_image_viewer_opts>() - 28usize];
     ["Alignment of cui_image_viewer_opts"]
@@ -3161,6 +3221,7 @@ pub struct cui_cropper_opts {
     pub min_size: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_cropper_opts"][::std::mem::size_of::<cui_cropper_opts>() - 32usize];
     ["Alignment of cui_cropper_opts"][::std::mem::align_of::<cui_cropper_opts>() - 4usize];
@@ -3197,6 +3258,7 @@ pub struct cui_command {
     pub shortcut: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_command"][::std::mem::size_of::<cui_command>() - 32usize];
     ["Alignment of cui_command"][::std::mem::align_of::<cui_command>() - 8usize];
@@ -3226,6 +3288,7 @@ pub struct cui_choice {
     pub badge: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_choice"][::std::mem::size_of::<cui_choice>() - 32usize];
     ["Alignment of cui_choice"][::std::mem::align_of::<cui_choice>() - 8usize];
@@ -3242,6 +3305,7 @@ pub struct cui_radio_cards_opts {
     pub columns: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_radio_cards_opts"][::std::mem::size_of::<cui_radio_cards_opts>() - 8usize];
     ["Alignment of cui_radio_cards_opts"][::std::mem::align_of::<cui_radio_cards_opts>() - 4usize];
@@ -3270,6 +3334,7 @@ pub struct cui_tag_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tag_opts"][::std::mem::size_of::<cui_tag_opts>() - 40usize];
     ["Alignment of cui_tag_opts"][::std::mem::align_of::<cui_tag_opts>() - 8usize];
@@ -3320,6 +3385,7 @@ pub struct cui_hold_opts {
     pub variant: cui_button_variant,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_hold_opts"][::std::mem::size_of::<cui_hold_opts>() - 24usize];
     ["Alignment of cui_hold_opts"][::std::mem::align_of::<cui_hold_opts>() - 8usize];
@@ -3354,6 +3420,7 @@ pub struct cui_timeline_opts {
     pub last: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_timeline_opts"][::std::mem::size_of::<cui_timeline_opts>() - 40usize];
     ["Alignment of cui_timeline_opts"][::std::mem::align_of::<cui_timeline_opts>() - 8usize];
@@ -3413,6 +3480,7 @@ pub struct cui_split_button_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_split_button_opts"][::std::mem::size_of::<cui_split_button_opts>() - 40usize];
     ["Alignment of cui_split_button_opts"]
@@ -3449,6 +3517,7 @@ pub struct cui_toggle_group_opts {
     pub size: cui_control_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_toggle_group_opts"][::std::mem::size_of::<cui_toggle_group_opts>() - 24usize];
     ["Alignment of cui_toggle_group_opts"]
@@ -3485,6 +3554,7 @@ pub struct cui_confirm_opts {
     pub timeout: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_confirm_opts"][::std::mem::size_of::<cui_confirm_opts>() - 40usize];
     ["Alignment of cui_confirm_opts"][::std::mem::align_of::<cui_confirm_opts>() - 8usize];
@@ -3525,6 +3595,7 @@ pub struct cui_status_button_opts {
     pub size: cui_control_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_status_button_opts"][::std::mem::size_of::<cui_status_button_opts>() - 48usize];
     ["Alignment of cui_status_button_opts"]
@@ -3561,6 +3632,7 @@ pub struct cui_status_spinner_opts {
     pub keep: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_status_spinner_opts"][::std::mem::size_of::<cui_status_spinner_opts>() - 16usize];
     ["Alignment of cui_status_spinner_opts"]
@@ -3590,6 +3662,7 @@ pub struct cui_reaction {
     pub active: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_reaction"][::std::mem::size_of::<cui_reaction>() - 16usize];
     ["Alignment of cui_reaction"][::std::mem::align_of::<cui_reaction>() - 8usize];
@@ -3613,6 +3686,7 @@ pub struct cui_speed_action {
     pub label: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_speed_action"][::std::mem::size_of::<cui_speed_action>() - 16usize];
     ["Alignment of cui_speed_action"][::std::mem::align_of::<cui_speed_action>() - 8usize];
@@ -3630,6 +3704,7 @@ pub struct cui_speed_dial_opts {
     pub tooltip: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_speed_dial_opts"][::std::mem::size_of::<cui_speed_dial_opts>() - 32usize];
     ["Alignment of cui_speed_dial_opts"][::std::mem::align_of::<cui_speed_dial_opts>() - 8usize];
@@ -3673,6 +3748,7 @@ pub struct cui_user_menu_opts {
     pub width: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_user_menu_opts"][::std::mem::size_of::<cui_user_menu_opts>() - 48usize];
     ["Alignment of cui_user_menu_opts"][::std::mem::align_of::<cui_user_menu_opts>() - 8usize];
@@ -3709,6 +3785,7 @@ pub struct cui_swipe_action {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_swipe_action"][::std::mem::size_of::<cui_swipe_action>() - 24usize];
     ["Alignment of cui_swipe_action"][::std::mem::align_of::<cui_swipe_action>() - 8usize];
@@ -3744,6 +3821,7 @@ pub struct cui_grid_column {
     pub descending_first: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_grid_column"][::std::mem::size_of::<cui_grid_column>() - 32usize];
     ["Alignment of cui_grid_column"][::std::mem::align_of::<cui_grid_column>() - 8usize];
@@ -3777,6 +3855,7 @@ pub struct cui_grid_opts {
     pub anchor: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_grid_opts"][::std::mem::size_of::<cui_grid_opts>() - 72usize];
     ["Alignment of cui_grid_opts"][::std::mem::align_of::<cui_grid_opts>() - 8usize];
@@ -3856,6 +3935,7 @@ pub struct cui_filter_field {
     pub option_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_filter_field"][::std::mem::size_of::<cui_filter_field>() - 32usize];
     ["Alignment of cui_filter_field"][::std::mem::align_of::<cui_filter_field>() - 8usize];
@@ -3897,6 +3977,7 @@ pub struct cui_tree_node {
     pub flags: u32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tree_node"][::std::mem::size_of::<cui_tree_node>() - 16usize];
     ["Alignment of cui_tree_node"][::std::mem::align_of::<cui_tree_node>() - 4usize];
@@ -3937,6 +4018,7 @@ pub struct cui_tree_table_opts {
     >,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tree_table_opts"][::std::mem::size_of::<cui_tree_table_opts>() - 88usize];
     ["Alignment of cui_tree_table_opts"][::std::mem::align_of::<cui_tree_table_opts>() - 8usize];
@@ -3981,6 +4063,7 @@ pub struct cui_tree_table_events {
     pub drop_where: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tree_table_events"][::std::mem::size_of::<cui_tree_table_events>() - 56usize];
     ["Alignment of cui_tree_table_events"]
@@ -4084,6 +4167,7 @@ pub struct cui_path_bar_opts {
     pub no_edit: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_path_bar_opts"][::std::mem::size_of::<cui_path_bar_opts>() - 48usize];
     ["Alignment of cui_path_bar_opts"][::std::mem::align_of::<cui_path_bar_opts>() - 8usize];
@@ -4112,6 +4196,7 @@ pub struct cui_path_bar_result {
     pub editing: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_path_bar_result"][::std::mem::size_of::<cui_path_bar_result>() - 24usize];
     ["Alignment of cui_path_bar_result"][::std::mem::align_of::<cui_path_bar_result>() - 8usize];
@@ -4150,6 +4235,7 @@ pub struct cui_file_entry {
     pub modified: i64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_file_entry"][::std::mem::size_of::<cui_file_entry>() - 32usize];
     ["Alignment of cui_file_entry"][::std::mem::align_of::<cui_file_entry>() - 8usize];
@@ -4200,6 +4286,7 @@ pub struct cui_file_browser_opts {
     pub max_entries: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_file_browser_opts"][::std::mem::size_of::<cui_file_browser_opts>() - 80usize];
     ["Alignment of cui_file_browser_opts"]
@@ -4238,6 +4325,7 @@ pub struct cui_file_browser_result {
     pub error: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_file_browser_result"][::std::mem::size_of::<cui_file_browser_result>() - 24usize];
     ["Alignment of cui_file_browser_result"]
@@ -4275,6 +4363,7 @@ pub struct cui_file_picker_opts {
     pub list_user: *mut ::std::os::raw::c_void,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_file_picker_opts"][::std::mem::size_of::<cui_file_picker_opts>() - 72usize];
     ["Alignment of cui_file_picker_opts"][::std::mem::align_of::<cui_file_picker_opts>() - 8usize];
@@ -4323,6 +4412,7 @@ pub struct cui_code_opts {
     pub no_header: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_code_opts"][::std::mem::size_of::<cui_code_opts>() - 48usize];
     ["Alignment of cui_code_opts"][::std::mem::align_of::<cui_code_opts>() - 8usize];
@@ -4359,6 +4449,7 @@ pub struct cui_json_opts {
     pub max_nodes: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_json_opts"][::std::mem::size_of::<cui_json_opts>() - 16usize];
     ["Alignment of cui_json_opts"][::std::mem::align_of::<cui_json_opts>() - 4usize];
@@ -4403,6 +4494,7 @@ pub struct cui_markdown_opts {
     pub compact: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_markdown_opts"][::std::mem::size_of::<cui_markdown_opts>() - 32usize];
     ["Alignment of cui_markdown_opts"][::std::mem::align_of::<cui_markdown_opts>() - 4usize];
@@ -4434,6 +4526,7 @@ pub struct cui_markdown_result {
     pub height: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_markdown_result"][::std::mem::size_of::<cui_markdown_result>() - 32usize];
     ["Alignment of cui_markdown_result"][::std::mem::align_of::<cui_markdown_result>() - 8usize];
@@ -4472,6 +4565,7 @@ pub struct cui_text_mark {
     pub color: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_text_mark"][::std::mem::size_of::<cui_text_mark>() - 12usize];
     ["Alignment of cui_text_mark"][::std::mem::align_of::<cui_text_mark>() - 4usize];
@@ -4499,6 +4593,7 @@ pub struct cui_code_editor_opts {
     pub mark_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_code_editor_opts"][::std::mem::size_of::<cui_code_editor_opts>() - 64usize];
     ["Alignment of cui_code_editor_opts"][::std::mem::align_of::<cui_code_editor_opts>() - 8usize];
@@ -4547,6 +4642,7 @@ pub struct cui_code_editor_result {
     pub find_index: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_code_editor_result"][::std::mem::size_of::<cui_code_editor_result>() - 44usize];
     ["Alignment of cui_code_editor_result"]
@@ -4631,6 +4727,7 @@ pub struct cui_diff_opts {
     pub size: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diff_opts"][::std::mem::size_of::<cui_diff_opts>() - 72usize];
     ["Alignment of cui_diff_opts"][::std::mem::align_of::<cui_diff_opts>() - 8usize];
@@ -4673,6 +4770,7 @@ pub struct cui_diff_result {
     pub approximate: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diff_result"][::std::mem::size_of::<cui_diff_result>() - 36usize];
     ["Alignment of cui_diff_result"][::std::mem::align_of::<cui_diff_result>() - 4usize];
@@ -4722,6 +4820,7 @@ pub struct cui_diff_row {
     pub hidden: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diff_row"][::std::mem::size_of::<cui_diff_row>() - 20usize];
     ["Alignment of cui_diff_row"][::std::mem::align_of::<cui_diff_row>() - 4usize];
@@ -4753,6 +4852,7 @@ pub struct cui_diff_hunk {
     pub new_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diff_hunk"][::std::mem::size_of::<cui_diff_hunk>() - 16usize];
     ["Alignment of cui_diff_hunk"][::std::mem::align_of::<cui_diff_hunk>() - 4usize];
@@ -4776,6 +4876,7 @@ pub struct cui_diff_stats {
     pub approximate: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diff_stats"][::std::mem::size_of::<cui_diff_stats>() - 24usize];
     ["Alignment of cui_diff_stats"][::std::mem::align_of::<cui_diff_stats>() - 4usize];
@@ -4813,6 +4914,7 @@ pub struct cui_diff_range {
     pub length: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diff_range"][::std::mem::size_of::<cui_diff_range>() - 8usize];
     ["Alignment of cui_diff_range"][::std::mem::align_of::<cui_diff_range>() - 4usize];
@@ -4849,6 +4951,7 @@ pub struct cui_chat_opts {
     pub markdown_result: *mut cui_markdown_result,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_chat_opts"][::std::mem::size_of::<cui_chat_opts>() - 64usize];
     ["Alignment of cui_chat_opts"][::std::mem::align_of::<cui_chat_opts>() - 8usize];
@@ -4898,6 +5001,7 @@ pub struct cui_comment_opts {
     pub badge: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_comment_opts"][::std::mem::size_of::<cui_comment_opts>() - 56usize];
     ["Alignment of cui_comment_opts"][::std::mem::align_of::<cui_comment_opts>() - 8usize];
@@ -4934,6 +5038,7 @@ pub struct cui_presence_user {
     pub idle: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_presence_user"][::std::mem::size_of::<cui_presence_user>() - 32usize];
     ["Alignment of cui_presence_user"][::std::mem::align_of::<cui_presence_user>() - 8usize];
@@ -4968,6 +5073,7 @@ pub struct cui_carousel_opts {
     pub loop_: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_carousel_opts"][::std::mem::size_of::<cui_carousel_opts>() - 20usize];
     ["Alignment of cui_carousel_opts"][::std::mem::align_of::<cui_carousel_opts>() - 4usize];
@@ -5015,6 +5121,7 @@ pub struct cui_compare_opts {
     pub aspect: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_compare_opts"][::std::mem::size_of::<cui_compare_opts>() - 40usize];
     ["Alignment of cui_compare_opts"][::std::mem::align_of::<cui_compare_opts>() - 8usize];
@@ -5050,6 +5157,7 @@ pub struct cui_card_stack_opts {
     pub visible: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_card_stack_opts"][::std::mem::size_of::<cui_card_stack_opts>() - 20usize];
     ["Alignment of cui_card_stack_opts"][::std::mem::align_of::<cui_card_stack_opts>() - 4usize];
@@ -5090,6 +5198,7 @@ pub struct cui_counter_opts {
     pub group_thousands: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_counter_opts"][::std::mem::size_of::<cui_counter_opts>() - 32usize];
     ["Alignment of cui_counter_opts"][::std::mem::align_of::<cui_counter_opts>() - 8usize];
@@ -5123,6 +5232,7 @@ pub struct cui_ticker_item {
     pub lower_is_better: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_ticker_item"][::std::mem::size_of::<cui_ticker_item>() - 24usize];
     ["Alignment of cui_ticker_item"][::std::mem::align_of::<cui_ticker_item>() - 8usize];
@@ -5143,6 +5253,7 @@ pub struct cui_ticker_opts {
     pub height: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_ticker_opts"][::std::mem::size_of::<cui_ticker_opts>() - 12usize];
     ["Alignment of cui_ticker_opts"][::std::mem::align_of::<cui_ticker_opts>() - 4usize];
@@ -5175,6 +5286,7 @@ pub struct cui_heatmap_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_heatmap_opts"][::std::mem::size_of::<cui_heatmap_opts>() - 56usize];
     ["Alignment of cui_heatmap_opts"][::std::mem::align_of::<cui_heatmap_opts>() - 8usize];
@@ -5217,6 +5329,7 @@ pub struct cui_calendar_heatmap_opts {
     pub unit: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_calendar_heatmap_opts"]
         [::std::mem::size_of::<cui_calendar_heatmap_opts>() - 32usize];
@@ -5251,6 +5364,7 @@ pub struct cui_viz_item {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_viz_item"][::std::mem::size_of::<cui_viz_item>() - 16usize];
     ["Alignment of cui_viz_item"][::std::mem::align_of::<cui_viz_item>() - 8usize];
@@ -5268,6 +5382,7 @@ pub struct cui_treemap_opts {
     pub selected: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_treemap_opts"][::std::mem::size_of::<cui_treemap_opts>() - 32usize];
     ["Alignment of cui_treemap_opts"][::std::mem::align_of::<cui_treemap_opts>() - 8usize];
@@ -5301,6 +5416,7 @@ pub struct cui_radar_opts {
     pub no_legend: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_radar_opts"][::std::mem::size_of::<cui_radar_opts>() - 32usize];
     ["Alignment of cui_radar_opts"][::std::mem::align_of::<cui_radar_opts>() - 8usize];
@@ -5334,6 +5450,7 @@ pub struct cui_funnel_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_funnel_opts"][::std::mem::size_of::<cui_funnel_opts>() - 32usize];
     ["Alignment of cui_funnel_opts"][::std::mem::align_of::<cui_funnel_opts>() - 8usize];
@@ -5364,6 +5481,7 @@ pub struct cui_sankey_link {
     pub value: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_sankey_link"][::std::mem::size_of::<cui_sankey_link>() - 12usize];
     ["Alignment of cui_sankey_link"][::std::mem::align_of::<cui_sankey_link>() - 4usize];
@@ -5384,6 +5502,7 @@ pub struct cui_sankey_opts {
     pub node_colors: *const cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_sankey_opts"][::std::mem::size_of::<cui_sankey_opts>() - 40usize];
     ["Alignment of cui_sankey_opts"][::std::mem::align_of::<cui_sankey_opts>() - 8usize];
@@ -5420,6 +5539,7 @@ pub struct cui_waffle_opts {
     pub format: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_waffle_opts"][::std::mem::size_of::<cui_waffle_opts>() - 24usize];
     ["Alignment of cui_waffle_opts"][::std::mem::align_of::<cui_waffle_opts>() - 8usize];
@@ -5452,6 +5572,7 @@ pub struct cui_split_bar_opts {
     pub no_legend: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_split_bar_opts"][::std::mem::size_of::<cui_split_bar_opts>() - 32usize];
     ["Alignment of cui_split_bar_opts"][::std::mem::align_of::<cui_split_bar_opts>() - 8usize];
@@ -5486,6 +5607,7 @@ pub struct cui_bar_list_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_bar_list_opts"][::std::mem::size_of::<cui_bar_list_opts>() - 40usize];
     ["Alignment of cui_bar_list_opts"][::std::mem::align_of::<cui_bar_list_opts>() - 8usize];
@@ -5522,6 +5644,7 @@ pub struct cui_rings_opts {
     pub legend: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_rings_opts"][::std::mem::size_of::<cui_rings_opts>() - 40usize];
     ["Alignment of cui_rings_opts"][::std::mem::align_of::<cui_rings_opts>() - 8usize];
@@ -5556,6 +5679,7 @@ pub struct cui_scatter_series {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_scatter_series"][::std::mem::size_of::<cui_scatter_series>() - 32usize];
     ["Alignment of cui_scatter_series"][::std::mem::align_of::<cui_scatter_series>() - 8usize];
@@ -5583,6 +5707,7 @@ pub struct cui_scatter_opts {
     pub no_legend: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_scatter_opts"][::std::mem::size_of::<cui_scatter_opts>() - 56usize];
     ["Alignment of cui_scatter_opts"][::std::mem::align_of::<cui_scatter_opts>() - 8usize];
@@ -5620,6 +5745,7 @@ pub struct cui_gauge_band {
     pub name: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gauge_band"][::std::mem::size_of::<cui_gauge_band>() - 16usize];
     ["Alignment of cui_gauge_band"][::std::mem::align_of::<cui_gauge_band>() - 8usize];
@@ -5654,6 +5780,7 @@ pub struct cui_radial_gauge_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_radial_gauge_opts"][::std::mem::size_of::<cui_radial_gauge_opts>() - 88usize];
     ["Alignment of cui_radial_gauge_opts"]
@@ -5709,6 +5836,7 @@ pub struct cui_candle {
     pub volume: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_candle"][::std::mem::size_of::<cui_candle>() - 20usize];
     ["Alignment of cui_candle"][::std::mem::align_of::<cui_candle>() - 4usize];
@@ -5734,6 +5862,7 @@ pub struct cui_candlestick_opts {
     pub down: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_candlestick_opts"][::std::mem::size_of::<cui_candlestick_opts>() - 56usize];
     ["Alignment of cui_candlestick_opts"][::std::mem::align_of::<cui_candlestick_opts>() - 8usize];
@@ -5783,6 +5912,7 @@ pub struct cui_text_fx_opts {
     pub caret: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_text_fx_opts"][::std::mem::size_of::<cui_text_fx_opts>() - 40usize];
     ["Alignment of cui_text_fx_opts"][::std::mem::align_of::<cui_text_fx_opts>() - 4usize];
@@ -5858,6 +5988,7 @@ pub struct cui_gradient_text_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gradient_text_opts"][::std::mem::size_of::<cui_gradient_text_opts>() - 32usize];
     ["Alignment of cui_gradient_text_opts"]
@@ -5896,6 +6027,7 @@ pub struct cui_spotlight_opts {
     pub beam: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_spotlight_opts"][::std::mem::size_of::<cui_spotlight_opts>() - 36usize];
     ["Alignment of cui_spotlight_opts"][::std::mem::align_of::<cui_spotlight_opts>() - 4usize];
@@ -5939,6 +6071,7 @@ pub struct cui_loader_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_loader_opts"][::std::mem::size_of::<cui_loader_opts>() - 16usize];
     ["Alignment of cui_loader_opts"][::std::mem::align_of::<cui_loader_opts>() - 4usize];
@@ -5961,6 +6094,7 @@ pub struct cui_dock_opts {
     pub magnify: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dock_opts"][::std::mem::size_of::<cui_dock_opts>() - 12usize];
     ["Alignment of cui_dock_opts"][::std::mem::align_of::<cui_dock_opts>() - 4usize];
@@ -5978,6 +6112,7 @@ pub struct cui_dock_item_opts {
     pub badge: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dock_item_opts"][::std::mem::size_of::<cui_dock_item_opts>() - 16usize];
     ["Alignment of cui_dock_item_opts"][::std::mem::align_of::<cui_dock_item_opts>() - 4usize];
@@ -6019,6 +6154,7 @@ pub struct cui_tab_bar_item {
     pub badge: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tab_bar_item"][::std::mem::size_of::<cui_tab_bar_item>() - 24usize];
     ["Alignment of cui_tab_bar_item"][::std::mem::align_of::<cui_tab_bar_item>() - 8usize];
@@ -6037,6 +6173,7 @@ pub struct cui_tab_bar_opts {
     pub labels_on_selected_only: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tab_bar_opts"][::std::mem::size_of::<cui_tab_bar_opts>() - 16usize];
     ["Alignment of cui_tab_bar_opts"][::std::mem::align_of::<cui_tab_bar_opts>() - 4usize];
@@ -6068,6 +6205,7 @@ pub struct cui_tile_opts {
     pub wide: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tile_opts"][::std::mem::size_of::<cui_tile_opts>() - 40usize];
     ["Alignment of cui_tile_opts"][::std::mem::align_of::<cui_tile_opts>() - 8usize];
@@ -6100,6 +6238,7 @@ pub struct cui_waveform_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_waveform_opts"][::std::mem::size_of::<cui_waveform_opts>() - 28usize];
     ["Alignment of cui_waveform_opts"][::std::mem::align_of::<cui_waveform_opts>() - 4usize];
@@ -6138,6 +6277,7 @@ pub struct cui_now_playing {
     pub playing: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_now_playing"][::std::mem::size_of::<cui_now_playing>() - 40usize];
     ["Alignment of cui_now_playing"][::std::mem::align_of::<cui_now_playing>() - 8usize];
@@ -6164,6 +6304,7 @@ pub struct cui_now_playing_opts {
     pub compact: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_now_playing_opts"][::std::mem::size_of::<cui_now_playing_opts>() - 16usize];
     ["Alignment of cui_now_playing_opts"][::std::mem::align_of::<cui_now_playing_opts>() - 4usize];
@@ -6197,6 +6338,7 @@ pub struct cui_reasoning_opts {
     pub title: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_reasoning_opts"][::std::mem::size_of::<cui_reasoning_opts>() - 24usize];
     ["Alignment of cui_reasoning_opts"][::std::mem::align_of::<cui_reasoning_opts>() - 8usize];
@@ -6237,6 +6379,7 @@ pub struct cui_tool_call_opts {
     pub seconds: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tool_call_opts"][::std::mem::size_of::<cui_tool_call_opts>() - 48usize];
     ["Alignment of cui_tool_call_opts"][::std::mem::align_of::<cui_tool_call_opts>() - 8usize];
@@ -6271,6 +6414,7 @@ pub struct cui_plan_step {
     pub status: cui_task_status,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_plan_step"][::std::mem::size_of::<cui_plan_step>() - 24usize];
     ["Alignment of cui_plan_step"][::std::mem::align_of::<cui_plan_step>() - 8usize];
@@ -6288,6 +6432,7 @@ pub struct cui_agent_plan_opts {
     pub title: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_agent_plan_opts"][::std::mem::size_of::<cui_agent_plan_opts>() - 16usize];
     ["Alignment of cui_agent_plan_opts"][::std::mem::align_of::<cui_agent_plan_opts>() - 8usize];
@@ -6314,6 +6459,7 @@ pub struct cui_agent_status_opts {
     pub icon: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_agent_status_opts"][::std::mem::size_of::<cui_agent_status_opts>() - 24usize];
     ["Alignment of cui_agent_status_opts"]
@@ -6342,6 +6488,7 @@ pub struct cui_source {
     pub snippet: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_source"][::std::mem::size_of::<cui_source>() - 24usize];
     ["Alignment of cui_source"][::std::mem::align_of::<cui_source>() - 8usize];
@@ -6373,6 +6520,7 @@ pub struct cui_context_opts {
     pub unit: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_context_opts"][::std::mem::size_of::<cui_context_opts>() - 32usize];
     ["Alignment of cui_context_opts"][::std::mem::align_of::<cui_context_opts>() - 8usize];
@@ -6410,6 +6558,7 @@ pub struct cui_response_actions_opts {
     pub no_share: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_response_actions_opts"]
         [::std::mem::size_of::<cui_response_actions_opts>() - 32usize];
@@ -6441,6 +6590,7 @@ pub struct cui_prompt_suggestion {
     pub detail: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_prompt_suggestion"][::std::mem::size_of::<cui_prompt_suggestion>() - 24usize];
     ["Alignment of cui_prompt_suggestion"]
@@ -6459,6 +6609,7 @@ pub struct cui_prompt_suggestions_opts {
     pub columns: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_prompt_suggestions_opts"]
         [::std::mem::size_of::<cui_prompt_suggestions_opts>() - 8usize];
@@ -6487,6 +6638,7 @@ pub struct cui_model {
     pub icon: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_model"][::std::mem::size_of::<cui_model>() - 32usize];
     ["Alignment of cui_model"][::std::mem::align_of::<cui_model>() - 8usize];
@@ -6503,6 +6655,7 @@ pub struct cui_model_picker_opts {
     pub placement: cui_placement,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_model_picker_opts"][::std::mem::size_of::<cui_model_picker_opts>() - 12usize];
     ["Alignment of cui_model_picker_opts"]
@@ -6554,6 +6707,7 @@ pub struct cui_composer_opts {
     pub record_seconds: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_composer_opts"][::std::mem::size_of::<cui_composer_opts>() - 104usize];
     ["Alignment of cui_composer_opts"][::std::mem::align_of::<cui_composer_opts>() - 8usize];
@@ -6613,6 +6767,7 @@ pub struct cui_voice_orb_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_voice_orb_opts"][::std::mem::size_of::<cui_voice_orb_opts>() - 12usize];
     ["Alignment of cui_voice_orb_opts"][::std::mem::align_of::<cui_voice_orb_opts>() - 4usize];
@@ -6649,6 +6804,7 @@ pub struct cui_voice_wave_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_voice_wave_opts"][::std::mem::size_of::<cui_voice_wave_opts>() - 48usize];
     ["Alignment of cui_voice_wave_opts"][::std::mem::align_of::<cui_voice_wave_opts>() - 8usize];
@@ -6699,6 +6855,7 @@ pub struct cui_voice_note {
     pub playing: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_voice_note"][::std::mem::size_of::<cui_voice_note>() - 32usize];
     ["Alignment of cui_voice_note"][::std::mem::align_of::<cui_voice_note>() - 8usize];
@@ -6723,6 +6880,7 @@ pub struct cui_voice_note_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_voice_note_opts"][::std::mem::size_of::<cui_voice_note_opts>() - 16usize];
     ["Alignment of cui_voice_note_opts"][::std::mem::align_of::<cui_voice_note_opts>() - 4usize];
@@ -6760,6 +6918,7 @@ pub struct cui_voice_session_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_voice_session_opts"][::std::mem::size_of::<cui_voice_session_opts>() - 88usize];
     ["Alignment of cui_voice_session_opts"]
@@ -6806,6 +6965,7 @@ pub struct cui_kanban_move {
     pub to_index: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_kanban_move"][::std::mem::size_of::<cui_kanban_move>() - 16usize];
     ["Alignment of cui_kanban_move"][::std::mem::align_of::<cui_kanban_move>() - 4usize];
@@ -6827,6 +6987,7 @@ pub struct cui_kanban_column_opts {
     pub width: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_kanban_column_opts"][::std::mem::size_of::<cui_kanban_column_opts>() - 16usize];
     ["Alignment of cui_kanban_column_opts"]
@@ -6874,6 +7035,7 @@ pub struct cui_cal_event {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_cal_event"][::std::mem::size_of::<cui_cal_event>() - 32usize];
     ["Alignment of cui_cal_event"][::std::mem::align_of::<cui_cal_event>() - 8usize];
@@ -6898,6 +7060,7 @@ pub struct cui_week_opts {
     pub read_only: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_week_opts"][::std::mem::size_of::<cui_week_opts>() - 28usize];
     ["Alignment of cui_week_opts"][::std::mem::align_of::<cui_week_opts>() - 4usize];
@@ -6934,6 +7097,7 @@ pub struct cui_month_event {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_month_event"][::std::mem::size_of::<cui_month_event>() - 48usize];
     ["Alignment of cui_month_event"][::std::mem::align_of::<cui_month_event>() - 8usize];
@@ -6963,6 +7127,7 @@ pub struct cui_month_opts {
     pub today: cui_date,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_month_opts"][::std::mem::size_of::<cui_month_opts>() - 56usize];
     ["Alignment of cui_month_opts"][::std::mem::align_of::<cui_month_opts>() - 8usize];
@@ -6991,6 +7156,7 @@ pub struct cui_month_result {
     pub month_changed: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_month_result"][::std::mem::size_of::<cui_month_result>() - 8usize];
     ["Alignment of cui_month_result"][::std::mem::align_of::<cui_month_result>() - 4usize];
@@ -7032,6 +7198,7 @@ pub struct cui_gantt_task {
     pub state: cui_gantt_state,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gantt_task"][::std::mem::size_of::<cui_gantt_task>() - 48usize];
     ["Alignment of cui_gantt_task"][::std::mem::align_of::<cui_gantt_task>() - 8usize];
@@ -7064,6 +7231,7 @@ pub struct cui_gantt_opts {
     pub read_only: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gantt_opts"][::std::mem::size_of::<cui_gantt_opts>() - 28usize];
     ["Alignment of cui_gantt_opts"][::std::mem::align_of::<cui_gantt_opts>() - 4usize];
@@ -7099,6 +7267,7 @@ pub struct cui_hover_card_opts {
     pub delay: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_hover_card_opts"][::std::mem::size_of::<cui_hover_card_opts>() - 16usize];
     ["Alignment of cui_hover_card_opts"][::std::mem::align_of::<cui_hover_card_opts>() - 4usize];
@@ -7133,6 +7302,7 @@ pub struct cui_confirm_popover_opts {
     pub placement: cui_placement,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_confirm_popover_opts"]
         [::std::mem::size_of::<cui_confirm_popover_opts>() - 48usize];
@@ -7170,6 +7340,7 @@ pub struct cui_expandable_text_opts {
     pub fade_to: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_expandable_text_opts"]
         [::std::mem::size_of::<cui_expandable_text_opts>() - 20usize];
@@ -7204,6 +7375,7 @@ pub struct cui_expandable_card_opts {
     pub badge_tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_expandable_card_opts"]
         [::std::mem::size_of::<cui_expandable_card_opts>() - 40usize];
@@ -7239,6 +7411,7 @@ pub struct cui_toc_item {
     pub level: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_toc_item"][::std::mem::size_of::<cui_toc_item>() - 24usize];
     ["Alignment of cui_toc_item"][::std::mem::align_of::<cui_toc_item>() - 8usize];
@@ -7268,6 +7441,7 @@ pub struct cui_banner_opts {
     pub dismissible: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_banner_opts"][::std::mem::size_of::<cui_banner_opts>() - 32usize];
     ["Alignment of cui_banner_opts"][::std::mem::align_of::<cui_banner_opts>() - 8usize];
@@ -7297,6 +7471,7 @@ pub struct cui_countdown_opts {
     pub compact: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_countdown_opts"][::std::mem::size_of::<cui_countdown_opts>() - 8usize];
     ["Alignment of cui_countdown_opts"][::std::mem::align_of::<cui_countdown_opts>() - 4usize];
@@ -7324,6 +7499,7 @@ pub struct cui_check_step {
     pub done: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_check_step"][::std::mem::size_of::<cui_check_step>() - 32usize];
     ["Alignment of cui_check_step"][::std::mem::align_of::<cui_check_step>() - 8usize];
@@ -7344,6 +7520,7 @@ pub struct cui_checklist_opts {
     pub description: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_checklist_opts"][::std::mem::size_of::<cui_checklist_opts>() - 24usize];
     ["Alignment of cui_checklist_opts"][::std::mem::align_of::<cui_checklist_opts>() - 8usize];
@@ -7375,6 +7552,7 @@ pub struct cui_veil_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_veil_opts"][::std::mem::size_of::<cui_veil_opts>() - 48usize];
     ["Alignment of cui_veil_opts"][::std::mem::align_of::<cui_veil_opts>() - 8usize];
@@ -7414,6 +7592,7 @@ pub struct cui_multi_select_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_multi_select_opts"][::std::mem::size_of::<cui_multi_select_opts>() - 48usize];
     ["Alignment of cui_multi_select_opts"]
@@ -7450,6 +7629,7 @@ pub struct cui_date_range {
     pub end: cui_date,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_date_range"][::std::mem::size_of::<cui_date_range>() - 24usize];
     ["Alignment of cui_date_range"][::std::mem::align_of::<cui_date_range>() - 4usize];
@@ -7475,6 +7655,7 @@ pub struct cui_date_range_opts {
     pub no_presets: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_date_range_opts"][::std::mem::size_of::<cui_date_range_opts>() - 40usize];
     ["Alignment of cui_date_range_opts"][::std::mem::align_of::<cui_date_range_opts>() - 8usize];
@@ -7513,6 +7694,7 @@ pub struct cui_time_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_time_opts"][::std::mem::size_of::<cui_time_opts>() - 32usize];
     ["Alignment of cui_time_opts"][::std::mem::align_of::<cui_time_opts>() - 8usize];
@@ -7546,6 +7728,7 @@ pub struct cui_wheel_opts {
     pub join_right: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_wheel_opts"][::std::mem::size_of::<cui_wheel_opts>() - 20usize];
     ["Alignment of cui_wheel_opts"][::std::mem::align_of::<cui_wheel_opts>() - 4usize];
@@ -7592,6 +7775,7 @@ pub struct cui_ruler_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_ruler_opts"][::std::mem::size_of::<cui_ruler_opts>() - 40usize];
     ["Alignment of cui_ruler_opts"][::std::mem::align_of::<cui_ruler_opts>() - 8usize];
@@ -7627,6 +7811,7 @@ pub struct cui_histogram_opts {
     pub format: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_histogram_opts"][::std::mem::size_of::<cui_histogram_opts>() - 16usize];
     ["Alignment of cui_histogram_opts"][::std::mem::align_of::<cui_histogram_opts>() - 8usize];
@@ -7667,6 +7852,7 @@ pub struct cui_knob_opts {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_knob_opts"][::std::mem::size_of::<cui_knob_opts>() - 56usize];
     ["Alignment of cui_knob_opts"][::std::mem::align_of::<cui_knob_opts>() - 8usize];
@@ -7720,6 +7906,7 @@ pub struct cui_fader_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_fader_opts"][::std::mem::size_of::<cui_fader_opts>() - 80usize];
     ["Alignment of cui_fader_opts"][::std::mem::align_of::<cui_fader_opts>() - 8usize];
@@ -7776,6 +7963,7 @@ pub struct cui_level_meter_opts {
     pub decay: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_level_meter_opts"][::std::mem::size_of::<cui_level_meter_opts>() - 32usize];
     ["Alignment of cui_level_meter_opts"][::std::mem::align_of::<cui_level_meter_opts>() - 4usize];
@@ -7819,6 +8007,7 @@ pub struct cui_signature_opts {
     pub ink: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_signature_opts"][::std::mem::size_of::<cui_signature_opts>() - 32usize];
     ["Alignment of cui_signature_opts"][::std::mem::align_of::<cui_signature_opts>() - 8usize];
@@ -7865,6 +8054,7 @@ pub struct cui_dropzone_opts {
     pub compact: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dropzone_opts"][::std::mem::size_of::<cui_dropzone_opts>() - 56usize];
     ["Alignment of cui_dropzone_opts"][::std::mem::align_of::<cui_dropzone_opts>() - 8usize];
@@ -7917,6 +8107,7 @@ pub struct cui_inline_edit_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_inline_edit_opts"][::std::mem::size_of::<cui_inline_edit_opts>() - 32usize];
     ["Alignment of cui_inline_edit_opts"][::std::mem::align_of::<cui_inline_edit_opts>() - 8usize];
@@ -7951,6 +8142,7 @@ pub struct cui_scrub_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_scrub_opts"][::std::mem::size_of::<cui_scrub_opts>() - 40usize];
     ["Alignment of cui_scrub_opts"][::std::mem::align_of::<cui_scrub_opts>() - 8usize];
@@ -7988,6 +8180,7 @@ pub struct cui_money_opts {
     pub hint: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_money_opts"][::std::mem::size_of::<cui_money_opts>() - 56usize];
     ["Alignment of cui_money_opts"][::std::mem::align_of::<cui_money_opts>() - 8usize];
@@ -8020,6 +8213,7 @@ pub struct cui_key_combo {
     pub key: cui_key,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_key_combo"][::std::mem::size_of::<cui_key_combo>() - 8usize];
     ["Alignment of cui_key_combo"][::std::mem::align_of::<cui_key_combo>() - 4usize];
@@ -8034,6 +8228,7 @@ pub struct cui_shortcut_recorder_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_shortcut_recorder_opts"]
         [::std::mem::size_of::<cui_shortcut_recorder_opts>() - 24usize];
@@ -8071,6 +8266,7 @@ pub struct cui_node_view {
     pub zoom: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_node_view"][::std::mem::size_of::<cui_node_view>() - 12usize];
     ["Alignment of cui_node_view"][::std::mem::align_of::<cui_node_view>() - 4usize];
@@ -8090,6 +8286,7 @@ pub struct cui_node_editor_opts {
     pub minimap: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_node_editor_opts"][::std::mem::size_of::<cui_node_editor_opts>() - 32usize];
     ["Alignment of cui_node_editor_opts"][::std::mem::align_of::<cui_node_editor_opts>() - 4usize];
@@ -8127,6 +8324,7 @@ pub struct cui_node_opts {
     pub icon: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_node_opts"][::std::mem::size_of::<cui_node_opts>() - 16usize];
     ["Alignment of cui_node_opts"][::std::mem::align_of::<cui_node_opts>() - 8usize];
@@ -8155,6 +8353,7 @@ pub struct cui_pin_opts {
     pub type_: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_pin_opts"][::std::mem::size_of::<cui_pin_opts>() - 8usize];
     ["Alignment of cui_pin_opts"][::std::mem::align_of::<cui_pin_opts>() - 4usize];
@@ -8232,6 +8431,7 @@ pub struct cui_board_opts {
     pub no_connect: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_board_opts"][::std::mem::size_of::<cui_board_opts>() - 40usize];
     ["Alignment of cui_board_opts"][::std::mem::align_of::<cui_board_opts>() - 4usize];
@@ -8284,6 +8484,7 @@ pub struct cui_board_item_opts {
     pub locked: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_board_item_opts"][::std::mem::size_of::<cui_board_item_opts>() - 40usize];
     ["Alignment of cui_board_item_opts"][::std::mem::align_of::<cui_board_item_opts>() - 4usize];
@@ -8340,6 +8541,7 @@ pub struct cui_board_link_opts {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_board_link_opts"][::std::mem::size_of::<cui_board_link_opts>() - 64usize];
     ["Alignment of cui_board_link_opts"][::std::mem::align_of::<cui_board_link_opts>() - 8usize];
@@ -8416,6 +8618,7 @@ pub struct cui_board_target {
     pub y: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_board_target"][::std::mem::size_of::<cui_board_target>() - 16usize];
     ["Alignment of cui_board_target"][::std::mem::align_of::<cui_board_target>() - 4usize];
@@ -8443,6 +8646,7 @@ pub struct cui_menu_bar_opts {
     pub no_border: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_menu_bar_opts"][::std::mem::size_of::<cui_menu_bar_opts>() - 8usize];
     ["Alignment of cui_menu_bar_opts"][::std::mem::align_of::<cui_menu_bar_opts>() - 4usize];
@@ -8470,6 +8674,7 @@ pub struct cui_menu_bar_menu_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_menu_bar_menu_opts"][::std::mem::size_of::<cui_menu_bar_menu_opts>() - 16usize];
     ["Alignment of cui_menu_bar_menu_opts"]
@@ -8505,6 +8710,7 @@ pub struct cui_toolbar_opts {
     pub style: cui_toolbar_style,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_toolbar_opts"][::std::mem::size_of::<cui_toolbar_opts>() - 12usize];
     ["Alignment of cui_toolbar_opts"][::std::mem::align_of::<cui_toolbar_opts>() - 4usize];
@@ -8538,6 +8744,7 @@ pub struct cui_tool_opts {
     pub flyout: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_tool_opts"][::std::mem::size_of::<cui_tool_opts>() - 56usize];
     ["Alignment of cui_tool_opts"][::std::mem::align_of::<cui_tool_opts>() - 8usize];
@@ -8582,6 +8789,7 @@ pub struct cui_toolbar_radio_opts {
     pub labels: *const *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_toolbar_radio_opts"][::std::mem::size_of::<cui_toolbar_radio_opts>() - 16usize];
     ["Alignment of cui_toolbar_radio_opts"]
@@ -8628,6 +8836,7 @@ pub struct cui_status_bar_opts {
     pub no_border: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_status_bar_opts"][::std::mem::size_of::<cui_status_bar_opts>() - 8usize];
     ["Alignment of cui_status_bar_opts"][::std::mem::align_of::<cui_status_bar_opts>() - 4usize];
@@ -8659,6 +8868,7 @@ pub struct cui_status_item_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_status_item_opts"][::std::mem::size_of::<cui_status_item_opts>() - 40usize];
     ["Alignment of cui_status_item_opts"][::std::mem::align_of::<cui_status_item_opts>() - 8usize];
@@ -8696,6 +8906,7 @@ pub struct cui_status_progress_opts {
     pub width: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_status_progress_opts"]
         [::std::mem::size_of::<cui_status_progress_opts>() - 24usize];
@@ -8727,6 +8938,7 @@ pub struct cui_title_bar_opts {
     pub no_window_buttons: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_title_bar_opts"][::std::mem::size_of::<cui_title_bar_opts>() - 32usize];
     ["Alignment of cui_title_bar_opts"][::std::mem::align_of::<cui_title_bar_opts>() - 8usize];
@@ -8760,6 +8972,7 @@ pub struct cui_doc_tab {
     pub dirty: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_doc_tab"][::std::mem::size_of::<cui_doc_tab>() - 32usize];
     ["Alignment of cui_doc_tab"][::std::mem::align_of::<cui_doc_tab>() - 8usize];
@@ -8778,6 +8991,7 @@ pub struct cui_doc_tabs_opts {
     pub no_reorder: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_doc_tabs_opts"][::std::mem::size_of::<cui_doc_tabs_opts>() - 8usize];
     ["Alignment of cui_doc_tabs_opts"][::std::mem::align_of::<cui_doc_tabs_opts>() - 4usize];
@@ -8799,6 +9013,7 @@ pub struct cui_doc_tabs_result {
     pub move_to: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_doc_tabs_result"][::std::mem::size_of::<cui_doc_tabs_result>() - 16usize];
     ["Alignment of cui_doc_tabs_result"][::std::mem::align_of::<cui_doc_tabs_result>() - 4usize];
@@ -8833,6 +9048,7 @@ pub struct cui_dockspace_opts {
     pub shortcuts: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dockspace_opts"][::std::mem::size_of::<cui_dockspace_opts>() - 48usize];
     ["Alignment of cui_dockspace_opts"][::std::mem::align_of::<cui_dockspace_opts>() - 8usize];
@@ -8869,6 +9085,7 @@ pub struct cui_dock_panel_opts {
     pub dirty: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dock_panel_opts"][::std::mem::size_of::<cui_dock_panel_opts>() - 24usize];
     ["Alignment of cui_dock_panel_opts"][::std::mem::align_of::<cui_dock_panel_opts>() - 8usize];
@@ -8913,6 +9130,7 @@ pub struct cui_inspector_opts {
     pub label_width: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_inspector_opts"][::std::mem::size_of::<cui_inspector_opts>() - 16usize];
     ["Alignment of cui_inspector_opts"][::std::mem::align_of::<cui_inspector_opts>() - 4usize];
@@ -8955,6 +9173,7 @@ pub struct cui_prop_opts {
     pub checkbox: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_prop_opts"][::std::mem::size_of::<cui_prop_opts>() - 56usize];
     ["Alignment of cui_prop_opts"][::std::mem::align_of::<cui_prop_opts>() - 8usize];
@@ -9051,6 +9270,7 @@ pub struct cui_log_line {
     pub level: u8,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_log_line"][::std::mem::size_of::<cui_log_line>() - 24usize];
     ["Alignment of cui_log_line"][::std::mem::align_of::<cui_log_line>() - 8usize];
@@ -9075,6 +9295,7 @@ pub struct cui_log_buffer {
     pub level_count: [::std::os::raw::c_int; 5usize],
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_log_buffer"][::std::mem::size_of::<cui_log_buffer>() - 80usize];
     ["Alignment of cui_log_buffer"][::std::mem::align_of::<cui_log_buffer>() - 8usize];
@@ -9153,6 +9374,7 @@ pub struct cui_log_view_opts {
     pub size: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_log_view_opts"][::std::mem::size_of::<cui_log_view_opts>() - 24usize];
     ["Alignment of cui_log_view_opts"][::std::mem::align_of::<cui_log_view_opts>() - 4usize];
@@ -9185,6 +9407,7 @@ pub struct cui_terminal_line {
     pub cols: u32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_terminal_line"][::std::mem::size_of::<cui_terminal_line>() - 12usize];
     ["Alignment of cui_terminal_line"][::std::mem::align_of::<cui_terminal_line>() - 4usize];
@@ -9212,6 +9435,7 @@ pub struct cui_terminal_buffer {
     pub cr: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_terminal_buffer"][::std::mem::size_of::<cui_terminal_buffer>() - 88usize];
     ["Alignment of cui_terminal_buffer"][::std::mem::align_of::<cui_terminal_buffer>() - 8usize];
@@ -9277,6 +9501,7 @@ pub struct cui_terminal_opts {
     pub no_input: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_terminal_opts"][::std::mem::size_of::<cui_terminal_opts>() - 40usize];
     ["Alignment of cui_terminal_opts"][::std::mem::align_of::<cui_terminal_opts>() - 8usize];
@@ -9300,6 +9525,7 @@ pub struct cui_terminal_result {
     pub interrupt: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_terminal_result"][::std::mem::size_of::<cui_terminal_result>() - 16usize];
     ["Alignment of cui_terminal_result"][::std::mem::align_of::<cui_terminal_result>() - 8usize];
@@ -9367,6 +9593,7 @@ pub struct cui_emoji_picker_opts {
     pub no_tone: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_emoji_picker_opts"][::std::mem::size_of::<cui_emoji_picker_opts>() - 88usize];
     ["Alignment of cui_emoji_picker_opts"]
@@ -9416,6 +9643,7 @@ pub struct cui_hex_range {
     pub label: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_hex_range"][::std::mem::size_of::<cui_hex_range>() - 32usize];
     ["Alignment of cui_hex_range"][::std::mem::align_of::<cui_hex_range>() - 8usize];
@@ -9435,6 +9663,7 @@ pub struct cui_hex_selection {
     pub cursor: usize,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_hex_selection"][::std::mem::size_of::<cui_hex_selection>() - 24usize];
     ["Alignment of cui_hex_selection"][::std::mem::align_of::<cui_hex_selection>() - 8usize];
@@ -9461,6 +9690,7 @@ pub struct cui_hex_view_opts {
     pub size: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_hex_view_opts"][::std::mem::size_of::<cui_hex_view_opts>() - 64usize];
     ["Alignment of cui_hex_view_opts"][::std::mem::align_of::<cui_hex_view_opts>() - 8usize];
@@ -9499,6 +9729,7 @@ pub struct cui_hex_result {
     pub copied: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_hex_result"][::std::mem::size_of::<cui_hex_result>() - 64usize];
     ["Alignment of cui_hex_result"][::std::mem::align_of::<cui_hex_result>() - 8usize];
@@ -9540,6 +9771,7 @@ pub struct cui_flame_span {
     pub color_key: u32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_flame_span"][::std::mem::size_of::<cui_flame_span>() - 32usize];
     ["Alignment of cui_flame_span"][::std::mem::align_of::<cui_flame_span>() - 8usize];
@@ -9561,6 +9793,7 @@ pub struct cui_flame_view {
     pub scroll: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_flame_view"][::std::mem::size_of::<cui_flame_view>() - 24usize];
     ["Alignment of cui_flame_view"][::std::mem::align_of::<cui_flame_view>() - 8usize];
@@ -9580,6 +9813,7 @@ pub struct cui_flame_opts {
     pub min_range: f64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_flame_opts"][::std::mem::size_of::<cui_flame_opts>() - 32usize];
     ["Alignment of cui_flame_opts"][::std::mem::align_of::<cui_flame_opts>() - 8usize];
@@ -9602,6 +9836,7 @@ pub struct cui_flame_result {
     pub zoomed: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_flame_result"][::std::mem::size_of::<cui_flame_result>() - 12usize];
     ["Alignment of cui_flame_result"][::std::mem::align_of::<cui_flame_result>() - 4usize];
@@ -9652,6 +9887,7 @@ pub struct cui_curve_key {
     pub mode: u8,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_curve_key"][::std::mem::size_of::<cui_curve_key>() - 28usize];
     ["Alignment of cui_curve_key"][::std::mem::align_of::<cui_curve_key>() - 4usize];
@@ -9687,6 +9923,7 @@ pub struct cui_curve_opts {
     pub playhead: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_curve_opts"][::std::mem::size_of::<cui_curve_opts>() - 80usize];
     ["Alignment of cui_curve_opts"][::std::mem::align_of::<cui_curve_opts>() - 8usize];
@@ -9732,6 +9969,7 @@ pub struct cui_curve_result {
     pub hover_y: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_curve_result"][::std::mem::size_of::<cui_curve_result>() - 28usize];
     ["Alignment of cui_curve_result"][::std::mem::align_of::<cui_curve_result>() - 4usize];
@@ -9770,6 +10008,7 @@ pub struct cui_gradient_stop {
     pub color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gradient_stop"][::std::mem::size_of::<cui_gradient_stop>() - 8usize];
     ["Alignment of cui_gradient_stop"][::std::mem::align_of::<cui_gradient_stop>() - 4usize];
@@ -9787,6 +10026,7 @@ pub struct cui_gradient_opts {
     pub selected: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gradient_opts"][::std::mem::size_of::<cui_gradient_opts>() - 24usize];
     ["Alignment of cui_gradient_opts"][::std::mem::align_of::<cui_gradient_opts>() - 8usize];
@@ -9808,6 +10048,7 @@ pub struct cui_gradient_result {
     pub selected: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gradient_result"][::std::mem::size_of::<cui_gradient_result>() - 16usize];
     ["Alignment of cui_gradient_result"][::std::mem::align_of::<cui_gradient_result>() - 4usize];
@@ -9857,6 +10098,7 @@ pub struct cui_status_tag_opts {
     pub id: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_status_tag_opts"][::std::mem::size_of::<cui_status_tag_opts>() - 40usize];
     ["Alignment of cui_status_tag_opts"][::std::mem::align_of::<cui_status_tag_opts>() - 8usize];
@@ -9892,6 +10134,7 @@ pub struct cui_ratio_slider_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_ratio_slider_opts"][::std::mem::size_of::<cui_ratio_slider_opts>() - 28usize];
     ["Alignment of cui_ratio_slider_opts"]
@@ -9945,6 +10188,7 @@ pub struct cui_gradient_slider_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_gradient_slider_opts"]
         [::std::mem::size_of::<cui_gradient_slider_opts>() - 88usize];
@@ -10005,6 +10249,7 @@ pub struct cui_step_slider_opts {
     pub disabled: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_step_slider_opts"][::std::mem::size_of::<cui_step_slider_opts>() - 56usize];
     ["Alignment of cui_step_slider_opts"][::std::mem::align_of::<cui_step_slider_opts>() - 8usize];
@@ -10048,6 +10293,7 @@ pub struct cui_palette_strip_opts {
     pub plain: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_palette_strip_opts"][::std::mem::size_of::<cui_palette_strip_opts>() - 40usize];
     ["Alignment of cui_palette_strip_opts"]
@@ -10083,6 +10329,7 @@ pub struct cui_aspect {
     pub label: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_aspect"][::std::mem::size_of::<cui_aspect>() - 16usize];
     ["Alignment of cui_aspect"][::std::mem::align_of::<cui_aspect>() - 8usize];
@@ -10103,6 +10350,7 @@ pub struct cui_aspect_picker_opts {
     pub plain: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_aspect_picker_opts"][::std::mem::size_of::<cui_aspect_picker_opts>() - 56usize];
     ["Alignment of cui_aspect_picker_opts"]
@@ -10143,6 +10391,7 @@ pub struct cui_option_action_opts {
     pub plain: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_option_action_opts"][::std::mem::size_of::<cui_option_action_opts>() - 40usize];
     ["Alignment of cui_option_action_opts"]
@@ -10181,6 +10430,7 @@ pub struct cui_seed_field_opts {
     pub plain: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_seed_field_opts"][::std::mem::size_of::<cui_seed_field_opts>() - 40usize];
     ["Alignment of cui_seed_field_opts"][::std::mem::align_of::<cui_seed_field_opts>() - 8usize];
@@ -10218,6 +10468,7 @@ pub struct cui_timeline_clip {
     pub selected: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_timeline_clip"][::std::mem::size_of::<cui_timeline_clip>() - 32usize];
     ["Alignment of cui_timeline_clip"][::std::mem::align_of::<cui_timeline_clip>() - 8usize];
@@ -10250,6 +10501,7 @@ pub struct cui_timeline_track {
     pub clip_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_timeline_track"][::std::mem::size_of::<cui_timeline_track>() - 64usize];
     ["Alignment of cui_timeline_track"][::std::mem::align_of::<cui_timeline_track>() - 8usize];
@@ -10288,6 +10540,7 @@ pub struct cui_timeline_view {
     pub scroll: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_timeline_view"][::std::mem::size_of::<cui_timeline_view>() - 12usize];
     ["Alignment of cui_timeline_view"][::std::mem::align_of::<cui_timeline_view>() - 4usize];
@@ -10319,6 +10572,7 @@ pub struct cui_timeline_editor_opts {
     pub free_drag: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_timeline_editor_opts"]
         [::std::mem::size_of::<cui_timeline_editor_opts>() - 88usize];
@@ -10380,6 +10634,7 @@ pub struct cui_timeline_editor_result {
     pub hovered_key: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_timeline_editor_result"]
         [::std::mem::size_of::<cui_timeline_editor_result>() - 52usize];
@@ -10441,6 +10696,7 @@ pub struct cui_kv_pair {
     pub secret: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_kv_pair"][::std::mem::size_of::<cui_kv_pair>() - 322usize];
     ["Alignment of cui_kv_pair"][::std::mem::align_of::<cui_kv_pair>() - 1usize];
@@ -10463,6 +10719,7 @@ pub struct cui_kv_editor_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_kv_editor_opts"][::std::mem::size_of::<cui_kv_editor_opts>() - 40usize];
     ["Alignment of cui_kv_editor_opts"][::std::mem::align_of::<cui_kv_editor_opts>() - 8usize];
@@ -10508,6 +10765,7 @@ pub struct cui_diagnostic {
     pub code: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_diagnostic"][::std::mem::size_of::<cui_diagnostic>() - 48usize];
     ["Alignment of cui_diagnostic"][::std::mem::align_of::<cui_diagnostic>() - 8usize];
@@ -10535,6 +10793,7 @@ pub struct cui_problems_opts {
     pub no_toolbar: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_problems_opts"][::std::mem::size_of::<cui_problems_opts>() - 20usize];
     ["Alignment of cui_problems_opts"][::std::mem::align_of::<cui_problems_opts>() - 4usize];
@@ -10555,6 +10814,7 @@ pub struct cui_problems_result {
     pub shown: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_problems_result"][::std::mem::size_of::<cui_problems_result>() - 12usize];
     ["Alignment of cui_problems_result"][::std::mem::align_of::<cui_problems_result>() - 4usize];
@@ -10591,6 +10851,7 @@ pub struct cui_pipeline_job {
     pub allow_failure: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_pipeline_job"][::std::mem::size_of::<cui_pipeline_job>() - 24usize];
     ["Alignment of cui_pipeline_job"][::std::mem::align_of::<cui_pipeline_job>() - 8usize];
@@ -10613,6 +10874,7 @@ pub struct cui_pipeline_opts {
     pub selected: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_pipeline_opts"][::std::mem::size_of::<cui_pipeline_opts>() - 24usize];
     ["Alignment of cui_pipeline_opts"][::std::mem::align_of::<cui_pipeline_opts>() - 8usize];
@@ -10630,6 +10892,7 @@ pub struct cui_pipeline_result {
     pub hovered: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_pipeline_result"][::std::mem::size_of::<cui_pipeline_result>() - 8usize];
     ["Alignment of cui_pipeline_result"][::std::mem::align_of::<cui_pipeline_result>() - 4usize];
@@ -10663,6 +10926,7 @@ pub struct cui_query_field {
     pub choice_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_query_field"][::std::mem::size_of::<cui_query_field>() - 32usize];
     ["Alignment of cui_query_field"][::std::mem::align_of::<cui_query_field>() - 8usize];
@@ -10686,6 +10950,7 @@ pub struct cui_query_node {
     pub value: [::std::os::raw::c_char; 64usize],
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_query_node"][::std::mem::size_of::<cui_query_node>() - 80usize];
     ["Alignment of cui_query_node"][::std::mem::align_of::<cui_query_node>() - 4usize];
@@ -10709,6 +10974,7 @@ pub struct cui_query_opts {
     pub read_only: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_query_opts"][::std::mem::size_of::<cui_query_opts>() - 20usize];
     ["Alignment of cui_query_opts"][::std::mem::align_of::<cui_query_opts>() - 4usize];
@@ -10767,6 +11033,7 @@ pub struct cui_schedule_opts {
     pub next_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_schedule_opts"][::std::mem::size_of::<cui_schedule_opts>() - 32usize];
     ["Alignment of cui_schedule_opts"][::std::mem::align_of::<cui_schedule_opts>() - 8usize];
@@ -10789,6 +11056,7 @@ pub struct cui_schedule_result {
     pub next: i64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_schedule_result"][::std::mem::size_of::<cui_schedule_result>() - 16usize];
     ["Alignment of cui_schedule_result"][::std::mem::align_of::<cui_schedule_result>() - 8usize];
@@ -10830,6 +11098,7 @@ pub struct cui_keymap_binding {
     pub category: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_keymap_binding"][::std::mem::size_of::<cui_keymap_binding>() - 24usize];
     ["Alignment of cui_keymap_binding"][::std::mem::align_of::<cui_keymap_binding>() - 8usize];
@@ -10851,6 +11120,7 @@ pub struct cui_keymap_opts {
     pub no_function_row: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_keymap_opts"][::std::mem::size_of::<cui_keymap_opts>() - 48usize];
     ["Alignment of cui_keymap_opts"][::std::mem::align_of::<cui_keymap_opts>() - 8usize];
@@ -10873,6 +11143,7 @@ pub struct cui_keymap_result {
     pub conflicts: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_keymap_result"][::std::mem::size_of::<cui_keymap_result>() - 8usize];
     ["Alignment of cui_keymap_result"][::std::mem::align_of::<cui_keymap_result>() - 4usize];
@@ -10901,6 +11172,7 @@ pub struct cui_commit {
     pub parent: [::std::os::raw::c_int; 2usize],
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_commit"][::std::mem::size_of::<cui_commit>() - 48usize];
     ["Alignment of cui_commit"][::std::mem::align_of::<cui_commit>() - 8usize];
@@ -10920,6 +11192,7 @@ pub struct cui_commit_graph_opts {
     pub selected: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_commit_graph_opts"][::std::mem::size_of::<cui_commit_graph_opts>() - 24usize];
     ["Alignment of cui_commit_graph_opts"]
@@ -10941,6 +11214,7 @@ pub struct cui_commit_graph_result {
     pub hovered: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_commit_graph_result"][::std::mem::size_of::<cui_commit_graph_result>() - 12usize];
     ["Alignment of cui_commit_graph_result"]
@@ -10969,6 +11243,7 @@ pub struct cui_graph_node {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_graph_node"][::std::mem::size_of::<cui_graph_node>() - 24usize];
     ["Alignment of cui_graph_node"][::std::mem::align_of::<cui_graph_node>() - 8usize];
@@ -10986,6 +11261,7 @@ pub struct cui_graph_edge {
     pub to: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_graph_edge"][::std::mem::size_of::<cui_graph_edge>() - 8usize];
     ["Alignment of cui_graph_edge"][::std::mem::align_of::<cui_graph_edge>() - 4usize];
@@ -11003,6 +11279,7 @@ pub struct cui_graph_opts {
     pub selected: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_graph_opts"][::std::mem::size_of::<cui_graph_opts>() - 32usize];
     ["Alignment of cui_graph_opts"][::std::mem::align_of::<cui_graph_opts>() - 8usize];
@@ -11024,6 +11301,7 @@ pub struct cui_graph_result {
     pub hovered: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_graph_result"][::std::mem::size_of::<cui_graph_result>() - 12usize];
     ["Alignment of cui_graph_result"][::std::mem::align_of::<cui_graph_result>() - 4usize];
@@ -11057,6 +11335,7 @@ pub struct cui_net_request {
     pub timing: [f32; 6usize],
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_net_request"][::std::mem::size_of::<cui_net_request>() - 72usize];
     ["Alignment of cui_net_request"][::std::mem::align_of::<cui_net_request>() - 8usize];
@@ -11086,6 +11365,7 @@ pub struct cui_waterfall_opts {
     pub loaded: f64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_waterfall_opts"][::std::mem::size_of::<cui_waterfall_opts>() - 40usize];
     ["Alignment of cui_waterfall_opts"][::std::mem::align_of::<cui_waterfall_opts>() - 8usize];
@@ -11110,6 +11390,7 @@ pub struct cui_waterfall_result {
     pub hovered: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_waterfall_result"][::std::mem::size_of::<cui_waterfall_result>() - 12usize];
     ["Alignment of cui_waterfall_result"][::std::mem::align_of::<cui_waterfall_result>() - 4usize];
@@ -11136,6 +11417,7 @@ pub struct cui_trace_track {
     pub collapsed: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_track"][::std::mem::size_of::<cui_trace_track>() - 16usize];
     ["Alignment of cui_trace_track"][::std::mem::align_of::<cui_trace_track>() - 8usize];
@@ -11155,6 +11437,7 @@ pub struct cui_trace_span {
     pub color_key: u32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_span"][::std::mem::size_of::<cui_trace_span>() - 40usize];
     ["Alignment of cui_trace_span"][::std::mem::align_of::<cui_trace_span>() - 8usize];
@@ -11178,6 +11461,7 @@ pub struct cui_trace_marker {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_marker"][::std::mem::size_of::<cui_trace_marker>() - 24usize];
     ["Alignment of cui_trace_marker"][::std::mem::align_of::<cui_trace_marker>() - 8usize];
@@ -11198,6 +11482,7 @@ pub struct cui_trace_link {
     pub dashed: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_link"][::std::mem::size_of::<cui_trace_link>() - 20usize];
     ["Alignment of cui_trace_link"][::std::mem::align_of::<cui_trace_link>() - 4usize];
@@ -11221,6 +11506,7 @@ pub struct cui_trace_view {
     pub mark_end: f64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_view"][::std::mem::size_of::<cui_trace_view>() - 40usize];
     ["Alignment of cui_trace_view"][::std::mem::align_of::<cui_trace_view>() - 8usize];
@@ -11247,6 +11533,7 @@ pub struct cui_trace_opts {
     pub link_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_opts"][::std::mem::size_of::<cui_trace_opts>() - 56usize];
     ["Alignment of cui_trace_opts"][::std::mem::align_of::<cui_trace_opts>() - 8usize];
@@ -11275,6 +11562,7 @@ pub struct cui_trace_result {
     pub hovered_link: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_trace_result"][::std::mem::size_of::<cui_trace_result>() - 12usize];
     ["Alignment of cui_trace_result"][::std::mem::align_of::<cui_trace_result>() - 4usize];
@@ -11325,6 +11613,7 @@ pub struct cui_regex_match {
     pub group_name: [[::std::os::raw::c_char; 24usize]; 10usize],
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_regex_match"][::std::mem::size_of::<cui_regex_match>() - 332usize];
     ["Alignment of cui_regex_match"][::std::mem::align_of::<cui_regex_match>() - 4usize];
@@ -11361,6 +11650,7 @@ pub struct cui_regex_tester_opts {
     pub flags: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_regex_tester_opts"][::std::mem::size_of::<cui_regex_tester_opts>() - 24usize];
     ["Alignment of cui_regex_tester_opts"]
@@ -11382,6 +11672,7 @@ pub struct cui_regex_tester_result {
     pub error: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_regex_tester_result"][::std::mem::size_of::<cui_regex_tester_result>() - 16usize];
     ["Alignment of cui_regex_tester_result"]
@@ -11414,6 +11705,7 @@ pub struct cui_test_item {
     pub message: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_test_item"][::std::mem::size_of::<cui_test_item>() - 32usize];
     ["Alignment of cui_test_item"][::std::mem::align_of::<cui_test_item>() - 8usize];
@@ -11435,6 +11727,7 @@ pub struct cui_test_explorer_opts {
     pub height: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_test_explorer_opts"][::std::mem::size_of::<cui_test_explorer_opts>() - 16usize];
     ["Alignment of cui_test_explorer_opts"]
@@ -11459,6 +11752,7 @@ pub struct cui_test_explorer_result {
     pub total: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_test_explorer_result"]
         [::std::mem::size_of::<cui_test_explorer_result>() - 32usize];
@@ -11503,6 +11797,7 @@ pub struct cui_stack_frame {
     pub source_first: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_stack_frame"][::std::mem::size_of::<cui_stack_frame>() - 48usize];
     ["Alignment of cui_stack_frame"][::std::mem::align_of::<cui_stack_frame>() - 8usize];
@@ -11533,6 +11828,7 @@ pub struct cui_stack_trace_opts {
     pub lang: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_stack_trace_opts"][::std::mem::size_of::<cui_stack_trace_opts>() - 40usize];
     ["Alignment of cui_stack_trace_opts"][::std::mem::align_of::<cui_stack_trace_opts>() - 8usize];
@@ -11553,6 +11849,7 @@ pub struct cui_stack_trace_result {
     pub clicked: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_stack_trace_result"][::std::mem::size_of::<cui_stack_trace_result>() - 4usize];
     ["Alignment of cui_stack_trace_result"]
@@ -11586,6 +11883,7 @@ pub struct cui_request_bar_opts {
     pub placeholder: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_request_bar_opts"][::std::mem::size_of::<cui_request_bar_opts>() - 24usize];
     ["Alignment of cui_request_bar_opts"][::std::mem::align_of::<cui_request_bar_opts>() - 8usize];
@@ -11606,6 +11904,7 @@ pub struct cui_request_bar_result {
     pub changed: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_request_bar_result"][::std::mem::size_of::<cui_request_bar_result>() - 3usize];
     ["Alignment of cui_request_bar_result"]
@@ -11664,6 +11963,7 @@ pub struct cui_uptime_service {
     pub day_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_uptime_service"][::std::mem::size_of::<cui_uptime_service>() - 24usize];
     ["Alignment of cui_uptime_service"][::std::mem::align_of::<cui_uptime_service>() - 8usize];
@@ -11682,6 +11982,7 @@ pub struct cui_uptime_opts {
     pub last_day: cui_date,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_uptime_opts"][::std::mem::size_of::<cui_uptime_opts>() - 24usize];
     ["Alignment of cui_uptime_opts"][::std::mem::align_of::<cui_uptime_opts>() - 4usize];
@@ -11698,6 +11999,7 @@ pub struct cui_uptime_result {
     pub day: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_uptime_result"][::std::mem::size_of::<cui_uptime_result>() - 8usize];
     ["Alignment of cui_uptime_result"][::std::mem::align_of::<cui_uptime_result>() - 4usize];
@@ -11723,6 +12025,7 @@ pub struct cui_histogram_series {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_histogram_series"][::std::mem::size_of::<cui_histogram_series>() - 24usize];
     ["Alignment of cui_histogram_series"][::std::mem::align_of::<cui_histogram_series>() - 8usize];
@@ -11742,6 +12045,7 @@ pub struct cui_time_histogram_opts {
     pub utc: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_time_histogram_opts"][::std::mem::size_of::<cui_time_histogram_opts>() - 20usize];
     ["Alignment of cui_time_histogram_opts"]
@@ -11762,6 +12066,7 @@ pub struct cui_time_histogram_result {
     pub hovered: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_time_histogram_result"]
         [::std::mem::size_of::<cui_time_histogram_result>() - 8usize];
@@ -11798,6 +12103,7 @@ pub struct cui_coverage_file {
     pub functions_hit: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_coverage_file"][::std::mem::size_of::<cui_coverage_file>() - 32usize];
     ["Alignment of cui_coverage_file"][::std::mem::align_of::<cui_coverage_file>() - 8usize];
@@ -11826,6 +12132,7 @@ pub struct cui_coverage_opts {
     pub high: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_coverage_opts"][::std::mem::size_of::<cui_coverage_opts>() - 24usize];
     ["Alignment of cui_coverage_opts"][::std::mem::align_of::<cui_coverage_opts>() - 4usize];
@@ -11847,6 +12154,7 @@ pub struct cui_coverage_result {
     pub lines: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_coverage_result"][::std::mem::size_of::<cui_coverage_result>() - 8usize];
     ["Alignment of cui_coverage_result"][::std::mem::align_of::<cui_coverage_result>() - 4usize];
@@ -11873,6 +12181,7 @@ pub struct cui_blame_commit {
     pub time: i64,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_blame_commit"][::std::mem::size_of::<cui_blame_commit>() - 32usize];
     ["Alignment of cui_blame_commit"][::std::mem::align_of::<cui_blame_commit>() - 8usize];
@@ -11896,6 +12205,7 @@ pub struct cui_blame_opts {
     pub first_line: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_blame_opts"][::std::mem::size_of::<cui_blame_opts>() - 40usize];
     ["Alignment of cui_blame_opts"][::std::mem::align_of::<cui_blame_opts>() - 8usize];
@@ -11917,6 +12227,7 @@ pub struct cui_blame_result {
     pub hovered: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_blame_result"][::std::mem::size_of::<cui_blame_result>() - 8usize];
     ["Alignment of cui_blame_result"][::std::mem::align_of::<cui_blame_result>() - 4usize];
@@ -11946,6 +12257,7 @@ pub struct cui_feature_flag {
     pub rollout: [::std::os::raw::c_int; 8usize],
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_feature_flag"][::std::mem::size_of::<cui_feature_flag>() - 56usize];
     ["Alignment of cui_feature_flag"][::std::mem::align_of::<cui_feature_flag>() - 8usize];
@@ -11966,6 +12278,7 @@ pub struct cui_feature_flags_opts {
     pub height: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_feature_flags_opts"][::std::mem::size_of::<cui_feature_flags_opts>() - 16usize];
     ["Alignment of cui_feature_flags_opts"]
@@ -11984,6 +12297,7 @@ pub struct cui_feature_flags_result {
     pub env: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_feature_flags_result"]
         [::std::mem::size_of::<cui_feature_flags_result>() - 8usize];
@@ -12015,6 +12329,7 @@ pub struct cui_api_param {
     pub description: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_api_param"][::std::mem::size_of::<cui_api_param>() - 40usize];
     ["Alignment of cui_api_param"][::std::mem::align_of::<cui_api_param>() - 8usize];
@@ -12039,6 +12354,7 @@ pub struct cui_api_endpoint {
     pub param_count: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_api_endpoint"][::std::mem::size_of::<cui_api_endpoint>() - 56usize];
     ["Alignment of cui_api_endpoint"][::std::mem::align_of::<cui_api_endpoint>() - 8usize];
@@ -12066,6 +12382,7 @@ pub struct cui_api_explorer_opts {
     pub selected: *mut ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_api_explorer_opts"][::std::mem::size_of::<cui_api_explorer_opts>() - 24usize];
     ["Alignment of cui_api_explorer_opts"]
@@ -12086,6 +12403,7 @@ pub struct cui_api_explorer_result {
     pub try_it: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_api_explorer_result"][::std::mem::size_of::<cui_api_explorer_result>() - 8usize];
     ["Alignment of cui_api_explorer_result"]
@@ -12123,6 +12441,7 @@ pub struct cui_dot_series {
     pub accent: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dot_series"][::std::mem::size_of::<cui_dot_series>() - 24usize];
     ["Alignment of cui_dot_series"][::std::mem::align_of::<cui_dot_series>() - 8usize];
@@ -12160,6 +12479,7 @@ pub struct cui_dot_chart_opts {
     pub value_label_user: *mut ::std::os::raw::c_void,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dot_chart_opts"][::std::mem::size_of::<cui_dot_chart_opts>() - 136usize];
     ["Alignment of cui_dot_chart_opts"][::std::mem::align_of::<cui_dot_chart_opts>() - 8usize];
@@ -12217,6 +12537,7 @@ pub struct cui_dot_chart_result {
     pub clicked: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dot_chart_result"][::std::mem::size_of::<cui_dot_chart_result>() - 24usize];
     ["Alignment of cui_dot_chart_result"][::std::mem::align_of::<cui_dot_chart_result>() - 8usize];
@@ -12256,6 +12577,7 @@ pub struct cui_event_track_opts {
     pub label_user: *mut ::std::os::raw::c_void,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_event_track_opts"][::std::mem::size_of::<cui_event_track_opts>() - 80usize];
     ["Alignment of cui_event_track_opts"][::std::mem::align_of::<cui_event_track_opts>() - 8usize];
@@ -12294,6 +12616,7 @@ pub struct cui_event_track_result {
     pub dragging: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_event_track_result"][::std::mem::size_of::<cui_event_track_result>() - 20usize];
     ["Alignment of cui_event_track_result"]
@@ -12334,6 +12657,7 @@ pub struct cui_readout_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_readout_opts"][::std::mem::size_of::<cui_readout_opts>() - 48usize];
     ["Alignment of cui_readout_opts"][::std::mem::align_of::<cui_readout_opts>() - 8usize];
@@ -12375,6 +12699,7 @@ pub struct cui_dot_display_opts {
     pub width: cui_size,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_dot_display_opts"][::std::mem::size_of::<cui_dot_display_opts>() - 28usize];
     ["Alignment of cui_dot_display_opts"][::std::mem::align_of::<cui_dot_display_opts>() - 4usize];
@@ -12425,6 +12750,7 @@ pub struct cui_text_format {
     pub list: cui_format_list,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_text_format"][::std::mem::size_of::<cui_text_format>() - 24usize];
     ["Alignment of cui_text_format"][::std::mem::align_of::<cui_text_format>() - 4usize];
@@ -12454,6 +12780,7 @@ pub struct cui_text_style {
     pub font: cui_font,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_text_style"][::std::mem::size_of::<cui_text_style>() - 24usize];
     ["Alignment of cui_text_style"][::std::mem::align_of::<cui_text_style>() - 8usize];
@@ -12481,6 +12808,7 @@ pub struct cui_format_bar_opts {
     pub no_more: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_format_bar_opts"][::std::mem::size_of::<cui_format_bar_opts>() - 72usize];
     ["Alignment of cui_format_bar_opts"][::std::mem::align_of::<cui_format_bar_opts>() - 8usize];
@@ -12532,6 +12860,7 @@ pub struct cui_live_user {
     pub avatar: cui_texture,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_live_user"][::std::mem::size_of::<cui_live_user>() - 48usize];
     ["Alignment of cui_live_user"][::std::mem::align_of::<cui_live_user>() - 8usize];
@@ -12556,6 +12885,7 @@ pub struct cui_live_cursors_opts {
     pub no_glide: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_live_cursors_opts"][::std::mem::size_of::<cui_live_cursors_opts>() - 24usize];
     ["Alignment of cui_live_cursors_opts"]
@@ -12584,6 +12914,7 @@ pub struct cui_presence_pill_opts {
     pub max_visible: ::std::os::raw::c_int,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_presence_pill_opts"][::std::mem::size_of::<cui_presence_pill_opts>() - 12usize];
     ["Alignment of cui_presence_pill_opts"]
@@ -12612,6 +12943,7 @@ pub struct cui_selection_ring_opts {
     pub radius: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_selection_ring_opts"][::std::mem::size_of::<cui_selection_ring_opts>() - 24usize];
     ["Alignment of cui_selection_ring_opts"]
@@ -12638,6 +12970,7 @@ pub struct cui_canvas_toggle {
     pub on: *mut bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_canvas_toggle"][::std::mem::size_of::<cui_canvas_toggle>() - 24usize];
     ["Alignment of cui_canvas_toggle"][::std::mem::align_of::<cui_canvas_toggle>() - 8usize];
@@ -12661,6 +12994,7 @@ pub struct cui_canvas_controls_opts {
     pub start_side: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_canvas_controls_opts"]
         [::std::mem::size_of::<cui_canvas_controls_opts>() - 56usize];
@@ -12708,6 +13042,7 @@ pub struct cui_result_card_opts {
     pub aspect: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_result_card_opts"][::std::mem::size_of::<cui_result_card_opts>() - 48usize];
     ["Alignment of cui_result_card_opts"][::std::mem::align_of::<cui_result_card_opts>() - 8usize];
@@ -12745,6 +13080,7 @@ pub struct cui_selection_action {
     pub tone: cui_tone,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_selection_action"][::std::mem::size_of::<cui_selection_action>() - 24usize];
     ["Alignment of cui_selection_action"][::std::mem::align_of::<cui_selection_action>() - 8usize];
@@ -12766,6 +13102,7 @@ pub struct cui_selection_bar_opts {
     pub no_escape: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_selection_bar_opts"][::std::mem::size_of::<cui_selection_bar_opts>() - 40usize];
     ["Alignment of cui_selection_bar_opts"]
@@ -12805,6 +13142,7 @@ pub struct cui_corners {
     pub bl: f32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_corners"][::std::mem::size_of::<cui_corners>() - 16usize];
     ["Alignment of cui_corners"][::std::mem::align_of::<cui_corners>() - 4usize];
@@ -12936,6 +13274,7 @@ pub struct cui_canvas_result {
     pub mouse: cui_vec2,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_canvas_result"][::std::mem::size_of::<cui_canvas_result>() - 28usize];
     ["Alignment of cui_canvas_result"][::std::mem::align_of::<cui_canvas_result>() - 4usize];
@@ -12968,6 +13307,7 @@ pub struct cui_canvas_opts {
     pub component_input: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_canvas_opts"][::std::mem::size_of::<cui_canvas_opts>() - 2usize];
     ["Alignment of cui_canvas_opts"][::std::mem::align_of::<cui_canvas_opts>() - 1usize];
@@ -13073,6 +13413,7 @@ pub struct cui_vertex {
     pub border_color: cui_color,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_vertex"][::std::mem::size_of::<cui_vertex>() - 64usize];
     ["Alignment of cui_vertex"][::std::mem::align_of::<cui_vertex>() - 4usize];
@@ -13103,6 +13444,7 @@ pub struct cui_draw_cmd {
     pub index_count: u32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_draw_cmd"][::std::mem::size_of::<cui_draw_cmd>() - 32usize];
     ["Alignment of cui_draw_cmd"][::std::mem::align_of::<cui_draw_cmd>() - 8usize];
@@ -13129,6 +13471,7 @@ pub struct cui_draw_data {
     pub font_atlas: cui_texture,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_draw_data"][::std::mem::size_of::<cui_draw_data>() - 64usize];
     ["Alignment of cui_draw_data"][::std::mem::align_of::<cui_draw_data>() - 8usize];
@@ -13181,6 +13524,7 @@ pub struct cui_window_placement {
     pub has_position: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_window_placement"][::std::mem::size_of::<cui_window_placement>() - 24usize];
     ["Alignment of cui_window_placement"][::std::mem::align_of::<cui_window_placement>() - 4usize];
@@ -13218,6 +13562,7 @@ pub struct cui_app_desc {
     pub custom_title_bar: bool,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_app_desc"][::std::mem::size_of::<cui_app_desc>() - 72usize];
     ["Alignment of cui_app_desc"][::std::mem::align_of::<cui_app_desc>() - 8usize];
@@ -13336,6 +13681,7 @@ pub struct cui_file_dialog_opts {
     pub default_name: *const ::std::os::raw::c_char,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_file_dialog_opts"][::std::mem::size_of::<cui_file_dialog_opts>() - 40usize];
     ["Alignment of cui_file_dialog_opts"][::std::mem::align_of::<cui_file_dialog_opts>() - 8usize];
@@ -13467,6 +13813,7 @@ pub struct cui_x11_window {
     pub wl_surface: *mut ::std::os::raw::c_void,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
+#[cfg(not(target_arch = "wasm32"))]
 const _: () = {
     ["Size of cui_x11_window"][::std::mem::size_of::<cui_x11_window>() - 32usize];
     ["Alignment of cui_x11_window"][::std::mem::align_of::<cui_x11_window>() - 8usize];

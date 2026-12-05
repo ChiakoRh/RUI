@@ -119,7 +119,12 @@ ryuko-sys/            raw FFI, the native build (cc), bindgen at build time
 ryuko/                the safe API: App, Context, Ui, option types, widgets
 examples/           runnable demos; all but `hello` write a PNG
 assets/             the Ryuko mark and the screenshots on this page
+web/                the docs site and the WebAssembly preview module
 ```
+
+The docs site runs its component previews live: `web/preview` builds the C
+library for `wasm32` and `tools/build_web.py` copies the module into the site.
+Components without a live scene show a screenshot instead.
 
 ## What is wrapped
 

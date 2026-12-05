@@ -6,10 +6,19 @@ pointer and the keyboard, and draws it.
 
 ## Install
 
+```sh
+cargo add ryuko
+```
+
+That writes the same thing into `Cargo.toml`:
+
 ```toml
 [dependencies]
 ryuko = "0.3"
 ```
+
+The `ryuko-sys` crate (the raw FFI and the pinned CUI copy) comes in as a
+dependency of `ryuko`; add it yourself only if you need the raw C API.
 
 - Rust 1.75 or newer.
 - No LLVM: the bindings are committed, so the build only needs a C compiler.

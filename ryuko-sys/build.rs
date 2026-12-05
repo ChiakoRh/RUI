@@ -75,6 +75,11 @@ fn main() {
     println!("cargo:rerun-if-changed={}", cui.join("include").display());
     println!("cargo:rerun-if-changed={}", cui.join("src").display());
 
+    if target.starts_with("wasm32") {
+        build_wasm(&manifest, &cui);
+        return;
+    }
+
     let mut build = cc::Build::new();
     build
         .include(cui.join("include"))
@@ -113,6 +118,54 @@ fn main() {
     build_app_layer(&mut build, &cui, &target, is_windows, is_apple, is_linux);
 
     build.compile("cui");
+}
+
+fn build_wasm(manifest: &Path, cui: &Path) {
+    let shim = manifest.join("web/shim");
+    let host = manifest.join("web/host");
+
+    let mut build = cc::Build::new();
+    build
+        .compiler("clang")
+        .include(cui.join("include"))
+        .include(cui.join("src"))
+        .include(shim.join("include"))
+        .include(&host)
+        .warnings(false)
+        .flag("--target=wasm32")
+        .flag("-mbulk-memory")
+        .flag("-mnontrapping-fptoint")
+        .flag("-msign-ext")
+        .flag("-msimd128")
+        .flag("-fno-stack-protector")
+        .flag("-fno-exceptions")
+        .flag("-ffunction-sections")
+        .flag("-fdata-sections")
+        .std("c99");
+
+    println!("cargo:rerun-if-changed={}", shim.display());
+    println!("cargo:rerun-if-changed={}", host.display());
+
+    for source in CORE_SOURCES {
+        // The GL renderer needs a GL loader; the browser path paints with the
+        // software renderer and copies the pixels to a canvas.
+        if *source == "src/render/cui_render_gl.c" {
+            continue;
+        }
+        build.file(cui.join(source));
+    }
+    if env::var_os("CARGO_FEATURE_TEXT_SHAPING").is_some() {
+        build.define("CUI_TEXT_SHAPING", None);
+        build.file(cui.join("src/cui_bidi.c"));
+        build.file(cui.join("src/cui_shape.c"));
+    }
+    build.file(shim.join("libc.c"));
+    build.file(host.join("web_host.c"));
+    build.compile("cui");
+
+    // The shim provides the libc CUI expects; Rust's std brings its own
+    // allocator, so at most one definition wins instead of failing the link.
+    println!("cargo:rustc-link-arg=--allow-multiple-definition");
 }
 
 fn build_app_layer(

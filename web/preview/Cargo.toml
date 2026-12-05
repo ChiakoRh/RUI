@@ -1,0 +1,21 @@
+[package]
+name = "ryuko-preview"
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Its own workspace: it only builds for wasm32 and is driven by tools/build_web.py.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ryuko = { path = "../../ryuko" }
+ryuko-examples = { path = "../../examples" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

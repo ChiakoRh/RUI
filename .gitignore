@@ -1,4 +1,5 @@
 /target
+/web/preview/target
 /.cargo
 **/*.png
 !assets/**/*.png

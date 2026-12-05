@@ -188,3 +188,23 @@ pub use voice::{
 };
 
 pub use ryuko_sys as sys;
+
+/// Builds one frame over a context owned by an embedder. Not stable API: the
+/// browser preview module uses it because the page, not Rust, drives frames
+/// and end-of-frame. A panic is contained so it cannot unwind into the host.
+#[doc(hidden)]
+pub unsafe fn with_raw_ui<F: FnOnce(&mut Ui)>(raw: *mut sys::cui_ctx, f: F) {
+    use std::cell::RefCell;
+    // An embedder ends the frame after this returns, and a few widgets keep
+    // pointers into the arena for their paint pass: `stack_trace` stores the
+    // frame array, for one. Hold the arena until the next frame is built,
+    // which is safely after the previous end-of-frame paint.
+    thread_local! {
+        static LAST: RefCell<Option<crate::arena::Arena>> = const { RefCell::new(None) };
+    }
+    LAST.with(|slot| slot.borrow_mut().take());
+    let mut arena = crate::arena::Arena::new();
+    let mut ui = Ui::new(raw, &mut arena);
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&mut ui)));
+    LAST.with(|slot| *slot.borrow_mut() = Some(arena));
+}

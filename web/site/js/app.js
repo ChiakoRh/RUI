@@ -1,9 +1,16 @@
-// Ryuko: the site around the demo screenshots. The shell, the layout and the
-// motion come from CUI's own docs site; the previews are PNGs drawn headless by
-// the gallery binary, light and dark.
-import { Preview, settings, allLive } from './preview.js';
-import { loadModule } from './runtime.js';
-import { ditherArt } from './dither.js';
+// Ryuko: the site around the demos. The shell, the layout and the motion come
+// from CUI's own docs site. Most previews run the library live in WebAssembly;
+// the rest fall back to PNGs drawn headless by the gallery binary, light and
+// dark.
+// `index.html` loads this file as `app.js?v=<version>`. Pass the same query to
+// the modules below: browsers otherwise keep an older preview/runtime module
+// from the cache when only the version on `app.js` changed.
+const V = new URL(import.meta.url).search;
+const [{ Preview, settings, allLive }, { loadModule }, { ditherArt }] = await Promise.all([
+  import(`./preview.js${V}`),
+  import(`./runtime.js${V}`),
+  import(`./dither.js${V}`),
+]);
 
 const CAT = window.RYUKO_CATALOG;
 const $ = (s, el = document) => el.querySelector(s);
@@ -158,7 +165,7 @@ async function renderThumb(module, name, dark, accent) {
   const key = `${module}:${name}:${dark}:${accent}`;
   if (thumbCache.has(key)) return thumbCache.get(key);
   const p = (async () => {
-    const mod = module === 'scenes' ? (thumbMod ||= await loadModule('wasm/scenes.wasm')) : await loadModule(`wasm/${module}.wasm`);
+    const mod = module === 'scenes' ? (thumbMod ||= await loadModule('wasm/ryuko-preview.wasm')) : await loadModule(`wasm/${module}.wasm`);
     const x = mod.exports;
     const c = name ? mod.find(name) : mod.contents[0];
     if (!c) return '';
@@ -187,7 +194,13 @@ function pumpThumbs() {
       const dark = isDark() ? 1 : 0, accent = prefs.accentTouched ? prefs.accent : -1;
       const want = `${dark}:${accent}`;
       if (img.isConnected && img.dataset.state !== want) {
-        img.src = await renderThumb(img.dataset.module || 'scenes', img.dataset.thumb, dark, accent);
+        const src = await renderThumb(img.dataset.module || 'scenes', img.dataset.thumb, dark, accent);
+        // A component without a live scene keeps its screenshot, which cannot
+        // follow the accent.
+        if (src) img.src = src;
+        else if (img.dataset.module === 'scenes' && img.dataset.thumb) {
+          img.src = `images/components/${img.dataset.thumb}${dark ? '-dark' : ''}.png`;
+        }
         img.dataset.state = want;
       }
     } catch (e) { console.warn('thumb', e); }
@@ -339,6 +352,12 @@ function previewBlock(opts) {
     block.previews.push(p);
     p.start().then(() => {
       host.querySelector('.loading')?.remove();
+      // The catalog height is the PNG's; a live scene measures its own, so the
+      // stage must not keep the old minimum and leave a band of empty space.
+      if (p.rendererName() === 'wasm') {
+        const st = host.closest('.stage');
+        if (st) st.style.minHeight = '';
+      }
       updateStatus(p);
       if (opts.fill) fitFill(p, host);
       else if (!pair && !opts.bare) { addResize(p); if (block.width) p.setWidth(block.width); }
@@ -588,7 +607,7 @@ const ART = 'images/ryuko-matoi.jpg';
 
 // the landing page: the showcase, the bento and the playground are all demos
 // drawn by Ryuko itself and saved as images
-const STRIP = [['88', 'components'], ['~250 KB', 'a complete app'], ['< 0.25 ms', 'per frame'], ['Win · Mac · Linux', 'one C99 engine'], ['0', 'unsafe in the API']];
+const STRIP = [['88', 'components'], ['~250 KB', 'a complete app'], ['< 0.25 ms', 'per frame'], ['Win · Mac · Linux', 'one C99 engine']];
 const SHOWCASE = [['data-grid', 'Data grid', 'table'], ['command-palette', 'Command palette', 'command'], ['node-editor', 'Node editor', 'workflow'],
                   ['inspector', 'Inspector', 'sliders'], ['line-chart', 'Charts', 'chart'], ['terminal', 'Terminal', 'terminal']];
 const BENTO = [

@@ -9,6 +9,10 @@ publish = false
 [dependencies]
 ryuko.workspace = true
 
+[lib]
+name = "ryuko_gallery"
+path = "src/gallery.rs"
+
 [[bin]]
 name = "hello"
 path = "src/hello.rs"
@@ -51,7 +55,7 @@ path = "src/media.rs"
 
 [[bin]]
 name = "gallery"
-path = "src/gallery.rs"
+path = "src/gallery_main.rs"
 
 [[bin]]
 name = "dashboard"

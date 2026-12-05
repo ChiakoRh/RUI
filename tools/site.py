@@ -9,6 +9,7 @@ around it. The design is CUI's own docs site; the content is Ryuko's.
 """
 
 import json
+import hashlib
 import re
 import shutil
 import struct
@@ -330,8 +331,8 @@ SHELL = """<!doctype html>
 <meta property="og:url" content="https://chiakorh.github.io/Ryuko/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="style.css?v={version}">
+<link rel="stylesheet" href="responsive.css?v={version}">
 <script>
   document.documentElement.classList.add('js');
   try {{
@@ -341,7 +342,7 @@ SHELL = """<!doctype html>
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   }} catch (e) {{}}
 </script>
-<script src="catalog.js"></script>
+<script src="catalog.js?v={version}"></script>
 </head>
 <body>
 <header class="topbar">
@@ -391,8 +392,8 @@ SHELL = """<!doctype html>
   </div></main>
 </div>
 <div class="toast-host" id="toasts" aria-live="polite"></div>
-<script type="module" src="js/app.js"></script>
-<script type="module" src="js/responsive.js"></script>
+<script type="module" src="js/app.js?v={version}"></script>
+<script type="module" src="js/responsive.js?v={version}"></script>
 </body>
 </html>
 """
@@ -429,6 +430,18 @@ def copy_images(cat: dict) -> int:
     return copied
 
 
+def asset_version(version: str) -> str:
+    """One token for every static file the shell loads, so a deploy never mixes
+    an old module with a new one. Changes only when a file changes."""
+    digest = hashlib.sha256()
+    files = [WEB / "catalog.js", WEB / "style.css", WEB / "responsive.css"]
+    files += sorted((WEB / "js").glob("*.js"))
+    for path in files:
+        digest.update(path.name.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return f"{version}-{digest.hexdigest()[:8]}"
+
+
 def main(argv: list[str]) -> int:
     cat = build_catalog()
     blob = json.dumps(cat, ensure_ascii=False, separators=(",", ":"))
@@ -443,8 +456,9 @@ def main(argv: list[str]) -> int:
     kana = kana.replace("<svg ", '<svg class="brand-kana-svg" aria-hidden="true" focusable="false" ', 1)
 
     count = len(cat["items"])
+    assets = asset_version(cat["version"])
     (WEB / "index.html").write_text(
-        SHELL.format(count=count, mark=mark, kana=kana, github=GITHUB),
+        SHELL.format(count=count, mark=mark, kana=kana, github=GITHUB, version=assets),
         encoding="utf-8",
     )
 

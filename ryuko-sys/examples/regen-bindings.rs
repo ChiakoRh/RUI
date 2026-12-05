@@ -32,5 +32,14 @@ fn main() {
     bindings
         .write_to_file(&out)
         .expect("could not write src/bindings.rs");
+
+    // The layout checks encode 64-bit sizes; the browser build has 32-bit
+    // pointers and would fail to const-evaluate them. One file serves both.
+    let text = std::fs::read_to_string(&out).expect("could not read src/bindings.rs");
+    let text = text.replace(
+        "\nconst _: () = {",
+        "\n#[cfg(not(target_arch = \"wasm32\"))]\nconst _: () = {",
+    );
+    std::fs::write(&out, text).expect("could not rewrite src/bindings.rs");
     println!("wrote {}", out.display());
 }

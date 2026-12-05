@@ -49,14 +49,14 @@ use ryuko::{
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
 /// to the drawn content, so the height only has to be generous.
-struct Demo {
-    id: &'static str,
-    title: &'static str,
-    group: &'static str,
-    w: i32,
+pub struct Demo {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub group: &'static str,
+    pub w: i32,
 }
 
-const DEMOS: &[Demo] = &[
+pub const DEMOS: &[Demo] = &[
     Demo {
         id: "button",
         title: "Button",
@@ -887,7 +887,19 @@ const DEMOS: &[Demo] = &[
     },
 ];
 
-struct State {
+/// The demo for a catalog id, if there is one.
+pub fn demo(id: &str) -> Option<&'static Demo> {
+    DEMOS.iter().find(|d| d.id == id)
+}
+
+/// Renders one demo in the padded column the gallery and the site share.
+pub fn draw(id: &str, ui: &mut Ui, state: &mut State) {
+    ui.column(BoxOpts::new().pad(16.0).gap(10.0), |ui| {
+        run(id, ui, state);
+    });
+}
+
+pub struct State {
     text: TextBuffer,
     notes: TextBuffer,
     chat: TextBuffer,
@@ -1047,8 +1059,9 @@ struct State {
     font_role: i32,
 }
 
+#[allow(clippy::new_without_default)] // the site calls new(); a Default adds nothing
 impl State {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             text: TextBuffer::new("Ryuko"),
             notes: TextBuffer::new("Safe Rust over CUI"),
@@ -1482,7 +1495,7 @@ impl State {
     }
 }
 
-fn run(id: &str, ui: &mut Ui, state: &mut State) {
+pub fn run(id: &str, ui: &mut Ui, state: &mut State) {
     match id {
         "button" => {
             ui.row(BoxOpts::new().gap(8.0), |ui| {
@@ -4063,6 +4076,7 @@ fn run(id: &str, ui: &mut Ui, state: &mut State) {
     }
 }
 
+#[allow(dead_code)] // the binary uses these; the library target shares the file
 struct Args {
     id: String,
     out: String,
@@ -4074,6 +4088,7 @@ struct Args {
     frames: u32,
 }
 
+#[allow(dead_code)] // the binary uses these; the library target shares the file
 fn parse(argv: &[String]) -> Option<Args> {
     let mut args = Args {
         id: String::new(),
@@ -4130,7 +4145,7 @@ fn parse(argv: &[String]) -> Option<Args> {
     Some(args)
 }
 
-fn main() {
+pub fn cli() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     if argv.iter().any(|arg| arg == "--list") {
         for demo in DEMOS {
@@ -4193,6 +4208,7 @@ fn main() {
 }
 
 /// Trims the uniform border, keeping `margin` device pixels around the content.
+#[allow(dead_code)] // the binary uses these; the library target shares the file
 fn crop(pixels: &[u8], width: i32, height: i32, margin: i32) -> (Vec<u8>, i32, i32) {
     let background = &pixels[..4];
     let (mut left, mut top, mut right, mut bottom) = (width, height, -1, -1);

@@ -8,4 +8,7 @@
     clippy::all
 )]
 
+// One set of bindings serves every target: C types and pointer sizes follow
+// the Rust target automatically, and the layout tests only run under `cargo
+// test` on the host.
 include!("bindings.rs");
