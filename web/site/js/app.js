@@ -344,7 +344,7 @@ function previewBlock(opts) {
   }
 
   function mountOne(host, dark, label) {
-    const p = new Preview({ module: opts.module, content: opts.content, fill: opts.fill, dark, ownAccent: opts.fixedAccent,
+    const p = new Preview({ module: opts.module, content: opts.content, fill: opts.fill, dark, ownAccent: opts.fixedAccent, accent: opts.accent,
                             container: host, padding: opts.fill || opts.tight ? 0 : opts.bare ? 24 : (pair ? 48 : 56), onStats: updateStatus,
                             width: opts.width, height: opts.height });
     host.append(p.el);
@@ -1239,11 +1239,11 @@ function viewAccents() {
     h('h1', {}, 'Accents'),
     h('p', { class: 'lede' }, 'The same controls in each of the eight accents. These keep their own accent when you pick one in the top bar.'));
   const grid = h('div', { class: 'accent-grid' });
-  for (const name of CAT.accents) {
-    const sc = CAT.scenes[name];
-    grid.append(previewBlock({ module: 'scenes', content: name, title: name.replace('accent-', ''), item: 'Accents',
+  const sc = CAT.scenes.button;
+  ACCENTS.forEach(([name], accent) => {
+    grid.append(previewBlock({ module: 'scenes', content: 'button', title: name, item: 'Accents', accent,
                                codeSource: sc.source, codeFile: sc.file, codeLine: sc.line, pair: false, fixedAccent: true, widths: false }));
-  }
+  });
   page.append(grid);
   return page;
 }

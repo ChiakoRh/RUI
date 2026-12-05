@@ -102,8 +102,10 @@ export class Preview {
   _create() {
     const x = this.mod.exports;
     const scale = this._scale();
-    this.inst = x.inst_new(this.content.index, this.w, this.h, scale, this.dark ? 1 : 0,
-      this.content.accent >= 0 ? this.content.accent : settings.accent, 0);
+    // opts.accent pins one scene to one accent (the accents page); otherwise the
+    // scene's own accent wins, and finally the accent picked in the top bar.
+    const accent = this.opts.accent ?? (this.content.accent >= 0 ? this.content.accent : settings.accent);
+    this.inst = x.inst_new(this.content.index, this.w, this.h, scale, this.dark ? 1 : 0, accent, 0);
     if (this.opts.onStats) this._readStats();
   }
 
@@ -317,6 +319,7 @@ export class Preview {
   }
 
   setAccent(i) {
+    if (this.opts.ownAccent) return;   // a pinned scene keeps its accent
     if (this.inst && i >= 0) {
       this.mod.exports.inst_set_accent(this.inst, i);
       this._dirty = true;
