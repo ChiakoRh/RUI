@@ -415,7 +415,85 @@ impl TabBarOpts {
     }
 }
 
+/// Options for `title_bar`. Mirrors `cui_title_bar_opts`.
+#[derive(Clone, Debug, Default)]
+pub struct TitleBarOpts {
+    icon: Option<String>,
+    title: Option<String>,
+    no_border: bool,
+    no_window_buttons: bool,
+}
+
+impl TitleBarOpts {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// An icon before the title, in the accent color.
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// The app's or the document's name.
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = Some(title.into());
+        self
+    }
+
+    pub fn no_border(mut self, no_border: bool) -> Self {
+        self.no_border = no_border;
+        self
+    }
+
+    /// A segment over a sidebar; the window buttons are in another one.
+    pub fn no_window_buttons(mut self, no_window_buttons: bool) -> Self {
+        self.no_window_buttons = no_window_buttons;
+        self
+    }
+}
+
+/// What a custom title bar has under a window point. Mirrors
+/// `cui_title_bar_hit`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TitleBarHit {
+    /// A control, a popup, or no title bar at all.
+    #[default]
+    None,
+    /// The bar's empty space or its title; the platform moves the window.
+    Caption,
+    /// The maximize button, where Windows 11 offers its snap layouts.
+    Maximize,
+}
+
 impl<'a> Ui<'a> {
+    /// A title bar for a window that draws its own. The bar is 40 points high;
+    /// use `ControlSize::Sm` for the controls inside it. A segment over a
+    /// sidebar takes `no_window_buttons`.
+    pub fn title_bar<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: TitleBarOpts, f: F) {
+        let mut raw: sys::cui_title_bar_opts = unsafe { mem::zeroed() };
+        raw.icon = self.opt_str(opts.icon.as_deref());
+        raw.title = self.opt_str(opts.title.as_deref());
+        raw.no_border = opts.no_border;
+        raw.no_window_buttons = opts.no_window_buttons;
+        let id = self.arena.cstr(id);
+        unsafe { sys::cui_title_bar_begin(self.raw, id, &raw) };
+        let guard = EndGuard(sys::cui_title_bar_end, self.raw);
+        f(self);
+        drop(guard);
+    }
+
+    /// What the last frame's `title_bar` has at `(x, y)` in window points.
+    /// Only a platform layer whose `window_frame` hook returns true sees
+    /// anything but `TitleBarHit::None`.
+    pub fn title_bar_hit_test(&self, x: f32, y: f32) -> TitleBarHit {
+        match unsafe { sys::cui_title_bar_hit_test(self.raw, x, y) } {
+            sys::cui_title_bar_hit_CUI_TITLE_BAR_CAPTION => TitleBarHit::Caption,
+            sys::cui_title_bar_hit_CUI_TITLE_BAR_MAXIMIZE => TitleBarHit::Maximize,
+            _ => TitleBarHit::None,
+        }
+    }
+
     /// A File / Edit / View bar along the top of a window.
     pub fn menu_bar<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: MenuBarOpts, f: F) {
         let mut raw: sys::cui_menu_bar_opts = unsafe { mem::zeroed() };

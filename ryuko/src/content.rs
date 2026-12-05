@@ -622,6 +622,16 @@ pub struct CodeEditorResult {
     pub find_index: i32,
 }
 
+/// The node selected in a `json_view`: its dotted path and its value.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct JsonSelection {
+    /// For example `items[2].name`; `""` is the root.
+    pub path: String,
+    /// A string's text without quotes, a number, `true`, `false`, `null`, or
+    /// the JSON text of an object or array.
+    pub value: String,
+}
+
 /// Options for `json_view`. Mirrors `cui_json_opts`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JsonOpts {
@@ -690,6 +700,30 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
         let json = self.arena.cstr(json);
         unsafe { sys::cui_json_view_ex(self.raw, id, json, &raw) }
+    }
+
+    /// The node a click selected in `json_view`, if any. Call it in the same
+    /// id scope as the viewer; before that call it answers the last frame.
+    pub fn json_selected(&mut self, id: &str) -> Option<JsonSelection> {
+        let id = self.arena.cstr(id);
+        let path = unsafe { sys::cui_json_view_selected_path(self.raw, id) };
+        if path.is_null() {
+            return None;
+        }
+        // Both strings belong to the viewer and change on its next call, so
+        // copy the path before asking for the value.
+        let path = unsafe { CStr::from_ptr(path) }
+            .to_string_lossy()
+            .into_owned();
+        let value = unsafe { sys::cui_json_view_selected_value(self.raw, id) };
+        let value = if value.is_null() {
+            String::new()
+        } else {
+            unsafe { CStr::from_ptr(value) }
+                .to_string_lossy()
+                .into_owned()
+        };
+        Some(JsonSelection { path, value })
     }
 
     /// Editable, syntax-highlighted code. The buffer is edited in place; check

@@ -74,6 +74,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed={}", cui.join("include").display());
     println!("cargo:rerun-if-changed={}", cui.join("src").display());
+    println!("cargo:rerun-if-changed=glue");
 
     if target.starts_with("wasm32") {
         build_wasm(&manifest, &cui);
@@ -96,6 +97,7 @@ fn main() {
     for source in CORE_SOURCES {
         build.file(cui.join(source));
     }
+    build.file(manifest.join("glue/glue.c"));
 
     if env::var_os("CARGO_FEATURE_TEXT_SHAPING").is_some() {
         build.define("CUI_TEXT_SHAPING", None);
@@ -161,6 +163,7 @@ fn build_wasm(manifest: &Path, cui: &Path) {
     }
     build.file(shim.join("libc.c"));
     build.file(host.join("web_host.c"));
+    build.file(manifest.join("glue/glue.c"));
     build.compile("cui");
 
     // The shim provides the libc CUI expects; Rust's std brings its own

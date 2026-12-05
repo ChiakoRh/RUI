@@ -1,3 +1,4 @@
+use std::ffi::CStr;
 use std::mem;
 
 use ryuko_sys as sys;
@@ -620,6 +621,19 @@ impl<'a> Ui<'a> {
             })
             .collect();
         unsafe { sys::cui_command_palette(self.raw, open, raw.as_ptr(), raw.len() as i32) }
+    }
+
+    /// The text typed into the palette's search field, or `""` while it is
+    /// closed. Call it in the same id scope as `command_palette`.
+    pub fn command_palette_query(&mut self) -> String {
+        let text = unsafe { sys::cui_command_palette_query(self.raw) };
+        if text.is_null() {
+            return String::new();
+        }
+        // The palette's own string changes on its next call; copy it out.
+        unsafe { CStr::from_ptr(text) }
+            .to_string_lossy()
+            .into_owned()
     }
 
     /// An inline alert; returns false once dismissed.

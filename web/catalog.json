@@ -89,6 +89,8 @@
   { "id": "waterfall", "title": "Network waterfall", "group": "Profilers", "fn": "waterfall", "tags": ["network", "timing"] },
   { "id": "coverage", "title": "Coverage", "group": "Profilers", "fn": "coverage", "tags": ["tests", "report"] },
   { "id": "node-editor", "title": "Node editor", "group": "Profilers", "fn": "node_editor", "tags": ["graph", "nodes", "canvas"] },
+  { "id": "board", "title": "Board", "group": "Data", "fn": "board", "tags": ["canvas", "items", "links", "pan", "zoom"] },
+  { "id": "title-bar", "title": "Title bar", "group": "Navigation", "fn": "title_bar", "tags": ["window", "caption", "chrome"] },
   { "id": "list", "title": "List", "group": "Data", "fn": "list_item", "tags": ["rows", "selection"] },
   { "id": "metric", "title": "Metric", "group": "Data", "fn": "metric", "tags": ["number", "delta"] },
   { "id": "line-chart", "title": "Line chart", "group": "Charts", "fn": "line_chart", "tags": ["series", "time"] },

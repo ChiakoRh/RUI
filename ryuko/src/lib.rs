@@ -4,6 +4,7 @@ mod adjusters;
 mod agent;
 mod app;
 mod arena;
+mod board;
 mod calendars;
 mod canvas;
 mod canvas_chrome;
@@ -19,6 +20,7 @@ mod files;
 mod font;
 mod forms;
 mod gantt;
+mod host;
 mod http;
 pub mod icons;
 mod input;
@@ -55,6 +57,10 @@ pub use agent::{
     ToolCallOpts,
 };
 pub use app::{App, AppDesc, Context, InputEvent, InputEventKind, InputRoute, MouseButton};
+pub use board::{
+    Board, BoardCap, BoardDash, BoardEvent, BoardItemOpts, BoardLinkOpts, BoardOpts, BoardPath,
+    BoardTarget,
+};
 pub use calendars::{
     CalendarEvent, MonthCalendarOpts, MonthCalendarResult, MonthEvent, WeekCalendarOpts,
 };
@@ -68,8 +74,8 @@ pub use charts::{AnnotationKind, ChartAnnotation, ChartOpts, Series};
 pub use chat::{ChatOpts, CommentOpts, CommentResult, ComposerEvent, ComposerOpts, Model};
 pub use chrome::{
     DocTab, DocTabsOpts, DocTabsResult, DockItemOpts, DockOpts, MenuBarMenuOpts, MenuBarOpts,
-    StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem, TabBarOpts, ToolOpts,
-    ToolbarOpts, ToolbarStyle,
+    StatusBarOpts, StatusItemOpts, StatusProgressOpts, TabBarItem, TabBarOpts, TitleBarHit,
+    TitleBarOpts, ToolOpts, ToolbarOpts, ToolbarStyle,
 };
 pub use content::{
     diff_compute, diff_words, markdown_apply_task, DiffHunk, DiffRange, DiffRow, DiffRowKind,
@@ -77,7 +83,7 @@ pub use content::{
 };
 pub use content::{
     CodeEditorOpts, CodeEditorResult, CodeOpts, DiffMode, DiffOpts, DiffResult, JsonOpts,
-    MarkdownOpts, MarkdownResult, TextMark,
+    JsonSelection, MarkdownOpts, MarkdownResult, TextMark,
 };
 pub use curves::{
     curve_eval, gradient_eval, CurveKey, CurveMode, CurveOpts, CurveResult, GradientOpts,
@@ -109,6 +115,7 @@ pub use forms::{
     ShortcutRecorderOpts, SliderOpts, TagOpts, TextBuffer, TimeOpts, WheelOpts,
 };
 pub use gantt::{GanttOpts, GanttState, GanttTask};
+pub use host::{Platform, Renderer, TextureFormat, WindowButton, WindowFrame};
 pub use http::{
     http_reason, url_params, url_set_params, HttpMethod, RequestBarOpts, RequestBarResult,
 };
@@ -151,7 +158,10 @@ pub use profile::{
     WaterfallOpts, WaterfallResult,
 };
 pub use query::{query_match, query_text, QueryBuilderOpts, QueryField, QueryNode, QueryType};
-pub use regex::{RegexTesterOpts, RegexTesterResult, REGEX_DOTALL, REGEX_ICASE, REGEX_MULTILINE};
+pub use regex::{
+    regex_search, RegexError, RegexGroup, RegexMatch, RegexTesterOpts, RegexTesterResult,
+    REGEX_DOTALL, REGEX_ICASE, REGEX_MULTILINE,
+};
 pub use runtime::Cursor;
 pub use schedule::{cron_next, ScheduleOpts, ScheduleResult};
 pub use signature::{SignatureOpts, SignaturePoints};
@@ -161,7 +171,7 @@ pub use table::{
     TreeEvents, TreeNode, TreeTableOpts, TreeTableState,
 };
 pub use textfx::{GradientTextOpts, TextFxOpts};
-pub use theme::{Accent, ThemeChoice, ThemeMode};
+pub use theme::{Accent, TextStep, Theme, ThemeChoice, ThemeMode};
 pub use timeline::{
     TimelineClip, TimelineEditorOpts, TimelineEditorResult, TimelineRuler, TimelineTrack,
     TimelineView,

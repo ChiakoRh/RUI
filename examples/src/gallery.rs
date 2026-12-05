@@ -9,21 +9,21 @@
 use ryuko::{
     curve_eval, icons, markdown_apply_task, voice_resample, Accent, AgentPlanOpts, AgentStatusOpts,
     AlertOpts, ApiEndpoint, ApiExplorerOpts, ApiParam, Aspect, AspectPickerOpts, AvatarOpts,
-    BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoxOpts, ButtonOpts, ButtonVariant,
-    CalendarEvent, Candle, CandlestickOpts, CanvasControlsOpts, CanvasOpts, CanvasToggle,
-    CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts, CheckStep, ChecklistOpts,
-    ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry, CommitGraphOpts,
-    ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts, CountdownOpts, CounterOpts,
-    CoverageFile, CoverageOpts, CurveKey, CurveOpts, Date, DateRange, DateRangeOpts, Diagnostic,
-    DiffOpts, DockPanelOpts, DockspaceOpts, DotChartOpts, DotDisplayOpts, DotSeries, DropzoneOpts,
-    EmojiPickerOpts, EventTrackOpts, ExpandableCardOpts, ExpandableTextOpts, FaderOpts,
-    FeatureFlag, FeatureFlagsOpts, FileBrowserOpts, FilePickerOpts, FilterField, FlameOpts,
-    FlameSpan, FlameView, FontRole, Format, FormatBarOpts, FunnelOpts, GanttOpts, GanttTask,
-    GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop, GradientTextOpts,
-    GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts, GridState,
-    HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HistogramSeries, HoldOpts,
-    HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts, Key,
-    KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
+    BadgeOpts, BannerOpts, BlameCommit, BlameOpts, BoardItemOpts, BoardLinkOpts, BoardOpts,
+    BoxOpts, ButtonOpts, ButtonVariant, CalendarEvent, Candle, CandlestickOpts, CanvasControlsOpts,
+    CanvasOpts, CanvasToggle, CardStackOpts, CarouselOpts, ChartOpts, ChatOpts, CheckOpts,
+    CheckStep, ChecklistOpts, ChipOpts, Choice, CodeOpts, Color, Command, CommentOpts, CommitEntry,
+    CommitGraphOpts, ComposerOpts, ConfirmOpts, Context, ContextOpts, ControlTileOpts,
+    CountdownOpts, CounterOpts, CoverageFile, CoverageOpts, CurveKey, CurveOpts, Date, DateRange,
+    DateRangeOpts, Diagnostic, DiffOpts, DockPanelOpts, DockspaceOpts, DotChartOpts,
+    DotDisplayOpts, DotSeries, DropzoneOpts, EmojiPickerOpts, EventTrackOpts, ExpandableCardOpts,
+    ExpandableTextOpts, FaderOpts, FeatureFlag, FeatureFlagsOpts, FileBrowserOpts, FilePickerOpts,
+    FilterField, FlameOpts, FlameSpan, FlameView, FontRole, Format, FormatBarOpts, FunnelOpts,
+    GanttOpts, GanttTask, GaugeBand, GaugeStyle, GradientOpts, GradientSliderOpts, GradientStop,
+    GradientTextOpts, GradientTrack, GraphEdge, GraphNode, GraphViewOpts, GridColumn, GridOpts,
+    GridState, HeatmapOpts, HexRange, HexSelection, HexViewOpts, HistogramOpts, HistogramSeries,
+    HoldOpts, HttpMethod, InlineEditOpts, InputOpts, InspectorOpts, JobStatus, KanbanColumnOpts,
+    Key, KeyCombo, KeymapBinding, KeymapOpts, KnobOpts, KvEditorOpts, KvPair, LevelMeterOpts,
     ListItemOpts, LiveCursorsOpts, LiveUser, Log, LogLevel, LogViewOpts, MarkdownOpts,
     MenuItemOpts, MetricOpts, Model, ModelPickerOpts, Mods, MoneyOpts, MonthCalendarOpts,
     MonthEvent, MultiSelectOpts, NetRequest, NodeEditorOpts, NodeOpts, NodeView, NowPlaying,
@@ -31,7 +31,7 @@ use ryuko::{
     PipelineOpts, PlanStep, PresencePillOpts, PresenceUser, ProblemsOpts, ProgressOpts,
     PromptSuggestion, PromptSuggestionsOpts, PropOpts, QueryBuilderOpts, QueryField, QueryNode,
     QueryType, RadialGaugeOpts, RadioCardsOpts, RatioSliderOpts, Reaction, ReadoutOpts,
-    ReasoningOpts, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts,
+    ReasoningOpts, Rect, RegexTesterOpts, RequestBarOpts, ResponseActionsOpts, ResultCardOpts,
     RulerSliderOpts, ScheduleOpts, ScrollOpts, ScrubOpts, SeedFieldOpts, SegmentedOpts, SelectOpts,
     SelectionAction, SelectionBarOpts, SelectionRingOpts, Series, Severity, ShortcutRecorderOpts,
     SignatureOpts, Size, SkeletonGroupOpts, SliderOpts, Source, SpeedAction, SpeedDialOpts,
@@ -40,11 +40,11 @@ use ryuko::{
     TagOpts, TagStatus, TaskStatus, Terminal, TerminalOpts, TestExplorerOpts, TestItem, TextAlign,
     TextBuffer, TextFxOpts, TextStyle, Texture, ThemeMode, TickerItem, TickerOpts,
     TimeHistogramOpts, TimeOpts, TimelineClip, TimelineEditorOpts, TimelineTrack, TimelineView,
-    TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker, TraceOpts,
-    TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState, TreemapOpts, Ui,
-    UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem, VoiceNote, VoiceNoteOpts,
-    VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts, WaffleOpts,
-    WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
+    TitleBarOpts, TocItem, ToggleGroupOpts, Token, Tone, ToolCallOpts, TraceLink, TraceMarker,
+    TraceOpts, TraceSpan, TraceTrack, TraceView, TreeNode, TreeTableOpts, TreeTableState,
+    TreemapOpts, Ui, UptimeOpts, UptimeService, UserMenuOpts, VeilOpts, VizItem, VoiceNote,
+    VoiceNoteOpts, VoiceOrbOpts, VoiceOwner, VoiceSessionOpts, VoiceState, VoiceWaveOpts,
+    WaffleOpts, WaterfallOpts, WaveformOpts, WeekCalendarOpts, WheelOpts, REGEX_ICASE, SILENT,
 };
 
 /// Every demo, in catalog order. `w` is the logical width; the image is cropped
@@ -574,6 +574,18 @@ pub const DEMOS: &[Demo] = &[
         w: 720,
     },
     Demo {
+        id: "board",
+        title: "Board",
+        group: "Data",
+        w: 760,
+    },
+    Demo {
+        id: "title-bar",
+        title: "Title bar",
+        group: "Navigation",
+        w: 720,
+    },
+    Demo {
         id: "kanban",
         title: "Kanban board",
         group: "Data",
@@ -1057,6 +1069,9 @@ pub struct State {
     path_segment: i32,
     path_clicked: Option<usize>,
     font_role: i32,
+    board_rects: [Rect; 3],
+    board_view: NodeView,
+    board_label: TextBuffer,
 }
 
 #[allow(clippy::new_without_default)] // the site calls new(); a Default adds nothing
@@ -1491,6 +1506,32 @@ impl State {
             path_segment: -1,
             path_clicked: None,
             font_role: 0,
+            board_rects: [
+                Rect {
+                    x: 24.0,
+                    y: 24.0,
+                    w: 190.0,
+                    h: 104.0,
+                },
+                Rect {
+                    x: 300.0,
+                    y: 132.0,
+                    w: 190.0,
+                    h: 104.0,
+                },
+                Rect {
+                    x: 24.0,
+                    y: 248.0,
+                    w: 190.0,
+                    h: 104.0,
+                },
+            ],
+            board_view: NodeView {
+                x: 0.0,
+                y: 0.0,
+                zoom: 1.0,
+            },
+            board_label: TextBuffer::new("next"),
         }
     }
 }
@@ -2989,6 +3030,57 @@ pub fn run(id: &str, ui: &mut Ui, state: &mut State) {
                 },
             );
             state.node_pos = pos;
+        }
+        "board" => {
+            let mut rects = state.board_rects;
+            let label = &mut state.board_label;
+            ui.board(
+                "board",
+                &mut state.board_view,
+                BoardOpts::new()
+                    .height(Size::Px(400.0))
+                    .minimap(true)
+                    .snap(8.0),
+                |board, _events| {
+                    let items = [
+                        ("Intake", "3 open issues", Tone::Info),
+                        ("Triage", "runs every hour", Tone::Warning),
+                        ("Ship", "2 blocked", Tone::Success),
+                    ];
+                    for (index, rect) in rects.iter_mut().enumerate() {
+                        let (title, meta, tone) = items[index];
+                        board.item(
+                            index as i32 + 1,
+                            rect,
+                            BoardItemOpts::new().tone(tone),
+                            |ui| {
+                                ui.label(title);
+                                ui.muted(meta);
+                            },
+                        );
+                    }
+                    board.link(10, 1, 2, BoardLinkOpts::new(), Some(label));
+                    board.link(11, 2, 3, BoardLinkOpts::new().label("next"), None);
+                    board.link(12, 1, 3, BoardLinkOpts::new().label("later"), None);
+                },
+            );
+            state.board_rects = rects;
+        }
+        "title-bar" => {
+            ui.title_bar(
+                "title-bar",
+                TitleBarOpts::new()
+                    .icon(icons::SPARKLES)
+                    .title("Ryuko Board")
+                    .no_window_buttons(true),
+                |ui| {
+                    ui.row(BoxOpts::new().gap(6.0), |ui| {
+                        ui.button("Open", ButtonOpts::new());
+                        ui.button("Share", ButtonOpts::new().variant(ButtonVariant::Outline));
+                    });
+                },
+            );
+            ui.muted("A custom title bar: the platform keeps the caption draggable.");
         }
         "list" => {
             ui.list_item(

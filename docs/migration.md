@@ -61,10 +61,11 @@ event is returned, so you update the state in the same closure.
 
 ## What does not exist
 
-Seven C functions have no wrapper because Ryuko or the app does their job:
-`cui_textf` (`format!`), `cui_frame_alloc` / `cui_frame_strdup` (the arena),
-`cui_state_on_free` (Rust drops state), and `cui_set_input_hook`,
-`cui_set_platform`, `cui_set_renderer` (`App` installs them). Everything else in
-`cui.h` has a safe counterpart in `reference.md`.
+Every function in `cui.h` has a safe counterpart in `reference.md`. Some are
+lower level and rarely needed: `Ui::text_fmt` and `Row::text_fmt` format into
+CUI, `frame_alloc` / `frame_strdup` reach the frame arena, `state_box` frees a
+value when CUI drops its state, and `Context::set_input_hook` /
+`set_platform` / `set_renderer` install host hooks. The usual API stays
+`format!`, `&mut` state and `App`'s own host setup.
 
 Next: [Getting started](getting-started) to build the first window.

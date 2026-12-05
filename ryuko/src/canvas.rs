@@ -299,16 +299,29 @@ impl<'a> Ui<'a> {
         let id = self.arena.cstr(id);
 
         let result = unsafe {
-            sys::cui_canvas_ex(
-                self.raw,
-                id,
-                width.raw(),
-                height.raw(),
-                Some(paint_trampoline),
-                user,
-                0,
-                &raw,
-            )
+            if raw.focusable || raw.component_input {
+                sys::cui_canvas_ex(
+                    self.raw,
+                    id,
+                    width.raw(),
+                    height.raw(),
+                    Some(paint_trampoline),
+                    user,
+                    0,
+                    &raw,
+                )
+            } else {
+                // A zeroed options struct is what `cui_canvas` takes.
+                sys::cui_canvas(
+                    self.raw,
+                    id,
+                    width.raw(),
+                    height.raw(),
+                    Some(paint_trampoline),
+                    user,
+                    0,
+                )
+            }
         };
         result.into()
     }

@@ -405,6 +405,14 @@ impl<'a> Ui<'a> {
         unsafe { sys::cui_text_ex(self.raw, ptr, &opts) };
     }
 
+    /// Body text formatted in Rust, passed through CUI's variadic
+    /// `cui_textf` as one `%s`. `text(&format!(..))` is the shorter form.
+    pub fn text_fmt(&mut self, args: std::fmt::Arguments<'_>) {
+        let text = format!("{args}");
+        let ptr = self.arena.cstr(&text);
+        unsafe { sys::cui_textf(self.raw, b"%s\0".as_ptr().cast(), ptr) };
+    }
+
     /// Body text in the secondary color.
     pub fn secondary(&mut self, text: &str) {
         let ptr = self.arena.cstr(text);

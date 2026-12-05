@@ -327,6 +327,24 @@ pub fn key_action_down(&self, key: Key) -> bool
 ```
 Whether `key` is held and still eligible for default actions.
 
+### `Context::set_renderer`
+```rust
+pub fn set_renderer(&mut self, renderer: crate::host::Renderer)
+```
+Installs the app's drawing backend. The software renderer from `headless` is replaced; draw the frame's vertices and commands yourself.
+
+### `Context::set_platform`
+```rust
+pub fn set_platform(&mut self, platform: crate::host::Platform)
+```
+Gives CUI the window's clipboard, cursor, IME and title-bar services.
+
+### `Context::set_input_hook`
+```rust
+pub fn set_input_hook<F: FnMut(&InputRoute, &InputEvent) -> bool + 'static>( &mut self, hook: Option<F>, )
+```
+Takes every input event before CUI routes it. Returning true means the hook handled it, so no component acts on it. `None` removes the hook. Do not call this from inside the hook.
+
 ### `Context::frame`
 ```rust
 pub fn frame<F: FnOnce(&mut Ui)>(&mut self, dt: f32, f: F)
@@ -416,6 +434,146 @@ Renders the last frame and writes it as a PNG.
 pub fn write_png_rgba(&self, path: &str, width: i32, height: i32, pixels: &[u8]) -> bool
 ```
 Writes RGBA8 pixels as a PNG; `stride` is bytes per row, so a cropped buffer works. Returns `false` when the file cannot be written.
+
+## `ryuko::board`
+
+### `BoardOpts::width`
+```rust
+pub fn width(mut self, width: Size) -> Self
+```
+Default: fill the width.
+
+### `BoardOpts::height`
+```rust
+pub fn height(mut self, height: Size) -> Self
+```
+Default: 480 points tall.
+
+### `BoardOpts::zoom_range`
+```rust
+pub fn zoom_range(mut self, min_zoom: f32, max_zoom: f32) -> Self
+```
+Default `0.1 .. 4`.
+
+### `BoardOpts::snap`
+```rust
+pub fn snap(mut self, snap: f32) -> Self
+```
+Moved and resized items land on this grid step when dropped; `0` is off.
+
+### `BoardOpts::minimap`
+```rust
+pub fn minimap(mut self, minimap: bool) -> Self
+```
+An overview in the bottom right corner.
+
+### `BoardOpts::drag_selects`
+```rust
+pub fn drag_selects(mut self, drag_selects: bool) -> Self
+```
+Dragging the empty canvas draws a marquee; Shift and drag pans.
+
+### `BoardOpts::read_only`
+```rust
+pub fn read_only(mut self, read_only: bool) -> Self
+```
+Pan, zoom and select only.
+
+### `BoardOpts::no_connect`
+```rust
+pub fn no_connect(mut self, no_connect: bool) -> Self
+```
+No handles on the items, so no lines are made from the board.
+
+### `BoardItemOpts::fill`
+```rust
+pub fn fill(mut self, fill: Color) -> Self
+```
+Background; unset uses `tone`.
+
+### `BoardItemOpts::tone`
+```rust
+pub fn tone(mut self, tone: Tone) -> Self
+```
+Background as a light tint of a theme tone when `fill` is unset.
+
+### `BoardItemOpts::border_width`
+```rust
+pub fn border_width(mut self, border_width: f32) -> Self
+```
+Default 1; negative for none.
+
+### `BoardItemOpts::radius`
+```rust
+pub fn radius(mut self, radius: f32) -> Self
+```
+Default the theme's control radius; negative is a pill.
+
+### `BoardItemOpts::pad`
+```rust
+pub fn pad(mut self, pad: f32) -> Self
+```
+Space around the content, default 12.
+
+### `BoardItemOpts::min_size`
+```rust
+pub fn min_size(mut self, width: f32, height: f32) -> Self
+```
+Resizing stops here; default 64 x 32.
+
+### `BoardItemOpts::locked`
+```rust
+pub fn locked(mut self, locked: bool) -> Self
+```
+Cannot be moved, resized or deleted; it can still be selected.
+
+### `BoardLinkOpts::label`
+```rust
+pub fn label(mut self, label: impl Into<String>) -> Self
+```
+Text in a pill halfway along the line.
+
+### `BoardLinkOpts::width`
+```rust
+pub fn width(mut self, width: f32) -> Self
+```
+Points at 100%; default 1.5.
+
+### `Board::item`
+```rust
+pub fn item<F: FnOnce(&mut Ui)>( &mut self, id: i32, rect: &mut Rect, opts: BoardItemOpts, f: F, ) -> bool
+```
+An item at `rect` in canvas points, moved and resized in place. Returns true when it is in view and its content was built.
+
+### `Board::link`
+```rust
+pub fn link( &mut self, id: i32, from: i32, to: i32, opts: BoardLinkOpts, label_edit: Option<&mut TextBuffer>, ) -> bool
+```
+A line between two items, drawn under them. Returns true while it is selected. `label_edit` makes the label editable in place.
+
+### `Board::selected`
+```rust
+pub fn selected(&self, item: i32) -> bool
+```
+True while `item` is one of the selected items.
+
+### `Board::ui`
+```rust
+pub fn ui(&mut self) -> &mut Ui<'b>
+```
+The UI under the board, for building item content or links.
+
+### `Ui::board`
+```rust
+pub fn board<F: FnOnce(&mut Board, &[BoardEvent])>( &mut self, id: &str, view: &mut NodeView, opts: BoardOpts, f: F, ) -> bool
+```
+A board that pans and zooms. `view` keeps its origin and zoom between frames, and each item's rectangle is updated in place. The events of this frame are handed to `f` before any item is built, so removing a deleted item keeps it out of the frame.
+
+### `Ui::board_menu`
+```rust
+pub fn board_menu<F: FnOnce(&mut Ui, BoardTarget)>(&mut self, id: &str, f: F) -> bool
+```
+The board's context menu, after `board`. Returns false while no menu is open; when it is, `f` fills it and the menu ends on drop.
 
 ## `ryuko::calendars`
 
@@ -1077,6 +1235,36 @@ pub fn labels_on_selected_only(mut self, labels_on_selected_only: bool) -> Self
 ```
 Only the selected tab shows its label.
 
+### `TitleBarOpts::icon`
+```rust
+pub fn icon(mut self, icon: impl Into<String>) -> Self
+```
+An icon before the title, in the accent color.
+
+### `TitleBarOpts::title`
+```rust
+pub fn title(mut self, title: impl Into<String>) -> Self
+```
+The app's or the document's name.
+
+### `TitleBarOpts::no_window_buttons`
+```rust
+pub fn no_window_buttons(mut self, no_window_buttons: bool) -> Self
+```
+A segment over a sidebar; the window buttons are in another one.
+
+### `Ui::title_bar`
+```rust
+pub fn title_bar<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: TitleBarOpts, f: F)
+```
+A title bar for a window that draws its own. The bar is 40 points high; use `ControlSize::Sm` for the controls inside it. A segment over a sidebar takes `no_window_buttons`.
+
+### `Ui::title_bar_hit_test`
+```rust
+pub fn title_bar_hit_test(&self, x: f32, y: f32) -> TitleBarHit
+```
+What the last frame's `title_bar` has at `(x, y)` in window points. Only a platform layer whose `window_frame` hook returns true sees anything but `TitleBarHit::None`.
+
 ### `Ui::menu_bar`
 ```rust
 pub fn menu_bar<F: FnOnce(&mut Ui)>(&mut self, id: &str, opts: MenuBarOpts, f: F)
@@ -1427,6 +1615,12 @@ pub fn json_view(&mut self, id: &str, json: &str, opts: JsonOpts) -> bool
 ```
 A collapsible JSON tree; returns false when the text is not valid JSON.
 
+### `Ui::json_selected`
+```rust
+pub fn json_selected(&mut self, id: &str) -> Option<JsonSelection>
+```
+The node a click selected in `json_view`, if any. Call it in the same id scope as the viewer; before that call it answers the last frame.
+
 ### `Ui::code_editor`
 ```rust
 pub fn code_editor( &mut self, id: &str, buffer: &mut crate::forms::TextBuffer, opts: CodeEditorOpts, ) -> CodeEditorResult
@@ -1721,6 +1915,12 @@ pub fn write(&mut self, data: &str)
 ```
 Add output. ANSI color sequences are understood; `\n` starts a line.
 
+### `Terminal::printf`
+```rust
+pub fn printf(&mut self, args: std::fmt::Arguments<'_>)
+```
+Add output formatted in Rust. CUI's `cui_terminal_printf` is variadic; the string is formatted here and passed through as a single `%s`.
+
 ### `Terminal::writeln`
 ```rust
 pub fn writeln(&mut self, data: &str)
@@ -1755,7 +1955,7 @@ Output only, no input line.
 ```rust
 pub fn terminal( &mut self, id: &str, terminal: &mut Terminal, opts: TerminalOpts, ) -> TerminalResult
 ```
-A terminal: scrollback, selection, history and an input line. Write with `Terminal::write` between frames. `cui_terminal_printf` is variadic: format in Rust and call `Terminal::write`.
+A terminal: scrollback, selection, history and an input line. Write with `Terminal::write` or `Terminal::printf` between frames.
 
 ### `Log::new`
 ```rust
@@ -1773,7 +1973,19 @@ The timestamp given to lines appended from now on.
 ```rust
 pub fn append(&mut self, level: LogLevel, text: &str)
 ```
-One line, stamped with the current time. `cui_log_append` is variadic: format in Rust and call this.
+One line, stamped with the current time. Long lines are cut to fit.
+
+### `Log::append_fmt`
+```rust
+pub fn append_fmt(&mut self, level: LogLevel, args: std::fmt::Arguments<'_>)
+```
+One line, formatted in Rust and passed through CUI's `cui_log_append`. `append` is the same without the extra format step.
+
+### `Log::append_at`
+```rust
+pub fn append_at(&mut self, level: LogLevel, seconds: f64, text: &str)
+```
+One line with a time of your choosing, bypassing the buffer clock.
 
 ### `Log::len`
 ```rust
@@ -2871,6 +3083,38 @@ pub fn gantt( &mut self, id: &str, tasks: &mut [GanttTask], origin: Date, days: 
 ```
 A task list beside a timeline. Returns the index of a clicked task.  A drag writes `start`, `end` and `progress` back into `tasks`.
 
+## `ryuko::host`
+
+### `Renderer::new`
+```rust
+pub fn new< C: FnMut(i32, i32, TextureFormat, &[u8]) -> usize + 'static, U: FnMut(usize, i32, i32, i32, i32, &[u8], i32) + 'static, D: FnMut(usize) + 'static, >( create: C, update: U, destroy: D, ) -> Self
+```
+`create` allocates a texture and returns the handle the app draws with, `update` writes a sub-rectangle, `destroy` frees it.
+
+### `Platform::cursor`
+```rust
+pub fn cursor<F: Fn(Cursor) + 'static>(mut self, f: F) -> Self
+```
+The pointer shape the window shows.
+
+### `Platform::text_input_rect`
+```rust
+pub fn text_input_rect<F: Fn(Rect) + 'static>(mut self, f: F) -> Self
+```
+Where the IME candidate window goes, in window points.
+
+### `Platform::window_frame`
+```rust
+pub fn window_frame<F: Fn() -> Option<WindowFrame> + 'static>(mut self, f: F) -> Self
+```
+Report the window's state; returning `None` keeps the system title bar. With `Some`, `title_bar` draws its own window buttons and `title_bar_hit_test` answers the platform layer.
+
+### `Platform::window_button`
+```rust
+pub fn window_button<F: Fn(WindowButton) + 'static>(mut self, f: F) -> Self
+```
+Carries out a click on one of `title_bar`'s window buttons.
+
 ## `ryuko::http`
 
 ### `HttpMethod::name`
@@ -3301,6 +3545,12 @@ pub fn row<F: FnOnce(&mut Row)>(&mut self, selected: bool, f: F) -> bool
 ```
 Starts a row and returns whether it was clicked.
 
+### `Table::reveal_row`
+```rust
+pub fn reveal_row(&mut self, row: i32)
+```
+Keeps row `row` (0 for the first `row` call) in view with the least movement, from the latest layout. Only a table with a height scrolls.
+
 ### `Row::cell`
 ```rust
 pub fn cell<F: FnOnce(&mut Ui)>(&mut self, f: F)
@@ -3312,6 +3562,12 @@ Next cell, with any widget inside.
 pub fn text(&mut self, text: &str)
 ```
 Next cell, with plain text.
+
+### `Row::text_fmt`
+```rust
+pub fn text_fmt(&mut self, args: std::fmt::Arguments<'_>)
+```
+Next cell, with text formatted in Rust. CUI's `cui_table_cell_textf` is variadic, so the formatting happens here and CUI receives the result.
 
 ### `Ui::card`
 ```rust
@@ -4017,6 +4273,12 @@ pub fn command_palette(&mut self, open: &mut bool, commands: &[Command]) -> i32
 ```
 A spotlight-style command palette; returns the chosen command index, or `-1`. Open it from a shortcut and pass `open`.
 
+### `Ui::command_palette_query`
+```rust
+pub fn command_palette_query(&mut self) -> String
+```
+The text typed into the palette's search field, or `""` while it is closed. Call it in the same id scope as `command_palette`.
+
 ### `Ui::alert`
 ```rust
 pub fn alert(&mut self, title: &str, opts: AlertOpts) -> bool
@@ -4519,6 +4781,18 @@ A coverage report: a row per file with its line, branch and function percentages
 
 ## `ryuko::query`
 
+### `QueryType::op_name`
+```rust
+pub fn op_name(self, op: i32) -> Option<&'static str>
+```
+The operator at `op`, or `None` past the last one for this type. Text is "is", "is not", "contains" and so on; numbers use "=", "!=" and the comparisons; choice is "is" and "is not"; bool is "is true" and "is false". The strings are CUI's literals and live forever.
+
+### `QueryType::ops`
+```rust
+pub fn ops(self) -> Vec<&'static str>
+```
+Every operator this type offers, in order.
+
 ### `QueryBuilderOpts::max_depth`
 ```rust
 pub fn max_depth(mut self, max_depth: i32) -> Self
@@ -4544,6 +4818,12 @@ pub fn query_match(fields: &[QueryField], nodes: &[QueryNode], values: &[&str]) 
 Whether one record passes the tree. `values[i]` is the record's value for field `i`, as text: `"1"`, `"true"`, `"open"`.
 
 ## `ryuko::regex`
+
+### `std::regex_search`
+```rust
+pub fn regex_search( pattern: &str, flags: i32, text: &str, from: usize, ) -> Result<Option<RegexMatch>, RegexError>
+```
+Finds the first match at or after byte offset `from`. `flags` is a bitwise or of `REGEX_ICASE`, `REGEX_MULTILINE` and `REGEX_DOTALL`. The same engine that powers `regex_tester`, without lookaround or backreferences.
 
 ### `RegexTesterOpts::height`
 ```rust
@@ -4595,6 +4875,12 @@ pub fn state<T: Copy + Default + 'static>(&mut self, id: &str) -> &mut T
 ```
 Persistent per-id storage. CUI zeroes a new slot; `T::default()` is written once so a type with a non-zero default starts correct.  `T` must not contain references, and its alignment must fit a C allocation (16 bytes covers every normal type).
 
+### `Ui::state_box`
+```rust
+pub fn state_box<T: Default + 'static>(&mut self, id: &str) -> &mut T
+```
+Persistent storage for a type that owns resources, such as a texture handle or a boxed table. The value is built once, kept between frames, and dropped when CUI frees the slot or destroys the context. It is the `state` slot with `cui_state_on_free` set to the drop.
+
 ### `Ui::animate`
 ```rust
 pub fn animate(&mut self, id: &str, target: f32) -> f32
@@ -4624,6 +4910,30 @@ True when `id` owns keyboard input this frame.
 pub fn focused_id(&self) -> Id
 ```
 The id that owns keyboard input this frame.
+
+### `Ui::focus`
+```rust
+pub fn focus(&mut self, id: &str)
+```
+Requests keyboard focus for the control named `id`; it takes effect when that control is next built. An unknown or disabled control leaves the current focus alone.
+
+### `Ui::clear_focus`
+```rust
+pub fn clear_focus(&mut self)
+```
+Clears keyboard focus.
+
+### `Ui::frame_strdup`
+```rust
+pub fn frame_strdup(&mut self, text: &str) -> Option<&str>
+```
+Copies `text` into CUI's frame arena and borrows it for the rest of the frame. The borrow cannot leave the frame closure, so the pointer stays valid while it is reachable.
+
+### `Ui::frame_alloc`
+```rust
+pub fn frame_alloc(&mut self, size: usize) -> Option<&mut [u8]>
+```
+Zeroed memory from CUI's frame arena, borrowed for the rest of the frame. Useful for data a deferred canvas paint will read.
 
 ### `Ui::focus_visible`
 ```rust
@@ -5099,6 +5409,12 @@ pub fn set_theme(&mut self, mode: ThemeMode)
 ```
 Switches the running theme; the change applies from the next frame.
 
+### `Ui::theme`
+```rust
+pub fn theme(&mut self) -> Theme<'_>
+```
+The active theme, for reading and customizing. Changes made here apply from the next frame.
+
 ### `Ui::theme_toggle`
 ```rust
 pub fn theme_toggle(&mut self) -> bool
@@ -5122,6 +5438,48 @@ The color a token stands for right now.
 pub fn resolve(&self, color: Color) -> Color
 ```
 Turns a token color into its RGBA value; other colors pass through. Resolve before `Color::mix` or `Color::alpha`, which do plain RGBA math.
+
+### `Theme::color`
+```rust
+pub fn color(&self, token: Token) -> Color
+```
+One of the 35 semantic colors.
+
+### `Theme::tone`
+```rust
+pub fn tone(&self, tone: Tone) -> Color
+```
+The color of a semantic tone.
+
+### `Theme::control_height`
+```rust
+pub fn control_height(&self, size: crate::ui::ControlSize) -> f32
+```
+Height of a small control; `md` and `lg` follow the same pattern.
+
+### `Theme::text_size`
+```rust
+pub fn text_size(&self, step: TextStep) -> f32
+```
+Body text size; `xs`, `sm` and `lg` are the other three steps.
+
+### `Theme::heading`
+```rust
+pub fn heading(&self, level: usize) -> f32
+```
+Heading size, `1` being `h1` (default 36).
+
+### `Theme::motion`
+```rust
+pub fn motion(&self) -> f32
+```
+`1` is normal motion, `0` reduced, above `1` slow motion.
+
+### `Theme::font_scale`
+```rust
+pub fn font_scale(&self) -> f32
+```
+The user's text scale, default `1`.
 
 ## `ryuko::timeline`
 
@@ -5228,6 +5586,12 @@ Text and icon color; unset uses the theme.
 pub fn dispatch_input<F>(&self, event: InputEvent, mut route: F) where F: FnMut(&InputRoute, &InputEvent) -> bool,
 ```
 Routes one captured key, text or focus event to `route`, before any widget of this frame is built. `route` returns true to claim the event and stop CUI's default action; false lets the defaults run, including Tab traversal. Call it first in the frame; do not build UI inside `route`.
+
+### `Ui::text_fmt`
+```rust
+pub fn text_fmt(&mut self, args: std::fmt::Arguments<'_>)
+```
+Body text formatted in Rust, passed through CUI's variadic `cui_textf` as one `%s`. `text(&format!(..))` is the shorter form.
 
 ### `Ui::secondary`
 ```rust

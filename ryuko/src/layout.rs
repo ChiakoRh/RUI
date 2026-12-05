@@ -367,6 +367,12 @@ impl<'a, 'b> Table<'a, 'b> {
         f(&mut row);
         clicked
     }
+
+    /// Keeps row `row` (0 for the first `row` call) in view with the least
+    /// movement, from the latest layout. Only a table with a height scrolls.
+    pub fn reveal_row(&mut self, row: i32) {
+        unsafe { sys::cui_table_reveal_row(self.ui.raw, row) };
+    }
 }
 
 /// One table row being built inside `Table::row`.
@@ -385,6 +391,14 @@ impl<'a, 'b> Row<'a, 'b> {
     pub fn text(&mut self, text: &str) {
         let text = self.ui.arena.cstr(text);
         unsafe { sys::cui_table_cell_text(self.ui.raw, text) };
+    }
+
+    /// Next cell, with text formatted in Rust. CUI's `cui_table_cell_textf`
+    /// is variadic, so the formatting happens here and CUI receives the result.
+    pub fn text_fmt(&mut self, args: std::fmt::Arguments<'_>) {
+        let text = format!("{args}");
+        let text = self.ui.arena.cstr(&text);
+        unsafe { sys::cui_table_cell_textf(self.ui.raw, b"%s\0".as_ptr().cast(), text) };
     }
 }
 

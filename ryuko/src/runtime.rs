@@ -20,6 +20,19 @@ fn vec2(p: (f32, f32)) -> sys::cui_vec2 {
     sys::cui_vec2 { x: p.0, y: p.1 }
 }
 
+/// Frees a `state_box` value when CUI drops the slot or the context goes.
+unsafe extern "C" fn drop_box<T>(_ui: *mut sys::cui_ctx, data: *mut std::ffi::c_void) {
+    if data.is_null() {
+        return;
+    }
+    // `data` is the slot itself; the boxed value is the pointer stored in it.
+    let value = unsafe { *(data.cast::<*mut T>()) };
+    if !value.is_null() {
+        // SAFETY: `value` came from `Box::into_raw` for this slot.
+        drop(unsafe { Box::from_raw(value) });
+    }
+}
+
 /// Runs `pop` when it drops, so a panic cannot leave CUI unbalanced.
 struct Scope {
     raw: *mut sys::cui_ctx,
@@ -100,6 +113,27 @@ impl<'a> Ui<'a> {
         }
     }
 
+    /// Persistent storage for a type that owns resources, such as a texture
+    /// handle or a boxed table. The value is built once, kept between frames,
+    /// and dropped when CUI frees the slot or destroys the context. It is the
+    /// `state` slot with `cui_state_on_free` set to the drop.
+    pub fn state_box<T: Default + 'static>(&mut self, id: &str) -> &mut T {
+        if align_of::<*mut T>() > 16 {
+            panic!("state type needs more than 16-byte alignment");
+        }
+        let key = self.make_id(id).0 | 1;
+        let slot = unsafe { sys::cui_state(self.raw, key, size_of::<*mut T>()) } as *mut *mut T;
+        // SAFETY: `slot` is a zeroed, C-allocated pointer slot that outlives
+        // the frame; the value behind it is owned until CUI runs the free hook.
+        unsafe {
+            if (*slot).is_null() {
+                *slot = Box::into_raw(Box::new(T::default()));
+                sys::cui_state_on_free(self.raw, key, Some(drop_box::<T>));
+            }
+            &mut **slot
+        }
+    }
+
     /// Eases toward `target` and returns the value for this frame.
     pub fn animate(&mut self, id: &str, target: f32) -> f32 {
         let id = self.make_id(id);
@@ -127,6 +161,47 @@ impl<'a> Ui<'a> {
     /// The id that owns keyboard input this frame.
     pub fn focused_id(&self) -> Id {
         Id(unsafe { sys::cui_focused_id(self.raw) })
+    }
+
+    /// Requests keyboard focus for the control named `id`; it takes effect
+    /// when that control is next built. An unknown or disabled control leaves
+    /// the current focus alone.
+    pub fn focus(&mut self, id: &str) {
+        let id = self.make_id(id);
+        unsafe { sys::cui_focus_id(self.raw, id.0) };
+    }
+
+    pub fn focus_id(&mut self, id: Id) {
+        unsafe { sys::cui_focus_id(self.raw, id.0) };
+    }
+
+    /// Clears keyboard focus.
+    pub fn clear_focus(&mut self) {
+        unsafe { sys::cui_focus_id(self.raw, 0) };
+    }
+
+    /// Copies `text` into CUI's frame arena and borrows it for the rest of the
+    /// frame. The borrow cannot leave the frame closure, so the pointer stays
+    /// valid while it is reachable.
+    pub fn frame_strdup(&mut self, text: &str) -> Option<&str> {
+        let text = self.arena.cstr(text);
+        let copy = unsafe { sys::cui_frame_strdup(self.raw, text) };
+        if copy.is_null() {
+            return None;
+        }
+        // CUI owns the copy until the next frame begins.
+        unsafe { CStr::from_ptr(copy) }.to_str().ok()
+    }
+
+    /// Zeroed memory from CUI's frame arena, borrowed for the rest of the
+    /// frame. Useful for data a deferred canvas paint will read.
+    pub fn frame_alloc(&mut self, size: usize) -> Option<&mut [u8]> {
+        let ptr = unsafe { sys::cui_frame_alloc(self.raw, size) };
+        if ptr.is_null() {
+            return None;
+        }
+        // CUI zeroes it and keeps it until the next frame begins.
+        Some(unsafe { std::slice::from_raw_parts_mut(ptr.cast::<u8>(), size) })
     }
 
     /// True when `id` should draw its focus ring (keyboard, not pointer).

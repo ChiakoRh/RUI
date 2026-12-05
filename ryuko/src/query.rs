@@ -27,6 +27,30 @@ impl QueryType {
             QueryType::Bool => sys::cui_query_type_CUI_QUERY_BOOL,
         }
     }
+
+    /// The operator at `op`, or `None` past the last one for this type. Text
+    /// is "is", "is not", "contains" and so on; numbers use "=", "!=" and the
+    /// comparisons; choice is "is" and "is not"; bool is "is true" and
+    /// "is false". The strings are CUI's literals and live forever.
+    pub fn op_name(self, op: i32) -> Option<&'static str> {
+        let name = unsafe { sys::cui_query_op_name(self.raw(), op) };
+        if name.is_null() {
+            return None;
+        }
+        // CUI returns string literals, so the bytes last as long as the program.
+        Some(unsafe { CStr::from_ptr(name) }.to_str().unwrap_or(""))
+    }
+
+    /// Every operator this type offers, in order.
+    pub fn ops(self) -> Vec<&'static str> {
+        let mut ops = Vec::new();
+        let mut op = 0;
+        while let Some(name) = self.op_name(op) {
+            ops.push(name);
+            op += 1;
+        }
+        ops
+    }
 }
 
 /// One field a rule can test. Mirrors `cui_query_field`.

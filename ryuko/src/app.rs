@@ -198,6 +198,30 @@ impl InputEvent {
             ..Self::default()
         }
     }
+
+    /// Copies one of CUI's input events, including the text it points at.
+    pub(crate) unsafe fn from_raw(raw: &sys::cui_input_event) -> Self {
+        let text = if raw.text.is_null() {
+            String::new()
+        } else {
+            // SAFETY: CUI's event text is NUL terminated and borrowed for the call.
+            unsafe { std::ffi::CStr::from_ptr(raw.text) }
+                .to_string_lossy()
+                .into_owned()
+        };
+        Self {
+            kind: match raw.kind {
+                sys::cui_input_event_kind_CUI_INPUT_TEXT => InputEventKind::Text,
+                sys::cui_input_event_kind_CUI_INPUT_FOCUS => InputEventKind::Focus,
+                _ => InputEventKind::Key,
+            },
+            key: Key::from_raw(raw.key),
+            mods: Mods(raw.mods),
+            down: raw.down,
+            focused: raw.focused,
+            text,
+        }
+    }
 }
 
 /// What a route may ask about the dispatch. Only valid inside the callback.
@@ -206,6 +230,10 @@ pub struct InputRoute {
 }
 
 impl InputRoute {
+    pub(crate) fn new(raw: *mut sys::cui_ctx) -> Self {
+        Self { raw }
+    }
+
     /// Whether this key-down repeats a physically held key.
     pub fn repeated(&self) -> bool {
         unsafe { sys::cui_input_repeated(self.raw) }
@@ -266,6 +294,9 @@ pub struct Context {
     height: i32,
     arena: Arena,
     pub(crate) strings: Option<crate::strings::StringsStore>,
+    input_hook: Option<Box<crate::host::HookSlot>>,
+    renderer: Option<Box<crate::host::Renderer>>,
+    platform: Option<Box<crate::host::Platform>>,
 }
 
 impl Context {
@@ -287,7 +318,49 @@ impl Context {
             height,
             arena: Arena::new(),
             strings: None,
+            input_hook: None,
+            renderer: None,
+            platform: None,
         }
+    }
+
+    /// Installs the app's drawing backend. The software renderer from
+    /// `headless` is replaced; draw the frame's vertices and commands yourself.
+    pub fn set_renderer(&mut self, renderer: crate::host::Renderer) {
+        let mut renderer = Box::new(renderer);
+        let iface = renderer.iface();
+        unsafe { sys::cui_set_renderer(self.raw, &iface) };
+        // CUI copied the interface and released the old backend; only now may
+        // the previous callbacks go.
+        self.renderer = Some(renderer);
+    }
+
+    /// Gives CUI the window's clipboard, cursor, IME and title-bar services.
+    pub fn set_platform(&mut self, platform: crate::host::Platform) {
+        let mut platform = Box::new(platform);
+        let iface = platform.iface();
+        unsafe { sys::cui_set_platform(self.raw, &iface) };
+        self.platform = Some(platform);
+    }
+
+    /// Takes every input event before CUI routes it. Returning true means the
+    /// hook handled it, so no component acts on it. `None` removes the hook.
+    /// Do not call this from inside the hook.
+    pub fn set_input_hook<F: FnMut(&InputRoute, &InputEvent) -> bool + 'static>(
+        &mut self,
+        hook: Option<F>,
+    ) {
+        self.input_hook =
+            hook.map(|f| Box::new(crate::host::HookSlot(Box::new(f) as crate::host::InputHook)));
+        let user = match self.input_hook.as_mut() {
+            Some(slot) => (&mut **slot as *mut crate::host::HookSlot).cast(),
+            None => std::ptr::null_mut(),
+        };
+        let hook = self
+            .input_hook
+            .as_ref()
+            .map(|_| crate::host::input_trampoline as _);
+        unsafe { sys::cui_set_input_hook(self.raw, hook, user) };
     }
 
     /// Runs one complete frame. `dt` is in seconds.

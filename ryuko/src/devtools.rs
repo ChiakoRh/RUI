@@ -1,11 +1,24 @@
 //! Developer-tool widgets: the terminal, the log view and the hex view.
 
+use std::ffi::CString;
 use std::mem;
 
 use ryuko_sys as sys;
 
 use crate::feedback::Tone;
 use crate::ui::{Size, Ui};
+
+// The FFI crate's variadic wrapper around `cui_log_appendv`; stable Rust
+// cannot build a C va_list itself. It takes a format exactly like CUI's
+// `cui_log_append`.
+unsafe extern "C" {
+    fn ryuko_log_appendv(
+        buf: *mut sys::cui_log_buffer,
+        level: i32,
+        fmt: *const std::os::raw::c_char,
+        ...
+    );
+}
 
 /// A terminal's scrollback and input line. Allocate it once and keep it.
 pub struct Terminal {
@@ -45,6 +58,13 @@ impl Terminal {
                 sys::cui_terminal_write(&mut self.raw, chunk.as_ptr().cast(), chunk.len() as i32)
             };
         }
+    }
+
+    /// Add output formatted in Rust. CUI's `cui_terminal_printf` is variadic;
+    /// the string is formatted here and passed through as a single `%s`.
+    pub fn printf(&mut self, args: std::fmt::Arguments<'_>) {
+        let text = CString::new(format!("{args}").replace('\0', "")).unwrap_or_default();
+        unsafe { sys::cui_terminal_printf(&mut self.raw, b"%s\0".as_ptr().cast(), text.as_ptr()) };
     }
 
     /// Add one line, with the newline.
@@ -115,8 +135,7 @@ pub struct TerminalResult {
 
 impl Ui<'_> {
     /// A terminal: scrollback, selection, history and an input line. Write with
-    /// `Terminal::write` between frames. `cui_terminal_printf` is variadic:
-    /// format in Rust and call `Terminal::write`.
+    /// `Terminal::write` or `Terminal::printf` between frames.
     pub fn terminal(
         &mut self,
         id: &str,
@@ -216,15 +235,41 @@ impl Log {
         self.raw.now = seconds;
     }
 
-    /// One line, stamped with the current time. `cui_log_append` is variadic:
-    /// format in Rust and call this.
+    /// One line, stamped with the current time. Long lines are cut to fit.
     pub fn append(&mut self, level: LogLevel, text: &str) {
+        let text = CString::new(text.replace('\0', "")).unwrap_or_default();
+        unsafe {
+            ryuko_log_appendv(
+                &mut self.raw,
+                level.raw(),
+                b"%s\0".as_ptr().cast(),
+                text.as_ptr(),
+            )
+        };
+    }
+
+    /// One line, formatted in Rust and passed through CUI's `cui_log_append`.
+    /// `append` is the same without the extra format step.
+    pub fn append_fmt(&mut self, level: LogLevel, args: std::fmt::Arguments<'_>) {
+        let text = CString::new(format!("{args}").replace('\0', "")).unwrap_or_default();
+        unsafe {
+            sys::cui_log_append(
+                &mut self.raw,
+                level.raw(),
+                b"%s\0".as_ptr().cast(),
+                text.as_ptr(),
+            )
+        };
+    }
+
+    /// One line with a time of your choosing, bypassing the buffer clock.
+    pub fn append_at(&mut self, level: LogLevel, seconds: f64, text: &str) {
         let bytes = text.as_bytes();
         unsafe {
             sys::cui_log_append_text(
                 &mut self.raw,
                 level.raw(),
-                self.raw.now,
+                seconds,
                 bytes.as_ptr().cast(),
                 bytes.len().min(i32::MAX as usize) as i32,
             )
