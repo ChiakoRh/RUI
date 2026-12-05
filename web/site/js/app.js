@@ -802,7 +802,7 @@ function viewHome() {
           h('span', { class: 'gc-text' }, text),
           h('span', { class: 'gc-go', html: 'Read' + I.arrow })))))),
     h('section', { class: 'home-cta' },
-      ditherArt({ src: ART, focusY: 0.34, gamma: 0.55, reveal: 'view', loop: true, reduced: motionOff }),
+      ditherArt({ src: ART, focusY: 0.35, gamma: 1.15, reveal: 'view', loop: true, reduced: motionOff }),
       h('div', { class: 'home-cta-body' },
         h('h2', {}, 'Start with one window'),
         h('p', {}, 'Add the crate, open a window and draw your first components in a few minutes.'),

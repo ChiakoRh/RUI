@@ -526,8 +526,8 @@ body.no-sidebar .sidebar { display: none; }
 /* closing band: the river, dithered, framing a clear middle for the call to action */
 .home-cta { position: relative; isolation: isolate; overflow: hidden; margin-top: 128px; min-height: 360px; display: grid; place-items: center; padding: 56px 24px;
   border-radius: var(--radius-surface); background: var(--bezel); box-shadow: 0 0 0 1px var(--bezel-edge); text-align: center; }
-.home-cta .dither { z-index: -1; opacity: 0.62; -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, transparent 30%, #000 82%); mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, transparent 30%, #000 82%); }
-:root[data-theme="dark"] .home-cta .dither { opacity: 0.6; }
+.home-cta .dither { z-index: -1; opacity: 0.55; -webkit-mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 42%, #000 96%); mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 42%, #000 96%); }
+:root[data-theme="dark"] .home-cta .dither { opacity: 0.5; }
 .home-cta h2 { font-size: 34px; line-height: 1.1; letter-spacing: -0.025em; }
 .home-cta p { color: var(--text-2); margin: 12px auto 0; max-width: 42ch; font-size: 15.5px; line-height: 1.6; }
 .home-cta .hero-actions { margin-top: 26px; }
